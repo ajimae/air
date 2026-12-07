@@ -8,16 +8,22 @@ const { spawn } = require('child_process')
 const path = require('path')
 const electron = require('electron') // in Node, the path to Electron itself
 
-const child = spawn(electron, ['.', '--development-mode', ...process.argv.slice(2)], {
-  cwd: path.join(__dirname, '..'),
-  stdio: 'inherit'
-})
+// Electron's fuses first (scripts/setupDevEnv.js)
+require('./setupDevEnv.js')().then(function () {
+  const child = spawn(electron, ['.', '--development-mode', ...process.argv.slice(2)], {
+    cwd: path.join(__dirname, '..'),
+    stdio: 'inherit'
+  })
 
-// ^C (or the runner stopping everything) is handed on to Electron, and this waits for it to go
-for (const signal of ['SIGINT', 'SIGTERM']) {
-  process.on(signal, () => { if (!child.killed) child.kill(signal) })
-}
+  // ^C (or the runner stopping everything) is handed on to Electron, and this waits for it to go
+  for (const signal of ['SIGINT', 'SIGTERM']) {
+    process.on(signal, () => { if (!child.killed) child.kill(signal) })
+  }
 
-child.on('exit', function (code, signal) {
-  process.exit(signal === 'SIGINT' || signal === 'SIGTERM' ? 0 : (code === null ? 1 : code))
+  child.on('exit', function (code, signal) {
+    process.exit(signal === 'SIGINT' || signal === 'SIGTERM' ? 0 : (code === null ? 1 : code))
+  })
+}, function (e) {
+  console.error(e)
+  process.exit(1)
 })

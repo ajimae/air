@@ -8,6 +8,15 @@ gets its line when it's merged. When a version ships, the section takes its numb
 Mini is built on [Min](https://github.com/minbrowser/min); much of its design and behaviour follows
 Search's. What Mini had at its first version is listed by area under **Mini 1.0** below.
 
+## Unreleased
+
+### Fixed
+
+- Every package builds again (0.1.0-rc.2's all failed). Off a Mac, installing failed: Electron's fuses were
+  set as it installed, before castLabs' Electron had downloaded; they're set before a development run
+  instead. And castLabs' EVS refused to VMP-sign the Mac builds with the file protocol's fuse flipped, so
+  Mac and Windows builds keep castLabs' fuses (Linux, needing no signing, still flips it).
+
 ## Mini 0.1.0-rc.2 (7 December 2026)
 
 ### Added
