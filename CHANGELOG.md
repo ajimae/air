@@ -69,6 +69,7 @@ Bookmarks of their own, a quieter console, and the audit's fixes.
 
 ### Changed
 
+- A dialog button whose label doesn't fit (Reset and Rest…) shows the whole of it in a tooltip.
 - !run with nothing to run says why: User scripts are off (Return opens Settings at Browsing) or No user
   scripts yet (Return opens the scripts folder).
 - Bun in place of npm: bun install, bun run start and bun run build…, in the release workflow too
