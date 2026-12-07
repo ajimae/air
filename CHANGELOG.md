@@ -14,6 +14,8 @@ Bookmarks of their own, a quieter console, and the audit's fixes.
 
 ### Added
 
+- Settings > General > Reset All Settings: every preference back to how Mini comes, after asking, and Mini
+  restarts. Bookmarks, history, passwords, extensions, the downloads list and site permissions stay.
 - A build number beside the version, as 0.1.0-rc.0 (3453): the count of commits it's built from, so it
   only goes up. In Settings › About, the About panel, feedback reports, and as the Mac app's own build
   number. The release workflow fetches the whole history for it.
@@ -67,6 +69,8 @@ Bookmarks of their own, a quieter console, and the audit's fixes.
 
 ### Changed
 
+- !run with nothing to run says why: User scripts are off (Return opens Settings at Browsing) or No user
+  scripts yet (Return opens the scripts folder).
 - Bun in place of npm: bun install, bun run start and bun run build…, in the release workflow too
   (bun.lock pins the packages; the build scripts still run on Node 22).
 - The History page, as Search's: a filled field to search everywhere you've been, each day a card of

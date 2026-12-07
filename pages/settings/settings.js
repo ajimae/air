@@ -945,6 +945,11 @@ function createKeyMapListItem (action, keyMap) {
 // after everything above is defined: settings.get can call back at once
 settings.get('keyMap', renderKeyMap)
 
+// General > Reset All Settings: asked first, then Mini starts again with every preference as it comes
+document.getElementById('reset-all-settings').addEventListener('click', function () {
+  settings.reset()
+})
+
 document.getElementById('key-map-reset').addEventListener('click', function () {
   settings.set('keyMap', {})
   renderKeyMap({})

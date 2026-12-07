@@ -7,6 +7,10 @@ window.addEventListener('message', function (e) {
     ipc.send('getSettingsData')
   }
 
+  if (e.data && e.data.message && e.data.message === 'resetSettings') {
+    ipc.send('resetSettings')
+  }
+
   if (e.data && e.data.message && e.data.message === 'setSetting') {
     ipc.send('setSetting', { key: e.data.key, value: e.data.value })
   }
