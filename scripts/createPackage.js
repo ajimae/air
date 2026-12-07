@@ -59,6 +59,22 @@ module.exports = function (platform, extraOptions) {
       version: FuseVersion.V1,
       [FuseV1Options.GrantFileProtocolExtraPrivileges]: false
     })
+
+    /*
+    Netflix plays only in a Mac or Windows app VMP-signed by castLabs' EVS (free: pip install castlabs-evs, then
+    python3 -m castlabs_evs.account signup / reauth). After the fuses (they change the binary) and before
+    buildMac.js's codesign, as EVS requires on the Mac. Without an EVS account, skipped: Spotify still plays.
+    With one named (EVS_ACCOUNT_NAME, as CI has), a failed signing fails the build.
+    */
+    if (!IS_LINUX) {
+      const python = process.platform === 'win32' ? 'python' : 'python3'
+      try {
+        require('child_process').execFileSync(python, ['-m', 'castlabs_evs.vmp', 'sign-pkg', context.appOutDir], { stdio: 'inherit' })
+      } catch (e) {
+        if (process.env.EVS_ACCOUNT_NAME) throw e
+        console.warn('not VMP-signed (no castLabs EVS account): Netflix won\'t play in this build')
+      }
+    }
   }
 
   const options = {
@@ -146,6 +162,8 @@ module.exports = function (platform, extraOptions) {
       }
     ],
     asar: false,
+    // castLabs' Electron (Widevine; package.json) comes from their releases, not Electron's
+    electronDownload: { mirror: 'https://github.com/castlabs/electron-releases/releases/download/' },
     afterPack: afterPack,
     publish: null,
     /*
