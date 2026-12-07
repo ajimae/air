@@ -235,27 +235,27 @@ On a Mac, Mini looks for a new version at every launch and then every hour, from
 
 ## Building from source
 
-You need [Node.js](https://nodejs.org) 22 (`nvm use` picks it up from `.nvmrc`; 22.12 or later) or [Bun](https://bun.sh) and, for the Mac app, Xcode's command-line tools.
+You need [Bun](https://bun.sh) 1.4 or later, which installs the packages and runs the scripts, and [Node.js](https://nodejs.org) 22 (22.12 or later; `nvm use` picks it up from `.nvmrc`), which the build scripts run on. For the Mac app you also need Xcode's command-line tools.
 
 ```bash
 git clone https://github.com/minie-labs/mini.git
 cd mini
-npm install
-npm start
+bun install
+bun run start
 ```
 
-`npm start` builds Mini and opens it in development mode (its own profile, separate from an installed Mini), rebuilding as you change files; reload the window (⌥⌘R) to see the changes. ^C stops it.
+`bun run start` builds Mini and opens it in development mode (its own profile, separate from an installed Mini), rebuilding as you change files; reload the window (⌥⌘R) to see the changes. ^C stops it.
 
 To build the packages:
 
 ```bash
-npm run buildMacArm        # Mac, Apple Silicon (zip)
-npm run buildMacArmDmg     # Mac, Apple Silicon (disk image)
-npm run buildMacIntel      # Mac, Intel (zip)
-npm run buildMacIntelDmg   # Mac, Intel (disk image)
-npm run buildWindows       # Windows
-npm run buildDebian        # Debian / Ubuntu
-npm run buildRedhat        # Fedora / Red Hat
+bun run buildMacArm        # Mac, Apple Silicon (zip)
+bun run buildMacArmDmg     # Mac, Apple Silicon (disk image)
+bun run buildMacIntel      # Mac, Intel (zip)
+bun run buildMacIntelDmg   # Mac, Intel (disk image)
+bun run buildWindows       # Windows
+bun run buildDebian        # Debian / Ubuntu
+bun run buildRedhat        # Fedora / Red Hat
 ```
 
 They go into `dist/app`. Mac builds are signed ad hoc (not with a Developer ID), which is enough to run them and for updates to verify them.
