@@ -8,7 +8,7 @@ const Arch = builder.Arch
 const packageFile = require('./../package.json')
 const version = packageFile.version
 const platform = process.argv.find(arg => arg.match('platform')).split('=')[1]
-// --dmg: a disk image to install from (npm run buildMacArmDmg, buildMacIntelDmg) instead of the zip
+// --dmg: a disk image to install from (bun run buildMacArmDmg, buildMacIntelDmg) instead of the zip
 const asDmg = process.argv.includes('--dmg')
 
 function toArch (platform) {

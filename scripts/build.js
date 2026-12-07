@@ -1,11 +1,11 @@
 /*
-The whole build in one process (npm run build).
+The whole build in one process (bun run build).
 
-It used to be four `npm run` commands one after another, each starting npm and Node again and two of
+It used to be four `npm run` commands (as it was then) one after another, each starting npm and Node again and two of
 them compiling the languages again. Now the languages are compiled once (and only when they changed),
 the browser bundle starts first since it's the only step that takes a while, and the other three are
 put together while it runs. Every output is the same as the individual scripts make on their own
-(npm run buildMain, buildBrowser, buildBrowserStyles and buildPreload still work as before).
+(bun run buildMain, buildBrowser, buildBrowserStyles and buildPreload still work as before).
 */
 
 const start = process.hrtime.bigint()

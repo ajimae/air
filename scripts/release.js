@@ -1,5 +1,5 @@
 /*
-A release: npm run release -- 0.1.0-rc.3 [--push]
+A release: bun run release -- 0.1.0-rc.3 [--push]
 
 The version is semantic, and either a release candidate, 0.1.0-rc.0, 0.1.0-rc.1…, published as a
 pre-release (a Mini on a candidate takes the next one), or a general release, 0.1.0. It must come after
@@ -61,7 +61,7 @@ fs.writeFileSync(changelogFile, changelog.replace(/^## Unreleased$/m, '## Mini '
 pkg.version = version
 fs.writeFileSync(packageFile, JSON.stringify(pkg, null, 2) + '\n')
 
-execSync('npm run build', { cwd: root, stdio: 'inherit' })
+execSync('bun run build', { cwd: root, stdio: 'inherit' })
 run('git add package.json CHANGELOG.md')
 run('git commit -m "Mini ' + version + '"')
 run('git tag -a v' + version + ' -m "Mini ' + version + '"')

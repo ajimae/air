@@ -1,5 +1,5 @@
 /*
-npm run startElectron (npm start runs it beside the watcher): Mini in development mode. ^C in the terminal
+bun run startElectron (bun run start runs it beside the watcher): Mini in development mode. ^C in the terminal
 reaches Electron too, and stopping it that way is how a development run ends, not a failure: it exits 0
 then, where electron reported the signal and the script runner called it "exited with code 1". Any other
 way out (a crash, an error) keeps its own code.
