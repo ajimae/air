@@ -44,6 +44,32 @@ var settings = {
       }
     })
   },
+  /*
+  Settings > General > Reset All Settings: every preference back to how Mini comes. The same file also keeps
+  things that are yours rather than preferences, and those stay: what's listed here. Anything else (a
+  preference added later included) is reset. Once it's written Mini starts again, so all of it takes effect.
+  */
+  keptOnReset: [
+    'bookmarkFolders', 'bookmarkFoldersClosed', 'lastBookmarksBackup', // bookmarks' folders
+    'downloadHistory', // the downloads list
+    'extensionsState', 'extensionsVersions', 'extensionsPinned', 'unpackedExtensions', 'safariExtensions', // extensions
+    'passwordsNeverSaveDomains', '1passwordDeviceID', // passwords
+    'sitePermissions', // what each site was allowed or refused
+    'readerData', // reader view, by site
+    'filteringBlockedCount', 'homeTaskAdded', 'showUpdateReady', 'updateCardHidden', 'darkThemeIsActive' // Mini's own record
+  ],
+  resetting: false,
+  reset: function () {
+    const kept = {}
+    settings.keptOnReset.forEach(function (key) {
+      if (key in settings.list) kept[key] = settings.list[key]
+    })
+    settings.list = kept
+    // what windows send while Mini closes doesn't put any of it back
+    settings.resetting = true
+    settings.writeFile()
+    return settings.fileWritePromise
+  },
   get: function (key) {
     return settings.list[key]
   },
@@ -57,6 +83,7 @@ var settings = {
     }
   },
   set: function (key, value) {
+    if (settings.resetting) return
     settings.list[key] = value
     settings.writeFile()
     settings.runChangeCallbacks(key)
@@ -80,6 +107,7 @@ var settings = {
     }
 
     ipc.on('settingChanged', function (e, key, value) {
+      if (settings.resetting) return
       settings.list[key] = value
       settings.writeFile()
       settings.runChangeCallbacks(key)
@@ -89,6 +117,14 @@ var settings = {
           getWindowWebContents(win).send('settingChanged', key, value)
         }
       })
+    })
+
+    // asked by a window's browser UI, once the reset has been agreed to there (js/webviews.js)
+    ipc.handle('resetSettings', async function (e) {
+      if (!windows.windowFromContents(e.sender)) throw new Error('not allowed')
+      await settings.reset()
+      app.relaunch()
+      app.quit()
     })
   }
 }

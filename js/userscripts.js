@@ -69,6 +69,7 @@ function urlMatchesPattern (url, pattern) {
 const userscripts = {
   scriptDir: path.join(window.globalArgs['user-data-path'], 'userscripts'),
   scripts: [], // {options: {}, content}
+  enabled: false,
   showDirectory: function () {
     electron.shell.openPath(userscripts.scriptDir)
   },
@@ -199,6 +200,7 @@ const userscripts = {
   initialize: function () {
 
     settings.listen('userscriptsEnabled', function (value) {
+      userscripts.enabled = value === true
       if (value === true) {
         userscripts.loadScripts()
         userscripts.startDirWatcher()
@@ -213,12 +215,35 @@ const userscripts = {
       userscripts.showDirectory()
     })
 
+    // nothing to run: say why, and go where that's put right (Settings while they're off, the folder once on)
+    function showNothingToRun () {
+      tabEditor.hide()
+      if (userscripts.enabled) {
+        userscripts.ensureDirectoryExists()
+        userscripts.showDirectory()
+      } else {
+        // required here, not at the top: browserUI requires much of the browser UI in turn
+        require('browserUI.js').openSettings('browsing')
+      }
+    }
+
     bangsPlugin.registerCustomBang({
       phrase: '!run',
       snippet: l('runUserscript'),
       isAction: false,
       showSuggestions: function (text, input, event) {
         searchbarPlugins.reset('bangs')
+
+        if (userscripts.scripts.length === 0) {
+          searchbarPlugins.addResult('bangs', {
+            title: l(userscripts.enabled ? 'userscriptsNone' : 'userscriptsOff'),
+            secondaryText: l(userscripts.enabled ? 'userscriptsNoneAction' : 'userscriptsOffAction'),
+            icon: userscripts.enabled ? 'carbon:folder' : 'carbon:settings',
+            fakeFocus: true,
+            click: showNothingToRun
+          })
+          return
+        }
 
         var isFirst = true
         userscripts.scripts.forEach(function (script) {
@@ -236,6 +261,10 @@ const userscripts = {
         })
       },
       fn: function (text) {
+        if (userscripts.scripts.length === 0) {
+          showNothingToRun()
+          return
+        }
         if (!text) {
           return
         }

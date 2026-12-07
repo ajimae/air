@@ -685,6 +685,10 @@ a {
 .pill-button:active {
   background: var(--wash);
 }
+/* one that can't be undone (Reset…): in red */
+.pill-button.danger {
+  color: #e5484d;
+}
 /* waiting on something not there yet (About's Check now, before Mini's first release) */
 .pill-button:disabled,
 input.switch:disabled {
