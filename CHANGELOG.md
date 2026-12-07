@@ -12,6 +12,8 @@ Search's. What Mini had at its first version is listed by area under **Mini 1.0*
 
 ### Fixed
 
+- Mini opens one window after an update, not two: on the first launch after it (Widevine downloading), a
+  blank window opened beside Mini's. Mini's window is made first again, and Widevine comes in the background.
 - Every package builds again (0.1.0-rc.2's all failed). Off a Mac, installing failed: Electron's fuses were
   set as it installed, before castLabs' Electron had downloaded; they're set before a development run
   instead. And castLabs' EVS refused to VMP-sign the Mac builds with the file protocol's fuse flipped, so
