@@ -1,14 +1,21 @@
-const { flipFuses, FuseVersion, FuseV1Options } = require('@electron/fuses')
-const { execSync } = require('child_process')
+/*
+The development Electron's fuses, as a package's (createPackage.js; these should match): flipped on Linux
+only, as Mac and Windows packages keep castLabs' own for VMP signing. Run by startElectron.js before each
+development run, not at install: bun runs a package's own postinstall beside its dependencies', so it read
+castLabs' Electron (package.json) before that had downloaded, its path.txt still the Mac one their repo
+ships, and every install off a Mac failed. Only when the fuse isn't flipped already.
+*/
+const { flipFuses, getCurrentFuseWire, FuseVersion, FuseV1Options, FuseState } = require('@electron/fuses')
 
-// Note: these fuses should match those defined in createPackage.js
-flipFuses(require('electron'), {
-  version: FuseVersion.V1,
-  [FuseV1Options.GrantFileProtocolExtraPrivileges]: false
-})
-  .then(() => {
-    // macOS ARM always requires a valid code signature
-    if (process.platform === 'darwin' && process.arch === 'arm64') {
-      execSync('codesign -s - -a arm64 -f --deep ' + require('electron'))
-    }
+module.exports = async function setupDevEnv () {
+  if (process.platform !== 'linux') return
+  const electron = require('electron')
+  const wire = await getCurrentFuseWire(electron)
+  if (wire[FuseV1Options.GrantFileProtocolExtraPrivileges] === FuseState.DISABLE) return
+  await flipFuses(electron, {
+    version: FuseVersion.V1,
+    [FuseV1Options.GrantFileProtocolExtraPrivileges]: false
   })
+}
+
+if (require.main === module) module.exports()
