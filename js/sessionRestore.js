@@ -90,6 +90,9 @@ const sessionRestore = {
 
       // add the saved tasks
 
+      // Mini's own pages, one tab each (js/browserUI.js): any second one saved before isn't brought back
+      var restoredPages = new Set()
+
       data.state.tasks.forEach(function (task) {
         // internal pages saved under the legacy min:// scheme come back under mini://
         task.tabs.forEach(function (tab) {
@@ -97,6 +100,16 @@ const sessionRestore = {
             tab.url = 'mini://' + tab.url.substring('min://'.length)
           }
         })
+        task.tabs = task.tabs.filter(function (tab) {
+          var page = browserUI.singlePageName(tab.url)
+          if (page && restoredPages.has(page)) return false
+          if (page) restoredPages.add(page)
+          return true
+        })
+        // the tab it was on, if that was one of them: its last tab instead
+        if (task.tabs.length > 0 && !task.tabs.some(tab => tab.selected)) {
+          task.tabs[task.tabs.length - 1].selected = true
+        }
         // restore the task item
         tasks.add(task)
 
