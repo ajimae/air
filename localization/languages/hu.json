@@ -113,7 +113,7 @@
     "sessionRestoreErrorExplanation": "A mentett fület nem sikerült helyreállítani.",
     "sessionRestoreErrorBackupInfo": "Egy biztonsági mentést készitettünk: %l.", //%l will be replaced with a path to a file
     "sessionRestoreErrorLinkInfo": {
-      "unsafeHTML": "Ha a probléma nem múlik el, <a href=\"https://github.com/ajimae/mini/issues/new\" target=\"_blank\">itt nyisson</a> egy hibajelentést."
+      "unsafeHTML": "Ha a probléma nem múlik el, <a href=\"https://github.com/minie-labs/mini/issues/new\" target=\"_blank\">itt nyisson</a> egy hibajelentést."
     },
     /* pages/settings/index.html */
     "settingsRestartRequired": "Újra kell inditani, hogy a változások életbe lépjenek.",

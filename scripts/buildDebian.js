@@ -12,7 +12,7 @@ async function afterPackageBuilt (path, arch) {
     category: 'Network;WebBrowser',
     packageCategory: 'Network',
     mimeTypes: ['x-scheme-handler/http', 'x-scheme-handler/https', 'text/html'],
-    maintainer: 'Mini Developers <https://github.com/ajimae/mini>',
+    maintainer: 'Mini Developers <https://github.com/minie-labs/mini>',
     description: 'Mini is a fast, minimal browser that protects your privacy.',
     synopsis: 'A web browser with smarter search, improved tab management, and built-in ad blocking. Includes full-text history search, instant answers from DuckDuckGo, the ability to split tabs into groups, and more.',
     depends: [

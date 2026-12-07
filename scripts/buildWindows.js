@@ -39,7 +39,7 @@ async function afterPackageBuilt (packagePath) {
     dest: 'dist/app/mini-installer' + archSuffix,
     icon: 'icons/icon256.ico',
     animation: 'icons/windows-installer.gif',
-    licenseUrl: 'https://github.com/ajimae/mini/blob/main/LICENSE.txt',
+    licenseUrl: 'https://github.com/minie-labs/mini/blob/main/LICENSE.txt',
     noMsi: true
   }
 

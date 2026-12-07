@@ -113,7 +113,7 @@
     "sessionRestoreErrorExplanation": "আপনার সংরক্ষিত ট্যাবগুলি সঠিকভাবে পুনরুদ্ধার করা যাবে না।",
     "sessionRestoreErrorBackupInfo": "আমরা এই অবস্থানে আপনার ডেটা ব্যাকআপ সংরক্ষণ করেছি:%l",
     "sessionRestoreErrorLinkInfo": {
-      "unsafeHTML": "যদি এই ত্রুটিটি ঘটতে থাকে তবে দয়া করে একটি নতুন সমস্যা <a href=\"https://github.com/ajimae/mini/issues/new\" target=\"_blank\"> এখানে </a> খুলুন।"
+      "unsafeHTML": "যদি এই ত্রুটিটি ঘটতে থাকে তবে দয়া করে একটি নতুন সমস্যা <a href=\"https://github.com/minie-labs/mini/issues/new\" target=\"_blank\"> এখানে </a> খুলুন।"
     },
     /* pages/settings/index.html */
     "settingsRestartRequired": "আপনি এই পরিবর্তনগুলি প্রয়োগ করতে পুনরায় শুরু করতে হবে।",

@@ -10,9 +10,9 @@ and "Find a setting" (mod+F) that shows every matching row from every section.
   }
   function drawIcon (el, name, extraClass) {
     name = name || ''
-    if (name.startsWith('mini:') && miniIcons[name.slice(4)]) {
+    if (name.startsWith('mini:') && miniIcons[name.slice('mini:'.length)]) {
       el.className = (extraClass ? extraClass + ' ' : '') + 'mini-icon'
-      el.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + miniIcons[name.slice(4)] + '</svg>'
+      el.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + miniIcons[name.slice('mini:'.length)] + '</svg>'
     } else {
       el.className = (extraClass ? extraClass + ' ' : '') + 'i ' + name
       el.textContent = ''

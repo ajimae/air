@@ -113,7 +113,7 @@
     "sessionRestoreErrorExplanation": "ไม่สามารถกู้คืนแท็บที่คุณบันทึกไว้ได้อย่างถูกต้อง",
     "sessionRestoreErrorBackupInfo": "เราได้บันทึกข้อมูลสำรองของคุณไว้ที่ตำแหน่ง: %l นี้แล้ว", //%l will be replaced with a path to a file
     "sessionRestoreErrorLinkInfo": {
-      "unsafeHTML": "หากข้อผิดพลาดนี้ยังคงเกิดขึ้น โปรดเปิดและแจ้งปัญหาใหม่ที่ <a href=\"https://github.com/ajimae/mini/issues/new\" target=\"_blank\">ที่นี่</a>"
+      "unsafeHTML": "หากข้อผิดพลาดนี้ยังคงเกิดขึ้น โปรดเปิดและแจ้งปัญหาใหม่ที่ <a href=\"https://github.com/minie-labs/mini/issues/new\" target=\"_blank\">ที่นี่</a>"
     },
     /* pages/settings/index.html */
     "settingsRestartRequired": "คุณต้องรีสตาร์ทเพื่อใช้การเปลี่ยนแปลงเหล่านี้",

@@ -1,32 +1,114 @@
-/* History and Downloads: the Bookmarks page's look (pages/bookmarks/bookmarks.css), with a day's heading
-   over its rows and two lines to a download */
-.day {
-  position: sticky;
-  top: -6px;
-  z-index: 1;
-  margin: 0 -6px;
-  padding: 10px 14px 4px;
+/*
+The History page, as Search's: a title, a filled field, the pages by day, each day a card of rows outlined in a
+hairline, and the foot pinned to the bottom with how many pages and Clear….
+*/
+html,
+body {
+  height: 100%;
+  margin: 0;
   background: var(--ground);
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 600;
+  color: var(--ink);
 }
-.day:first-child {
-  padding-top: 4px;
+/* text takes its size from what holds it (css/base.css gives every element 16px of its own); each part's own
+   size below, as Search's */
+:where(.history-page) * {
+  font-size: inherit;
 }
-.row {
-  padding: 0 14px 0 10px;
+.history-page {
+  box-sizing: border-box;
+  min-height: 100%;
+  width: var(--page-width);
+  max-width: calc(100% - 48px);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  padding: 56px 0 0;
+  font-size: 13px;
 }
-.row .when {
+.title {
+  margin: 0 0 18px;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-align: left;
+  opacity: 1;
+}
+
+/* the field: filled, the magnifier inside */
+.find {
   flex: none;
-  width: 64px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 10px;
+  corner-shape: superellipse(1.4);
+  background: var(--card);
   color: var(--muted);
-  font-size: 12px;
-  font-variant-numeric: tabular-nums;
-  text-align: right;
 }
-.row:focus-visible {
+.find svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+}
+.find input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: none;
   outline: none;
+  background: none;
+  color: var(--ink);
+  font-size: 13px;
+  -webkit-user-select: auto;
+}
+.find input::placeholder {
+  color: var(--muted);
+}
+.find input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+}
+
+/* a day: its name, then its card */
+#days {
+  margin-top: 6px;
+}
+.day {
+  margin: 16px 0 8px 2px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.card {
+  border: 1px solid var(--hairline);
+  border-radius: 17.5px;
+  corner-shape: superellipse(1.4);
+  background: var(--ground);
+  overflow: hidden;
+}
+
+/* a page: its site's icon, its title over its address, and its time (Remove in its place, pointed at) */
+.row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  /* Search's: 42px a row for a title over its address */
+  height: 42px;
+  padding: 0 14px;
+  cursor: default;
+  outline: none;
+}
+.row + .row {
+  border-top: 1px solid var(--hairline);
+}
+.row:hover,
+.row:focus-visible {
   background: var(--hover);
 }
 .mark {
@@ -46,7 +128,109 @@
   font-weight: 600;
   text-transform: uppercase;
 }
-.more {
+.words {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.name,
+.address {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.name {
+  font-size: 13px;
+}
+.address {
+  color: var(--muted);
+  font-size: 12px;
+}
+.when {
+  flex: none;
+  min-width: 44px;
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.remove {
+  flex: none;
+  display: none;
+  height: 24px;
+  padding: 0 11px;
+  border: none;
+  border-radius: 999px;
+  background: rgba(229, 72, 77, 0.1);
+  color: #e5484d;
+  font-size: 12px;
+  cursor: default;
+}
+.remove:hover {
+  background: rgba(229, 72, 77, 0.18);
+}
+.row:hover .when,
+.row:focus-visible .when {
+  display: none;
+}
+.row:hover .remove,
+.row:focus-visible .remove {
   display: block;
-  margin: 8px auto;
+}
+
+.empty[hidden] {
+  display: none;
+}
+.empty {
+  padding: 60px 24px;
+  text-align: center;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.empty strong {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* the foot, at the bottom of the window: how many pages, and Clear… */
+.foot {
+  margin-top: auto;
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 0 22px;
+  border-top: 1px solid var(--hairline);
+  background: var(--ground);
+}
+#days:not(:empty) {
+  margin-bottom: 28px;
+}
+.note {
+  color: var(--muted);
+}
+.pill {
+  height: 26px;
+  padding: 0 12px;
+  border: 1px solid var(--hairline);
+  border-radius: 999px;
+  background: var(--ground);
+  color: var(--ink);
+  cursor: default;
+}
+.pill:hover {
+  background: var(--hover);
+}
+.pill:disabled {
+  opacity: 0.45;
+}
+html.dark-mode .find input {
+  background: none;
+  color: var(--ink);
 }

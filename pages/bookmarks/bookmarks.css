@@ -1,5 +1,15 @@
 /* Bookmarks, as Search's tab of them: measured from it, type sizes too (pages/bookmarks/index.html) */
 
+/* text takes its size from what holds it (css/base.css gives every element 16px of its own, so a row's
+   title came out larger than the row); then each part's own size, as Search's: 13px rows, 12px beside them */
+:where(#bookmarks, .list-page) * {
+  font-size: inherit;
+}
+#bookmarks,
+.list-page {
+  font-size: 13px;
+}
+
 :root {
   --row: 27px;
   --indent: 16px;

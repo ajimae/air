@@ -113,7 +113,7 @@
     "sessionRestoreErrorExplanation": "저장된 파일를 정상적으로 복원할 수 없습니다.",
     "sessionRestoreErrorBackupInfo": "복원용 파일 저장위치: %l.", //%l will be replaced with a path to a file
     "sessionRestoreErrorLinkInfo": {
-      "unsafeHTML": "오류가 계속 발생하면 <a href=\"https://github.com/ajimae/mini/issues/new\" target=\"_blank\">문의</a> 바랍니다."
+      "unsafeHTML": "오류가 계속 발생하면 <a href=\"https://github.com/minie-labs/mini/issues/new\" target=\"_blank\">문의</a> 바랍니다."
     },
     /* pages/settings/index.html */
     "settingsRestartRequired": "변경 사항을 적용하려면 다시 시작해야 합니다.",

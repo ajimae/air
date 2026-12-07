@@ -4,29 +4,31 @@
     <meta charset="UTF-8" />
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'" />
     <title>History</title>
+    <!-- its tab's icon: a clock -->
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23525252' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7.5V12L14.5 14.5'/%3E%3C/svg%3E" />
     <script src="early.js"></script>
     <link rel="stylesheet" href="../../css/base.css" />
-    <link rel="stylesheet" href="../bookmarks/bookmarks.css" />
     <link rel="stylesheet" href="history.css" />
   </head>
 
   <!--
-  History, in a tab of its own, as the Bookmarks page is: a title, a field to find a page, the pages visited
-  by day (Today, Yesterday, then the date), and at the foot Clear History… and how many. history.js fills it.
+  History, in a tab of its own, as Search has it: a title, a field to search everywhere you've been, the pages by
+  day (Today, Yesterday, then the date), each day a card of rows, and at the foot how many pages and Clear….
+  history.js fills it.
   -->
 
   <body>
-    <main class="list-page">
+    <main class="history-page">
       <h1 class="title" data-string="historyPageTitle"></h1>
       <label class="find">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 17L21 21"/><path d="M19 11C19 6.58 15.42 3 11 3C6.58 3 3 6.58 3 11C3 15.42 6.58 19 11 19C15.42 19 19 15.42 19 11Z"/></svg>
-        <input id="find" type="search" spellcheck="false" autocomplete="off" data-placeholder="historyFind" />
+        <input id="find" type="search" spellcheck="false" autocomplete="off" />
       </label>
-      <div id="list" class="list" role="list" tabindex="-1"></div>
+      <div id="days" role="list"></div>
+      <div class="empty" id="empty" hidden><strong></strong><span></span></div>
       <footer class="foot">
+        <span id="count" class="note" aria-live="polite"></span>
         <button id="clear" class="pill" data-string="historyClear"></button>
-        <span class="spacer"></span>
-        <span id="count" class="quiet" aria-live="polite"></span>
       </footer>
     </main>
 

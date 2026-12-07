@@ -4,30 +4,37 @@
     <meta charset="UTF-8" />
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'" />
     <title>Downloads</title>
+    <!-- its tab's icon: the downloads button's arrow in a circle -->
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23525252' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 8V16'/%3E%3Cpath d='M8.75 12.75C8.75 12.75 11.15 16 12 16C12.85 16 15.25 12.75 15.25 12.75'/%3E%3C/svg%3E" />
     <script src="early.js"></script>
     <link rel="stylesheet" href="../../css/base.css" />
-    <link rel="stylesheet" href="../bookmarks/bookmarks.css" />
-    <link rel="stylesheet" href="../history/history.css" />
     <link rel="stylesheet" href="downloads.css" />
   </head>
 
   <!--
-  Downloads, in a tab of their own, as the Bookmarks page is: a title, a field to find one, every download
-  kept by day, newest first, and at the foot Clear List and how many. downloads.js fills it.
+  Downloads, in a tab of their own, as Search has them: a title, then Current downloads (each with its progress,
+  Pause and Cancel) and Completed, each a card of rows, and at the foot Clear list, which leaves the files where
+  they are. downloads.js fills it.
   -->
 
   <body>
-    <main class="list-page">
+    <main class="downloads-page">
       <h1 class="title" data-string="downloadsPageTitle"></h1>
-      <label class="find">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 17L21 21"/><path d="M19 11C19 6.58 15.42 3 11 3C6.58 3 3 6.58 3 11C3 15.42 6.58 19 11 19C15.42 19 19 15.42 19 11Z"/></svg>
-        <input id="find" type="search" spellcheck="false" autocomplete="off" />
-      </label>
-      <div id="list" class="list" role="list" tabindex="-1"></div>
+      <section id="current" hidden>
+        <h2 class="heading" data-string="downloadsCurrent"></h2>
+        <div class="card" id="current-list" role="list"></div>
+      </section>
+      <section id="completed" hidden>
+        <h2 class="heading" data-string="downloadsCompleted"></h2>
+        <div class="card" id="completed-list" role="list"></div>
+      </section>
+      <div class="empty" id="empty" hidden>
+        <strong data-string="downloadsEmpty"></strong>
+        <span data-string="downloadsEmptySub"></span>
+      </div>
       <footer class="foot">
+        <span class="note" data-string="downloadsClearNote"></span>
         <button id="clear" class="pill" data-string="downloadsClearList"></button>
-        <span class="spacer"></span>
-        <span id="count" class="quiet" aria-live="polite"></span>
       </footer>
     </main>
 

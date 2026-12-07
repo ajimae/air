@@ -114,7 +114,7 @@
     "sessionRestoreErrorExplanation": "برگه های ذخیره شده شما به درستی بازیابی نشدند.",
     "sessionRestoreErrorBackupInfo": "ما یک کپی از داده های شما را در این آدرس ذخیره کرده ایم: %l.", //%l will be replaced with a path to a file
     "sessionRestoreErrorLinkInfo": {
-      "unsafeHTML": "اگر این خطا همواره رخ می دهد لطفا یک تیکت جدید در <a href=\"https://github.com/ajimae/mini/issues/new\" target=\"_blank\">اینجا</a> باز کنید."
+      "unsafeHTML": "اگر این خطا همواره رخ می دهد لطفا یک تیکت جدید در <a href=\"https://github.com/minie-labs/mini/issues/new\" target=\"_blank\">اینجا</a> باز کنید."
     },
     /* pages/settings/index.html */
     "settingsRestartRequired": "جهت اعمال تغییرات شما می بایست مرورگر را دوباره باز کنید.",

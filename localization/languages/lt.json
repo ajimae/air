@@ -113,7 +113,7 @@
     "sessionRestoreErrorExplanation": "Nepavyko teisingai atkurti jūsų įrašytų kortelių.",
     "sessionRestoreErrorBackupInfo": "Įrašėme atsarginę jūsų duomenų kopiją šioje vietoje: %l.", //%l will be replaced with a path to a file
     "sessionRestoreErrorLinkInfo": {
-      "unsafeHTML": "Jei ši klaida atsiranda ir toliau, tuomet praneškite apie problemą <a href=\"https://github.com/ajimae/mini/issues/new\" target=\"_blank\">čia</a>."
+      "unsafeHTML": "Jei ši klaida atsiranda ir toliau, tuomet praneškite apie problemą <a href=\"https://github.com/minie-labs/mini/issues/new\" target=\"_blank\">čia</a>."
     },
     /* pages/settings/index.html */
     "settingsRestartRequired": "Norėdami taikyti šiuos pakeitimus, turite paleisti programą iš naujo.",

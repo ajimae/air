@@ -82,7 +82,7 @@ const downloadManager = {
       downloadManager.kept = Array.isArray(saved) ? saved.filter(d => d && d.path) : []
     }
     // one coming in now: as it is now
-    return downloadManager.kept.map(d => Object.assign({}, d, downloadManager.items[d.path] ? { status: downloadManager.items[d.path].status, size: downloadManager.items[d.path].size, rate: downloadManager.items[d.path].rate } : {}))
+    return downloadManager.kept.map(d => Object.assign({}, d, downloadManager.items[d.path] ? { status: downloadManager.items[d.path].status, paused: !!downloadManager.items[d.path].paused, size: downloadManager.items[d.path].size, rate: downloadManager.items[d.path].rate } : {}))
   },
   keep: function (item, statusChanged) {
     downloadManager.keptList()
@@ -373,9 +373,9 @@ const downloadManager = {
       const total = item.size.total
       const got = sizeString(item.size.received)
       const left = total && item.rate > 0 ? timeLeftString((total - item.size.received) / item.rate) : ''
-      parts.line.textContent = total
-        ? l('downloadProgress').replace('%r', got).replace('%t', sizeString(total)) + (left ? ' · ' + left : '')
-        : got
+      parts.line.textContent = (item.paused ? l('downloadPaused') + ' · ' : '') + (total
+        ? l('downloadProgress').replace('%r', got).replace('%t', sizeString(total)) + (left && !item.paused ? ' · ' + left : '')
+        : got)
       if (parts.kind !== 'stop') {
         parts.kind = 'stop'
         parts.action.innerHTML = ringSVG(STOP)

@@ -113,7 +113,7 @@
     "sessionRestoreErrorExplanation": "Impossibile recuperare le schede precedentemente aperte.",
     "sessionRestoreErrorBackupInfo": "Mini ha salvato un backup dei tuoi dati in: %l.", //%l will be replaced with a path to a file
     "sessionRestoreErrorLinkInfo": {
-      "unsafeHTML": "Se questo errore persiste, apri un nuovo issue <a href=\"https://github.com/ajimae/mini/issues/new\" target=\"_blank\">qui</a>."
+      "unsafeHTML": "Se questo errore persiste, apri un nuovo issue <a href=\"https://github.com/minie-labs/mini/issues/new\" target=\"_blank\">qui</a>."
     },
     /* pages/settings/index.html */
     "settingsRestartRequired": "Devi riavviare Mini per applicare queste modifiche.",

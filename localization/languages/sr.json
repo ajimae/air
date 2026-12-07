@@ -113,7 +113,7 @@
     "sessionRestoreErrorExplanation": "Сачувани tab-ови нису могли да буду успешно повраћени.",
     "sessionRestoreErrorBackupInfo": "На овој локацији смо сачували резервну копију Ваших података: %l.", //%l will be replaced with a path to a file
     "sessionRestoreErrorLinkInfo": {
-      "unsafeHTML": "Уколико ова грешка настави да се јавља, пријавите проблем <a href=\"https://github.com/ajimae/mini/issues/new\" target=\"_blank\">овде</a>."
+      "unsafeHTML": "Уколико ова грешка настави да се јавља, пријавите проблем <a href=\"https://github.com/minie-labs/mini/issues/new\" target=\"_blank\">овде</a>."
     },
     /* pages/settings/index.html */
     "settingsRestartRequired": "Морате поново покренути да бисте примели измене.",

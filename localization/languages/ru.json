@@ -113,7 +113,7 @@
     "sessionRestoreErrorExplanation": "Ваши сохранённые вкладки не могут быть корректно восстановлены.",
     "sessionRestoreErrorBackupInfo": "Мы сохранили резервную копию ваших данных по этому адресу: %l.", //%l will be replaced with a path to a file
     "sessionRestoreErrorLinkInfo": {
-      "unsafeHTML": "Если эта ошибка продолжает появляться, пожалуйста, сообщите о ней <a href=\"https://github.com/ajimae/mini/issues/new\" target=\"_blank\">сюда</a>."
+      "unsafeHTML": "Если эта ошибка продолжает появляться, пожалуйста, сообщите о ней <a href=\"https://github.com/minie-labs/mini/issues/new\" target=\"_blank\">сюда</a>."
     },
     /* pages/settings/index.html */
     "settingsRestartRequired": "Для применения этих изменений необходимо перезапустить браузер.",

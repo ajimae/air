@@ -117,6 +117,12 @@ const downloadRequests = {
   stop: async function ({ path }) {
     ipc.send('cancelDownload', path)
   },
+  pause: async function ({ path }) {
+    ipc.send('pauseDownload', path)
+  },
+  resume: async function ({ path }) {
+    ipc.send('resumeDownload', path)
+  },
   remove: async function ({ path }) {
     downloads.forget(path)
   },

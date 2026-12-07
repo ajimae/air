@@ -13,7 +13,7 @@ fetch('../../dist/whatsnew.json')
       : l('ssAboutVersion').replace('%s', version)
     const name = release && release.preRelease ? 'Mini pre-release ' + version : 'Mini ' + version
     const body = '\n\n---\n' + name + ' · ' + navigator.userAgent.replace(/^.*?\(([^)]*)\).*$/, '$1')
-    document.getElementById('about-feedback').href = 'https://github.com/ajimae/mini/issues/new?body=' + encodeURIComponent(body)
+    document.getElementById('about-feedback').href = 'https://github.com/minie-labs/mini/issues/new?body=' + encodeURIComponent(body)
   })
   .catch(function () {})
 
