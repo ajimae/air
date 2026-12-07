@@ -10,14 +10,15 @@ Search's. What Mini had at its first version is listed by area under **Mini 1.0*
 
 ## Unreleased
 
+### Changed
+
+- A release made on GitHub's Releases page is built once: its tag's push, which GitHub sends with it, no
+  longer builds every package a second time (and fails at the end); the release's own run builds it.
+
 ### Fixed
 
 - Mini opens one window after an update, not two: on the first launch after it (Widevine downloading), a
   blank window opened beside Mini's. Mini's window is made first again, and Widevine comes in the background.
-- Every package builds again (0.1.0-rc.2's all failed). Off a Mac, installing failed: Electron's fuses were
-  set as it installed, before castLabs' Electron had downloaded; they're set before a development run
-  instead. And castLabs' EVS refused to VMP-sign the Mac builds with the file protocol's fuse flipped, so
-  Mac and Windows builds keep castLabs' fuses (Linux, needing no signing, still flips it).
 
 ## Mini 0.1.0-rc.2 (7 December 2026)
 
@@ -41,6 +42,11 @@ Search's. What Mini had at its first version is listed by area under **Mini 1.0*
 
 ### Fixed
 
+- The packages build with castLabs' Electron (the first builds of this version all failed). Off a Mac,
+  installing failed: Electron's fuses were set as it installed, before castLabs' Electron had downloaded;
+  they're set before a development run instead. And castLabs' EVS refused to VMP-sign the Mac builds with
+  the file protocol's fuse flipped, so Mac and Windows builds keep castLabs' fuses (Linux, needing no
+  signing, still flips it).
 - A release still being built (published, its packages not yet attached) is passed over by the updater
   until its Mac zip is there, rather than shown as an error.
 
