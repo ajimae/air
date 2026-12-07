@@ -55,18 +55,20 @@ module.exports = function (platform, extraOptions) {
       `${executableName}${ext}`
     )
 
-    await flipFuses(electronBinaryPath, {
-      version: FuseVersion.V1,
-      [FuseV1Options.GrantFileProtocolExtraPrivileges]: false
-    })
-
     /*
     Netflix plays only in a Mac or Windows app VMP-signed by castLabs' EVS (free: pip install castlabs-evs, then
-    python3 -m castlabs_evs.account signup / reauth). After the fuses (they change the binary) and before
-    buildMac.js's codesign, as EVS requires on the Mac. Without an EVS account, skipped: Spotify still plays.
-    With one named (EVS_ACCOUNT_NAME, as CI has), a failed signing fails the build.
+    python3 -m castlabs_evs.account signup / reauth). EVS signs only Electron as castLabs built it: with this
+    fuse flipped it refused ("Binary signature denied"; their FAQ's one accepted fuse set needs an asar, which
+    Mini hasn't), so the fuse is flipped on Linux alone, which needs no signing. Before buildMac.js's codesign,
+    as EVS requires on the Mac. Without an EVS account, skipped: Spotify still plays. With one named
+    (EVS_ACCOUNT_NAME, as CI has), a failed signing fails the build.
     */
-    if (!IS_LINUX) {
+    if (IS_LINUX) {
+      await flipFuses(electronBinaryPath, {
+        version: FuseVersion.V1,
+        [FuseV1Options.GrantFileProtocolExtraPrivileges]: false
+      })
+    } else {
       const python = process.platform === 'win32' ? 'python' : 'python3'
       try {
         require('child_process').execFileSync(python, ['-m', 'castlabs_evs.vmp', 'sign-pkg', context.appOutDir], { stdio: 'inherit' })
