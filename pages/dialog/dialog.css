@@ -287,3 +287,34 @@ body.keyboard .button:focus-visible {
     animation: none;
   }
 }
+
+/* a tooltip (pages/settings/settingsTooltip.js draws it): a button's whole label when it doesn't fit */
+#mini-tip {
+  position: fixed;
+  z-index: 1000;
+  max-width: 280px;
+  padding: 5px 9px;
+  border-radius: 8px;
+  corner-shape: superellipse(1.4);
+  background: #262626;
+  color: #f5f5f5;
+  font-size: 12px;
+  line-height: 1.35;
+  white-space: pre-line;
+  box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.06), 0 4px 14px rgba(0, 0, 0, 0.22);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+#mini-tip.shown {
+  opacity: 1;
+}
+:root.dark #mini-tip {
+  background: #3a3a3a;
+  box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.12), 0 4px 14px rgba(0, 0, 0, 0.4);
+}
+@media (prefers-reduced-motion: reduce) {
+  #mini-tip {
+    transition: none;
+  }
+}
