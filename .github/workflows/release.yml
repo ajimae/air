@@ -1,7 +1,7 @@
 name: Build and release
 # A tag like v0.1.0 (matching package.json's version) builds every package and publishes them as that
-# version's GitHub release, which Mini checks for updates; only a tag on main, pushed by the repository's
-# owner (the guard job). Run by hand, it only builds them, as artifacts, and publishes nothing.
+# version's GitHub release, which Mini checks for updates; only a tag on main, pushed by one of RELEASERS
+# (the guard job). Run by hand, it only builds them, as artifacts, and publishes nothing.
 on:
   push:
     tags: ['v*']
@@ -11,22 +11,22 @@ permissions:
   contents: read
 
 jobs:
-  # a release is made only from main, and only by the repository's owner: a tag anywhere else, or pushed
-  # by anyone else, stops here and nothing is built or published
+  # a release is made only from main, and only by one of RELEASERS (GitHub usernames, space-separated): a
+  # tag anywhere else, or pushed by anyone else, stops here and nothing is built or published
   guard:
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
       with:
         fetch-depth: 0
-    - name: the tag is on main, pushed by the owner
+    - name: the tag is on main, pushed by a releaser
       env:
         ACTOR: ${{ github.actor }}
-        OWNER: ${{ github.repository_owner }}
+        RELEASERS: ajimae
       run: |
-        if [ "$ACTOR" != "$OWNER" ]; then
-          echo "::error::only $OWNER releases Mini (this tag was pushed by $ACTOR)"
+        if ! [[ " $RELEASERS " == *" $ACTOR "* ]]; then
+          echo "::error::only $RELEASERS release Mini (this tag was pushed by $ACTOR)"
           exit 1
         fi
         git fetch --quiet origin main
@@ -72,10 +72,10 @@ jobs:
             path: dist/app/*.rpm
     steps:
     # the whole history: the build number is how many commits there are (scripts/buildNumber.js)
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
       with:
         fetch-depth: 0
-    - uses: actions/setup-node@v4
+    - uses: actions/setup-node@v7
       with:
         node-version-file: .nvmrc
     # a tag names the version it releases: it must be package.json's
@@ -102,7 +102,7 @@ jobs:
     - name: build package
       run: ${{ matrix.cmd }}
     - name: upload package
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       with:
         name: ${{ matrix.artifact }}
         path: ${{ matrix.path }}
@@ -117,8 +117,8 @@ jobs:
     permissions:
       contents: write
     steps:
-    - uses: actions/checkout@v4
-    - uses: actions/download-artifact@v4
+    - uses: actions/checkout@v7
+    - uses: actions/download-artifact@v8
       with:
         path: packages
         merge-multiple: true
