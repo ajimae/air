@@ -113,7 +113,7 @@
     "sessionRestoreErrorExplanation": "Вашите запазени раздели не можаха да бъдат възстановени правилно.",
     "sessionRestoreErrorBackupInfo": "Запазили сме резервно копие на Вашите данни на това място: %l.", //%l will be replaced with a path to a file
     "sessionRestoreErrorLinkInfo": {
-      "unsafeHTML": "Ако тази грешка продължи да се появява, моля отворете нов проблем <a href=\"https://github.com/ajimae/mini/issues/new\" target=\"_blank\">тук</a>."
+      "unsafeHTML": "Ако тази грешка продължи да се появява, моля отворете нов проблем <a href=\"https://github.com/minie-labs/mini/issues/new\" target=\"_blank\">тук</a>."
     },
     /* pages/settings/index.html */
     "settingsRestartRequired": "Трябва да рестартирате браузъра, за да бъдат приложени промените.",

@@ -113,7 +113,7 @@
       "sessionRestoreErrorExplanation": "Δεν ήταν δυνατή η σωστή επαναφορά των αποθηκευμένων καρτελών.",
       "sessionRestoreErrorBackupInfo": "Έχουμε αποθηκεύσει αντίγραφο ασφαλείας των δεδομένων σας στην διεύθυνση: %l.", //%l will be replaced with a path to a file
       "sessionRestoreErrorLinkInfo": {
-        "unsafeHTML": "Εάν αυτό το σφάλμα συνεχίζει να προκύπτει, παρακαλούμε ανοίξτε ένα νέο ζήτημα <a href=\"https://github.com/ajimae/mini/issues/new\" target=\"_blank\">here</a>."
+        "unsafeHTML": "Εάν αυτό το σφάλμα συνεχίζει να προκύπτει, παρακαλούμε ανοίξτε ένα νέο ζήτημα <a href=\"https://github.com/minie-labs/mini/issues/new\" target=\"_blank\">here</a>."
       },
       /* pages/settings/index.html */
       "settingsRestartRequired": "Για να εφαρμοστούν οι αλλαγές πρέπει να κάνετε επανεκκίνηση.",

@@ -113,7 +113,7 @@
     "sessionRestoreErrorExplanation": "Vos onglets sauvegardés n'ont pas pu être restaurés correctement.",
     "sessionRestoreErrorBackupInfo": "Nous avons enregistrés une sauvegarde de vos données à cette endroit : %l.", //%l will be replaced with a path to a file
     "sessionRestoreErrorLinkInfo": {
-      "unsafeHTML": "Si cette erreur continue à se produire, merci d'ouvrir un ticket : <a href=\"https://github.com/ajimae/mini/issues/new\" target=\"_blank\">ici</a>."
+      "unsafeHTML": "Si cette erreur continue à se produire, merci d'ouvrir un ticket : <a href=\"https://github.com/minie-labs/mini/issues/new\" target=\"_blank\">ici</a>."
     },
     /* pages/settings/index.html */
     "settingsRestartRequired": "Vous devrez redémarrer le navigateur pour appliquer les changements.",

@@ -113,7 +113,7 @@
     "sessionRestoreErrorExplanation": "上次瀏覽的分頁無法回復",
     "sessionRestoreErrorBackupInfo": "我們將您的資料備份儲存在：%l.", //%l will be replaced with a path to a file
     "sessionRestoreErrorLinkInfo": {
-      "unsafeHTML": "如果持續發生此錯誤，請至<a href=\"https://github.com/ajimae/mini/issues/new\" target=\"_blank\">此頁面</a>報告錯誤"
+      "unsafeHTML": "如果持續發生此錯誤，請至<a href=\"https://github.com/minie-labs/mini/issues/new\" target=\"_blank\">此頁面</a>報告錯誤"
     },
     /* pages/settings/index.html */
     "settingsRestartRequired": "重新啟動以套用變更",

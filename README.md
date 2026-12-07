@@ -12,7 +12,7 @@ The web, _without the clutter._ Mini is a _fast_, minimal browser that gives the
 
 ## Download
 
-Get the latest Mini from the **[Releases page](https://github.com/ajimae/mini/releases)**:
+Get the latest Mini from the **[Releases page](https://github.com/minie-labs/mini/releases)**:
 
 - **Mac:** `mini-v…-mac-arm64.dmg` for Apple Silicon, `mini-v…-mac-x86.dmg` for Intel. Open it and drag Mini onto Applications. The first time, right-click Mini and choose **Open**.
 - **Windows:** the `mini-installer` `.exe`.

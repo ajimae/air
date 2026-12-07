@@ -83,7 +83,7 @@ const contentBlockingToggle = {
         {
           label: l('appMenuReportBug'),
           click: function () {
-            var newTab = tabs.add({ url: 'https://github.com/ajimae/mini/issues/new?title=Content%20blocking%20issue%20on%20' + encodeURIComponent(url) })
+            var newTab = tabs.add({ url: 'https://github.com/minie-labs/mini/issues/new?title=Content%20blocking%20issue%20on%20' + encodeURIComponent(url) })
             require('browserUI.js').addTab(newTab, { enterEditMode: false })
           }
         }

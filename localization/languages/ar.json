@@ -113,7 +113,7 @@
     "sessionRestoreErrorExplanation": "لم نستطيع اعادة فتح التبويبات المحفوظة بشكل صحيح",
     "sessionRestoreErrorBackupInfo": " %l حفظنا نسخة احتياطية لمعلوماتك. وسوف تجدها في المسار التالي", //%l will be replaced with a path to a file
     "sessionRestoreErrorLinkInfo": {
-      "unsafeHTML": "<a href=\"https://github.com/ajimae/mini/issues/new\" target=\"_blank\">هنا</a> ادا ظهر لك \"هذا المشكل مرة اخرى.قم بفتح مشكلة "
+      "unsafeHTML": "<a href=\"https://github.com/minie-labs/mini/issues/new\" target=\"_blank\">هنا</a> ادا ظهر لك \"هذا المشكل مرة اخرى.قم بفتح مشكلة "
     },
     /* pages/settings/index.html */
     "settingsRestartRequired": "قم بأعادة تشغيل المتصفح لتطبيق هده التغيرات",

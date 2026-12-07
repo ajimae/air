@@ -113,7 +113,7 @@
     "sessionRestoreErrorExplanation": "Die gespeicherten Tabs konnten nicht wiederhergestellt werden.",
     "sessionRestoreErrorBackupInfo": "Wir haben ein Backup deiner Daten hier gespeichert: %l.", //%l will be replaced with a path to a file
     "sessionRestoreErrorLinkInfo": {
-      "unsafeHTML": "Falls dieser Fehler wiederholt auftritt, bitte <a href=\"https://github.com/ajimae/mini/issues/new\" target=\"_blank\">hier</a> eine neue Fehlermeldung eröffnen."
+      "unsafeHTML": "Falls dieser Fehler wiederholt auftritt, bitte <a href=\"https://github.com/minie-labs/mini/issues/new\" target=\"_blank\">hier</a> eine neue Fehlermeldung eröffnen."
     },
     /* pages/settings/index.html */
     "settingsRestartRequired": "Ein Neustart ist erforderlich um die Änderungen zu übernehmen.",

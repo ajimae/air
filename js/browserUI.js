@@ -518,8 +518,18 @@ function openDownloads (options = {}) {
 }
 
 searchbar.events.on('url-selected', function (data) {
+  /*
+  A ! command's result (from !bookmarks, !history…) or one of Mini's own pages (mini://settings, mini://history…)
+  always opens in a new tab, leaving the page you were on where it is; in the tab you're in only when that's
+  an empty new tab anyway.
+  */
+  var typed = (tabEditor.input && tabEditor.input.value || '').trim()
+  var current = tabs.get(tabs.getSelected())
+  var currentIsEmpty = !current || !current.url || current.url === urlParser.parse('mini://newtab')
+  var ownTab = !data.background && !currentIsEmpty && (typed.startsWith('!') || urlParser.parse(data.url).startsWith('mini://'))
+
   // the field was opened for a new tab (+, mod+T): the tab is made now, for what was chosen
-  var forNewTab = tabEditor.pendingNewTab && !data.background
+  var forNewTab = (tabEditor.pendingNewTab || ownTab) && !data.background
 
   // Settings typed in (or picked): the open one, if there is one
   if (isSettingsURL(urlParser.parse(data.url))) {

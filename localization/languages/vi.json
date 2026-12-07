@@ -110,7 +110,7 @@
         "sessionRestoreErrorExplanation": "Tab bạn đã lưu không thể khôi phục được.",
         "sessionRestoreErrorBackupInfo": "Chúng tôi đã sao lưu một bản sao dữ liệu của bạn tại đây: %l.", //%l will be replaced with a path to a file
         "sessionRestoreErrorLinkInfo": {
-            "unsafeHTML": "Nếu lỗi này vẫn còn xảy ra, hãy tạo báo cáo về lỗi <a href=\"https://github.com/ajimae/mini/issues/new\" target=\"_blank\">tại đây</a>."
+            "unsafeHTML": "Nếu lỗi này vẫn còn xảy ra, hãy tạo báo cáo về lỗi <a href=\"https://github.com/minie-labs/mini/issues/new\" target=\"_blank\">tại đây</a>."
         },
         /* pages/settings/index.html */
         "settingsRestartRequired": "Bạn cần khởi chạy lại để áp dụng các thay đổi.",

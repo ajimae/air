@@ -113,7 +113,7 @@
     "sessionRestoreErrorExplanation": "Kaydedilen sekmeleriniz doğru bir şekilde geri yüklenemedi.",
     "sessionRestoreErrorBackupInfo": "Verilerinizin yedeği şu konuma kaydedildi: %l.", //%l will be replaced with a path to a file
     "sessionRestoreErrorLinkInfo": {
-      "unsafeHTML": "Bu hata olmaya devam ederse, lütfen <a href=\"https://github.com/ajimae/mini/issues/new\" target=\"_blank\">buradan</a> yeni bir sorun başlığı açın."
+      "unsafeHTML": "Bu hata olmaya devam ederse, lütfen <a href=\"https://github.com/minie-labs/mini/issues/new\" target=\"_blank\">buradan</a> yeni bir sorun başlığı açın."
     },
     /* pages/settings/index.html */
     "settingsRestartRequired": "Değişiklikleri uygulamak için yeniden başlatmanız gerekiyor.",

@@ -174,7 +174,7 @@
     "sessionRestoreErrorExplanation": "Your saved tabs couldn't be restored correctly.",
     "sessionRestoreErrorBackupInfo": "We've saved a backup of your data at this location: %l.", //%l will be replaced with a path to a file
     "sessionRestoreErrorLinkInfo": {
-    "unsafeHTML": "If this error continues to occur, please open a new issue <a href=\"https://github.com/ajimae/mini/issues/new\" target=\"_blank\">here</a>."
+    "unsafeHTML": "If this error continues to occur, please open a new issue <a href=\"https://github.com/minie-labs/mini/issues/new\" target=\"_blank\">here</a>."
     },
     /* pages/settings/index.html */
     // settings page, laid out after Search's
@@ -492,8 +492,8 @@
     "downloadsClear": "Clear",
     "downloadsShowAll": "Show All Downloads",
     "historyPageTitle": "History",
-    "historyFind": "Search history",
-    "historyClear": "Clear History…",
+    "historyFind": "Search everywhere you have been",
+    "historyClear": "Clear…",
     "historyClearConfirm": "Clear all history?",
     "historyClearDetail": "Every page you've visited is forgotten, in every task. Bookmarks stay.",
     "historyClearButton": "Clear History",
@@ -507,10 +507,24 @@
     "historyOpenNewTab": "Open in New Tab",
     "historyCopyLink": "Copy Link",
     "historyRemove": "Remove From History",
+    "historyRemoveShort": "Remove",
     "historyMore": "Show more",
     "downloadsPageTitle": "Downloads",
     "downloadsFind": "Search downloads",
-    "downloadsClearList": "Clear List",
+    "downloadsClearList": "Clear list",
+    "downloadsCurrent": "Current downloads",
+    "downloadsCompleted": "Completed",
+    "downloadsClearNote": "Clearing the list leaves the files where they are",
+    "downloadDownloading": "Downloading",
+    "downloadPaused": "Paused",
+    "downloadPause": "Pause",
+    "downloadResume": "Resume",
+    "timeJustNow": "Just now",
+    "timeSecondsAgo": "%n sec ago",
+    "timeMinutesAgo": "%n min ago",
+    "timeHoursAgo": "%n h ago",
+    "timeDaysAgo": "%n d ago",
+    "timeWeeksAgo": "%n wk ago",
     "downloadsEmpty": "No downloads",
     "downloadsEmptySub": "Files you download show here until you clear them.",
     "downloadsCount": "%n downloads",

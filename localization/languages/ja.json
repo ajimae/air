@@ -113,7 +113,7 @@
     "sessionRestoreErrorExplanation": "保存したタブを正しく復元できませんでした。",
     "sessionRestoreErrorBackupInfo": "次の場所にデータのバックアップを保存しました: %l", //%l will be replaced with a path to a file
     "sessionRestoreErrorLinkInfo": {
-      "unsafeHTML": "もしこのエラーが立て続けに発生する場合は、<a href=\"https://github.com/ajimae/mini/issues/new\" target=\"_blank\">こちら</a>から新しいissueを開いてください。"
+      "unsafeHTML": "もしこのエラーが立て続けに発生する場合は、<a href=\"https://github.com/minie-labs/mini/issues/new\" target=\"_blank\">こちら</a>から新しいissueを開いてください。"
     },
     /* pages/settings/index.html */
     "settingsRestartRequired": "これらの変更を適用するには再起動が必要です。",

@@ -113,7 +113,7 @@
     "sessionRestoreErrorExplanation": "Les teves pestanyes desades no s'han pogut restaurar correctament.",
     "sessionRestoreErrorBackupInfo": "Hem desat una còpia de seguretat de les teves dades en aquesta ubicació: %l.", //%l will be replaced with a path to a file
     "sessionRestoreErrorLinkInfo": {
-      "unsafeHTML": "Si aquest error continua produint-se, si us plau, obre un nou informe <a href=\"https://github.com/ajimae/mini/issues/new\" target=\"_blank\">aquí</a>."
+      "unsafeHTML": "Si aquest error continua produint-se, si us plau, obre un nou informe <a href=\"https://github.com/minie-labs/mini/issues/new\" target=\"_blank\">aquí</a>."
     },
     /* pages/settings/index.html */
     "settingsRestartRequired": "Necessites reiniciar per aplicar aquests canvis.",
