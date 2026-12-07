@@ -67,6 +67,8 @@ Bookmarks of their own, a quieter console, and the audit's fixes.
 
 ### Changed
 
+- Bun in place of npm: bun install, bun run start and bun run build…, in the release workflow too
+  (bun.lock pins the packages; the build scripts still run on Node 22).
 - The History page, as Search's: a filled field to search everywhere you've been, each day a card of
   rows with the site's icon, the title over its address and the time, Remove in the time's place under the
   pointer, and at the foot how many pages and Clear…. Its tab shows a clock.
