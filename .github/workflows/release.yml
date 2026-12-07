@@ -1,10 +1,17 @@
 name: Build and release
-# A tag like v0.1.0 (matching package.json's version) builds every package and publishes them as that
-# version's GitHub release, which Mini checks for updates; only a tag on main, pushed by one of RELEASERS
-# (the guard job). Run by hand, it only builds them, as artifacts, and publishes nothing.
+# Two ways to release, by one of RELEASERS only, from main only (the guard job):
+# - bun run release -- 0.1.0-rc.2 --push: the version's commit and its tag v0.1.0-rc.2 come up from a Mac,
+#   and this builds every package and publishes them as that version's release.
+# - a release made on GitHub's Releases page, with a new tag (v0.1.0-rc.2) on main: the guard makes the
+#   version's commit (scripts/release.js --github-release), moves the tag onto it, and this builds every
+#   package and attaches them to that release.
+# Mini checks the releases for updates. Run by hand (Actions > Run workflow), it only builds the packages,
+# as artifacts, and publishes nothing.
 on:
   push:
     tags: ['v*']
+  release:
+    types: [published]
   workflow_dispatch:
 
 permissions:
@@ -16,6 +23,11 @@ jobs:
   guard:
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
+    # what's built and released: the tag's commit, or for a release made on GitHub, the version's commit
+    outputs:
+      sha: ${{ steps.version.outputs.sha || github.sha }}
+    permissions:
+      contents: write
     steps:
     - uses: actions/checkout@v7
       with:
@@ -34,6 +46,29 @@ jobs:
           echo "::error::${GITHUB_REF_NAME} isn't on main: releases are made from main only"
           exit 1
         fi
+    # a release made on GitHub's page: its tag is on main's newest commit, and package.json doesn't name the
+    # version yet; the version's commit is made by the releaser, and the tag moved onto it
+    - name: the version's commit, for a release made on GitHub
+      id: version
+      if: github.event_name == 'release'
+      env:
+        ACTOR: ${{ github.actor }}
+        ACTOR_ID: ${{ github.actor_id }}
+      run: |
+        version="${GITHUB_REF_NAME#v}"
+        if [ "$(node -p "require('./package.json').version")" = "$version" ]; then
+          echo "package.json is already $version: built as it is"
+          exit 0
+        fi
+        if [ "$(git rev-parse "$GITHUB_SHA")" != "$(git rev-parse origin/main)" ]; then
+          echo "::error::make the release with a new tag on main's newest commit (${GITHUB_REF_NAME} is on an older one)"
+          exit 1
+        fi
+        git checkout -B main origin/main
+        git config user.name "$ACTOR"
+        git config user.email "${ACTOR_ID}+${ACTOR}@users.noreply.github.com"
+        node scripts/release.js "$version" --github-release
+        echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
   build:
     needs: guard
@@ -75,6 +110,7 @@ jobs:
     - uses: actions/checkout@v7
       with:
         fetch-depth: 0
+        ref: ${{ needs.guard.outputs.sha || github.sha }}
     - uses: actions/setup-node@v7
       with:
         node-version-file: .nvmrc
@@ -122,6 +158,8 @@ jobs:
       contents: write
     steps:
     - uses: actions/checkout@v7
+      with:
+        ref: ${{ needs.guard.outputs.sha }}
     - uses: actions/download-artifact@v8
       with:
         path: packages
@@ -137,6 +175,7 @@ jobs:
         ' CHANGELOG.md > notes.md
         test -s notes.md || echo "Mini ${GITHUB_REF_NAME}" > notes.md
     - name: publish the release
+      if: github.event_name != 'release'
       env:
         GH_TOKEN: ${{ github.token }}
       run: |
@@ -144,3 +183,17 @@ jobs:
           --title "Mini ${GITHUB_REF_NAME}" \
           --notes-file notes.md \
           $( [[ "${GITHUB_REF_NAME}" == *-* ]] && echo --prerelease )
+    # made on GitHub's page: the packages go on it; the changelog's notes and title where it was left
+    # without; a candidate (0.1.0-rc.2) marked a pre-release
+    - name: the packages on the release made on GitHub
+      if: github.event_name == 'release'
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        gh release upload "${GITHUB_REF_NAME}" packages/* --clobber
+        edits=()
+        [ -z "$(gh release view "${GITHUB_REF_NAME}" --json body --jq .body)" ] && edits+=(--notes-file notes.md)
+        title=$(gh release view "${GITHUB_REF_NAME}" --json name --jq .name)
+        { [ -z "$title" ] || [ "$title" = "${GITHUB_REF_NAME}" ]; } && edits+=(--title "Mini ${GITHUB_REF_NAME}")
+        [[ "${GITHUB_REF_NAME}" == *-* ]] && edits+=(--prerelease)
+        if [ ${#edits[@]} -gt 0 ]; then gh release edit "${GITHUB_REF_NAME}" "${edits[@]}"; fi

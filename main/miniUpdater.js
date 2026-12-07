@@ -147,17 +147,20 @@ const miniUpdater = {
     const listed = await response.json()
     const current = miniUpdater.currentVersion()
     const takesCandidates = current.includes('-')
+    const arch = process.arch === 'arm64' ? 'arm64' : 'x86'
+    const zipOf = r => (r.assets || []).find(a => a.name === 'mini-' + r.tag_name + '-mac-' + arch + '.zip')
+    // a release made on GitHub's page is there while its packages are still being built: passed over
+    // until this Mac's zip is attached
     const release = (Array.isArray(listed) ? listed : [listed])
       .filter(r => r && !r.draft && r.tag_name && (takesCandidates || !(r.prerelease || String(r.tag_name).includes('-'))))
+      .filter(r => zipOf(r))
       .sort((a, b) => miniUpdater.newer(a.tag_name, b.tag_name) ? -1 : 1)[0] || {}
     const version = String(release.tag_name || '').replace(/^v/, '')
     if (!version || !miniUpdater.newer(version, current)) {
       miniUpdater.set('latest', { version: null })
       return
     }
-    const arch = process.arch === 'arm64' ? 'arm64' : 'x86'
-    const asset = (release.assets || []).find(a => a.name === 'mini-v' + version + '-mac-' + arch + '.zip')
-    if (!asset) throw new Error('release ' + version + ' has no Mac ' + arch + ' zip')
+    const asset = zipOf(release)
     miniUpdater.pageURL = /^https:\/\/github\.com\//.test(release.html_url || '') ? release.html_url : 'https://github.com/' + updaterRepo + '/releases/latest'
     // waiting to be asked; or where Mini can't replace itself, the release's page to download it from
     if (!fetchIt || !miniUpdater.canReplace()) {

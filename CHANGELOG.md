@@ -15,6 +15,14 @@ Search's. What Mini had at its first version is listed by area under **Mini 1.0*
 - Dialog buttons are wide enough for their labels: the card widens a little for a long one (Reset and
   Restart), and the buttons stay equal. Only in a window too narrow for that does a label get cut short,
   with the whole of it in a tooltip.
+- A release can be made on GitHub's Releases page: a new tag (v0.1.0-rc.2) on main, published, and the
+  release workflow makes the version's commit, moves the tag onto it, builds every package and attaches
+  them. bun run release still works as before.
+
+### Fixed
+
+- A release still being built (published, its packages not yet attached) is passed over by the updater
+  until its Mac zip is there, rather than shown as an error.
 
 ## Mini 0.1.0-rc.1 (7 December 2026)
 
