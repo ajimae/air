@@ -20,6 +20,8 @@ Search's. What Mini had at its first version is listed by area under **Mini 1.0*
 
 - The History and Downloads pages scroll: a long list ran off the bottom of the window with no way down
   to it. The foot (how many pages, Clear…) stays at the bottom as they scroll.
+- `mini://settings#privacy` (any section) opens Settings at that section: typed, or from a link, the section
+  was dropped and Settings opened where it was last left.
 
 ## Mini 0.1.0-rc.3 (7 December 2026)
 
