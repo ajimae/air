@@ -26,12 +26,26 @@ jobs:
     # what's built and released: the tag's commit, or for a release made on GitHub, the version's commit
     outputs:
       sha: ${{ steps.version.outputs.sha || github.sha }}
+      skip: ${{ steps.made-on-github.outputs.skip }}
     permissions:
       contents: write
     steps:
     - uses: actions/checkout@v7
       with:
         fetch-depth: 0
+    # a release made on GitHub's page pushes its tag too, and both start this: the tag's push finds the
+    # release there already and stops, so only the release's run builds and publishes. A tag pushed by
+    # bun run release has no release yet, and builds as before
+    - name: a release made on GitHub builds in its own run
+      id: made-on-github
+      if: github.event_name == 'push'
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        if gh release view "${GITHUB_REF_NAME}" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+          echo "::notice::${GITHUB_REF_NAME} is a release made on GitHub: built by its own run (the release event), not this one"
+          echo "skip=true" >> "$GITHUB_OUTPUT"
+        fi
     - name: the tag is on main, pushed by a releaser
       env:
         ACTOR: ${{ github.actor }}
@@ -73,7 +87,7 @@ jobs:
   build:
     needs: guard
     # after the guard for a tag; by hand (no guard), just the builds
-    if: ${{ !cancelled() && needs.guard.result != 'failure' }}
+    if: ${{ !cancelled() && needs.guard.result != 'failure' && needs.guard.outputs.skip != 'true' }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -168,7 +182,7 @@ jobs:
   release:
     # only for a tag the guard let through, and only once the Mac packages are built (the others go up if
     # they were)
-    if: ${{ startsWith(github.ref, 'refs/tags/v') && !cancelled() && needs.guard.result == 'success' }}
+    if: ${{ startsWith(github.ref, 'refs/tags/v') && !cancelled() && needs.guard.result == 'success' && needs.guard.outputs.skip != 'true' }}
     needs: [guard, build]
     runs-on: ubuntu-latest
     permissions:
