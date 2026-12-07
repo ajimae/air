@@ -94,6 +94,10 @@ ipcRenderer.on('miniDialogShow', function (e, data) {
   })
 
   card.hidden = false
+  // a button whose words don't all fit (Reset and Rest…): the whole of them in a tooltip
+  buttons.querySelectorAll('.button').forEach(function (button) {
+    if (button.scrollWidth > button.clientWidth) button.title = button.textContent
+  })
   requestAnimationFrame(() => document.body.classList.add('shown'))
   const first = fields.querySelector('input')
   if (first) {
