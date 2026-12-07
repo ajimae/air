@@ -1,0 +1,253 @@
+/*
+Reading mode around the article, as Search's (Reader.swift): the article's ground edge to edge, the
+original page and the look in the corners, quiet until the pointer comes to them. In Mini's colours:
+the ground, ink and greys of the browser itself (css/base.css), light or dark.
+*/
+:root {
+  color-scheme: light;
+  --r-ground: #ffffff;
+  --r-ink: #171717;
+  --r-muted: #737373;
+  --r-quiet: #a3a3a3;
+  --r-hairline: #e5e5e5;
+  --r-wash: rgba(0, 0, 0, 0.063);
+  --r-hover: rgba(0, 0, 0, 0.042);
+  --r-card: #f6f6f6;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-look="light"]) {
+    color-scheme: dark;
+    --r-ground: #1c1c1c;
+    --r-ink: #e0e0e0;
+    --r-muted: #949494;
+    --r-quiet: #8a8a8a;
+    --r-hairline: #2e2e2e;
+    --r-wash: rgba(255, 255, 255, 0.0865);
+    --r-hover: rgba(255, 255, 255, 0.0595);
+    --r-card: #242424;
+  }
+}
+:root[data-look="dark"] {
+  color-scheme: dark;
+  --r-ground: #1c1c1c;
+  --r-ink: #e0e0e0;
+  --r-muted: #949494;
+  --r-quiet: #8a8a8a;
+  --r-hairline: #2e2e2e;
+  --r-wash: rgba(255, 255, 255, 0.0865);
+  --r-hover: rgba(255, 255, 255, 0.0595);
+  --r-card: #242424;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  height: auto;
+  overflow: auto;
+  background: var(--r-ground);
+  color: var(--r-ink);
+  font: 13px -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* the corners: the original page on the left, the look on the right */
+#reader-corners {
+  position: fixed;
+  top: 14px;
+  left: 14px;
+  right: 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  pointer-events: none;
+  z-index: 10;
+}
+.reader-chip {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--r-ground);
+  box-shadow: inset 0 0 0 1px var(--r-hairline);
+  opacity: 0.55;
+  transition: opacity 0.15s ease-out;
+}
+.reader-chip:hover,
+.reader-chip:focus-within {
+  opacity: 1;
+}
+.reader-chip svg {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+.reader-chip svg .fill {
+  fill: currentColor;
+  stroke: none;
+}
+
+#backtoarticle-link {
+  height: 22px;
+  padding: 3px 12px 3px 8px;
+  color: var(--r-muted);
+  font-size: 12px;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: default;
+  gap: 4px;
+  transition: opacity 0.15s ease-out, color 0.15s;
+}
+#backtoarticle-link:hover {
+  color: var(--r-ink);
+}
+#backtoarticle-link:focus {
+  outline: none;
+}
+
+#reader-look button {
+  width: 24px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--r-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.15s, color 0.15s;
+}
+#reader-look button:hover {
+  background: var(--r-hover);
+}
+#reader-look button[aria-checked="true"] {
+  background: var(--r-wash);
+  color: var(--r-ink);
+}
+#reader-look button:focus {
+  outline: none;
+}
+.reader-chip-rule {
+  width: 1px;
+  height: 14px;
+  margin: 0 3px;
+  background: var(--r-hairline);
+}
+
+/* offered once, for a site read often: always open its articles here? A card above the article. */
+#auto-redirect-banner {
+  max-width: 38em;
+  margin: 64px auto -40px;
+  padding: 10px 10px 10px 16px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-radius: 12px;
+  background: var(--r-card);
+  /* over the article's frame, which starts under it, in the room above the title */
+  position: relative;
+  z-index: 1;
+  color: var(--r-ink);
+  font-size: 13px;
+  line-height: 1.4;
+}
+#auto-redirect-banner[hidden] {
+  display: none;
+}
+#auto-redirect-banner > span:first-child {
+  flex: 1;
+}
+#auto-redirect-button-area {
+  display: flex;
+  gap: 6px;
+  flex: none;
+}
+#auto-redirect-button-area button {
+  height: 26px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  font: 500 12.5px -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  background: var(--r-wash);
+  color: var(--r-ink);
+}
+#auto-redirect-button-area button.primary {
+  background: var(--r-ink);
+  color: var(--r-ground);
+}
+#auto-redirect-button-area button:focus {
+  outline: none;
+}
+@media (max-width: 760px) {
+  #auto-redirect-banner {
+    margin-left: 16px;
+    margin-right: 16px;
+  }
+}
+
+.temporary-frame {
+  display: none;
+}
+.reader-frame {
+  display: block;
+  width: 100%;
+  /* height is set in js */
+  border: 0;
+}
+
+/* tooltips (pages/settings/settingsTooltip.js), as the browser's own buttons have them */
+#mini-tip {
+  position: fixed;
+  z-index: 1000;
+  max-width: 280px;
+  padding: 5px 9px;
+  border-radius: 8px;
+  corner-shape: superellipse(1.4);
+  background: #262626;
+  color: #f5f5f5;
+  font-size: 12px;
+  line-height: 1.35;
+  white-space: pre-line;
+  box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.06), 0 4px 14px rgba(0, 0, 0, 0.22);
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(0.96);
+  transition: opacity 0.12s, transform 0.14s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+#mini-tip.shown {
+  opacity: 1;
+  transform: none;
+}
+:root[data-look="dark"] #mini-tip {
+  background: #3a3a3a;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-look="light"]) #mini-tip {
+    background: #3a3a3a;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reader-chip,
+  #reader-look button,
+  #mini-tip {
+    transition: none;
+  }
+}
+
+@media print {
+  #reader-corners,
+  #auto-redirect-banner {
+    display: none;
+  }
+}

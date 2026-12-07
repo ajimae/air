@@ -1,0 +1,321 @@
+/*
+The downloads button (js/downloadManager.js): a down arrow in a circle, as Apple's. While downloading, the
+circle's edge fills clockwise from the top in blue; while the size isn't known, a short arc goes round;
+finished, the ring is whole a moment and the arrow bounces, then it's the plain icon again.
+*/
+#downloads-button[hidden] {
+  display: none;
+}
+#downloads-button svg {
+  width: 17px;
+  height: 17px;
+  overflow: visible;
+}
+#downloads-button .downloads-track {
+  stroke: currentColor;
+  opacity: 1;
+  transition: opacity 0.2s;
+}
+#downloads-button.downloading .downloads-track {
+  opacity: 0.22;
+}
+#downloads-button .downloads-ring {
+  stroke: #0a84ff;
+  stroke-width: 2;
+  transform: rotate(-90deg);
+  transform-origin: 12px 12px;
+  opacity: 0;
+  /* Electron says how far about every half second: eased over that, it fills without steps */
+  transition: stroke-dashoffset 0.45s linear, opacity 0.3s;
+}
+#downloads-button.downloading .downloads-ring,
+#downloads-button.done .downloads-ring {
+  opacity: 1;
+}
+#downloads-button.downloading {
+  color: var(--ink);
+}
+/* the size not known yet: a quarter of the ring going round */
+#downloads-button.indeterminate .downloads-ring {
+  stroke-dashoffset: 43.6 !important;
+  animation: downloads-spin 1s linear infinite;
+}
+@keyframes downloads-spin {
+  from { transform: rotate(-90deg); }
+  to { transform: rotate(270deg); }
+}
+/* finished: the arrow drops and springs back */
+#downloads-button .downloads-arrow {
+  transform-origin: 12px 12px;
+}
+#downloads-button.done .downloads-arrow {
+  animation: downloads-bounce 0.7s cubic-bezier(0.3, 0.7, 0.4, 1.4);
+}
+@keyframes downloads-bounce {
+  0% { transform: none; }
+  30% { transform: translateY(2.5px); }
+  60% { transform: translateY(-1.5px); }
+  100% { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #downloads-button .downloads-ring {
+    transition: none;
+  }
+  #downloads-button.indeterminate .downloads-ring,
+  #downloads-button.done .downloads-arrow {
+    animation: none;
+  }
+}
+
+/*
+The downloads popover (js/downloadManager.js), as Safari's: Downloads and Clear along its head, then a row
+for each download, newest first, its file's icon, its name and a line under it, and at its end the stop in
+its own ring while it comes in, a magnifier once it's done. Its frame and arrow are the bookmarks' popover's.
+*/
+#downloads-popover {
+  position: fixed;
+  z-index: 40;
+  width: 320px;
+  border-radius: 14px;
+  corner-shape: superellipse(1.4);
+  background: var(--ground);
+  color: var(--ink);
+  box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.12), 0 12px 36px rgba(0, 0, 0, 0.18), 0 2px 6px rgba(0, 0, 0, 0.06);
+  transform-origin: left var(--arrow-y, 50%);
+}
+#downloads-popover.left {
+  transform-origin: right var(--arrow-y, 50%);
+}
+#downloads-popover.below {
+  transform-origin: var(--arrow-x, 50%) top;
+}
+#downloads-popover[hidden] {
+  display: none;
+}
+.dark-mode #downloads-popover {
+  background: #262626;
+  box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.12), 0 12px 36px rgba(0, 0, 0, 0.5);
+}
+#downloads-popover::after {
+  content: "";
+  position: absolute;
+  top: calc(var(--arrow-y, 50%) - 7px);
+  left: -6px;
+  width: 14px;
+  height: 14px;
+  background: inherit;
+  transform: rotate(45deg);
+  border-radius: 2px;
+  box-shadow: -0.5px 0.5px 0 0 rgba(0, 0, 0, 0.1);
+}
+#downloads-popover.left::after {
+  left: auto;
+  right: -6px;
+  box-shadow: 0.5px -0.5px 0 0 rgba(0, 0, 0, 0.1);
+}
+#downloads-popover.below::after {
+  top: -6px;
+  left: calc(var(--arrow-x, 50%) - 7px);
+  box-shadow: -0.5px -0.5px 0 0 rgba(0, 0, 0, 0.1);
+}
+.downloads-popover-head,
+.downloads-popover-list {
+  position: relative;
+  z-index: 1;
+}
+.downloads-popover-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 36px;
+  padding: 0 8px 0 16px;
+  border-bottom: 1px solid var(--hairline);
+}
+.downloads-popover-title {
+  font-size: 13px;
+  font-weight: 600;
+}
+.downloads-popover-clear {
+  height: 24px;
+  padding: 0 10px;
+  border: none;
+  border-radius: 999px;
+  background: var(--hover);
+  color: var(--ink);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  outline: none;
+  transition: background-color 0.12s, opacity 0.12s;
+}
+.downloads-popover-clear:not(:disabled):hover {
+  background: var(--wash);
+}
+.downloads-popover-clear:disabled {
+  opacity: 0.4;
+}
+.downloads-popover-list {
+  max-height: 360px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 6px;
+  outline: none;
+}
+.download-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 48px;
+  padding: 0 8px 0 10px;
+  border-radius: 9px;
+  corner-shape: superellipse(1.4);
+  outline: none;
+  cursor: default;
+  transition: background-color 0.12s;
+}
+.download-row:hover,
+.download-row:focus-visible {
+  background: var(--hover);
+}
+.download-icon {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+}
+.download-icon img {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+}
+.download-icon svg {
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.download-words {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.download-name,
+.download-line {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.download-name {
+  font-size: 13px;
+  font-weight: 500;
+}
+.download-line {
+  font-size: 11.5px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.download-row.failed .download-line {
+  color: #e5484d;
+}
+.download-action {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  outline: none;
+  transition: background-color 0.12s, color 0.12s;
+}
+.download-action:empty {
+  visibility: hidden;
+}
+.download-action:hover {
+  background: var(--wash);
+  color: var(--ink);
+}
+.download-action svg {
+  width: 20px;
+  height: 20px;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* its own ring, as the button's */
+.download-action .downloads-track {
+  stroke: currentColor;
+  opacity: 0.22;
+}
+.download-action .downloads-ring {
+  stroke: #0a84ff;
+  stroke-width: 2;
+  transform: rotate(-90deg);
+  transform-origin: 12px 12px;
+  transition: stroke-dashoffset 0.45s linear;
+}
+.download-action.indeterminate .downloads-ring {
+  stroke-dashoffset: 43.6 !important;
+  animation: downloads-spin 1s linear infinite;
+}
+.download-action .download-stop-mark {
+  fill: currentColor;
+  stroke: none;
+}
+.download-row.done .download-action svg {
+  width: 15px;
+  height: 15px;
+}
+html:has(body.downloads-live:not(.is-edit-mode):not(.is-modal-mode)),
+body.downloads-live:not(.is-edit-mode):not(.is-modal-mode) {
+  background: transparent !important;
+}
+body.downloads-live:not(.is-edit-mode):not(.is-modal-mode) > *:not(#navbar):not(#downloads-popover) {
+  visibility: hidden !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .download-action .downloads-ring {
+    transition: none;
+  }
+  .download-action.indeterminate .downloads-ring {
+    animation: none;
+  }
+}
+/* Show All Downloads, at the foot: the Downloads page */
+.downloads-popover-all {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: calc(100% - 12px);
+  height: 30px;
+  margin: 0 6px 6px;
+  padding: 0 10px;
+  border: none;
+  border-top: 1px solid var(--hairline);
+  border-radius: 0 0 9px 9px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  outline: none;
+  transition: background-color 0.12s;
+}
+.downloads-popover-all:hover {
+  background: var(--hover);
+}

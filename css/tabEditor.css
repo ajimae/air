@@ -1,0 +1,292 @@
+/*
+mod+L: one field, centred over the page, with its suggestions hanging under it in the same card.
+*/
+
+#command-panel {
+  position: fixed;
+  top: calc(var(--page-top) + 32vh);
+  left: calc(var(--page-left) + (100vw - var(--page-left)) / 2);
+  width: min(560px, calc(100vw - var(--page-left) - 32px));
+  transform: translateX(-50%);
+  display: none;
+  flex-direction: column;
+  max-height: calc(100vh - var(--page-top) - 32vh - 24px);
+  background: var(--ground);
+  color: var(--ink);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  z-index: 10;
+  -webkit-app-region: no-drag;
+}
+
+body.is-edit-mode #command-panel {
+  display: flex;
+  animation: command-panel-in 0.12s ease-out;
+}
+
+@keyframes command-panel-in {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(-4px) scale(0.99);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.is-edit-mode #command-panel {
+    animation: none;
+  }
+}
+
+#tab-editor {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 48px;
+  padding: 0 10px 0 16px;
+}
+
+#tab-editor .tab-editor-glyph {
+  flex: none;
+  color: var(--faint);
+  font-size: 15px;
+}
+
+#tab-editor-input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  font-size: 16px;
+  background: none;
+  -webkit-appearance: none;
+  border: none;
+  color: inherit;
+  outline: none;
+  -webkit-user-select: auto;
+}
+.dark-mode #tab-editor-input {
+  background: none;
+}
+#tab-editor-input::placeholder {
+  color: var(--faint);
+}
+
+#tab-editor .tab-editor-button {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 7px;
+  color: var(--muted);
+  font-size: 15px;
+}
+#tab-editor .tab-editor-button:hover {
+  background: var(--hover);
+  color: var(--ink);
+}
+
+/* the field's glyph and buttons: Mini's fine icons (js/util/icons.js) */
+#tab-editor .tab-editor-glyph {
+  display: inline-flex;
+  color: var(--faint);
+}
+#tab-editor .tab-editor-glyph .fine-icon {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#tab-editor .tab-editor-button .fine-icon {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: fill 0.15s;
+}
+/*
+History, bookmarks, and every command (js/searchbar/shortcutButtons.js): finer and closer together than
+the field's other buttons, a small set of tools rather than three separate ones.
+*/
+#tab-editor .tab-editor-shortcut {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+}
+#tab-editor .tab-editor-shortcut + .tab-editor-shortcut {
+  margin-left: -6px; /* 2px apart, the field's gap being 8px */
+}
+#tab-editor .tab-editor-shortcut .fine-icon {
+  width: 15px;
+  height: 15px;
+  stroke-width: 1.55;
+  shape-rendering: geometricPrecision;
+}
+/* bookmarked: the star filled */
+#tab-editor .bookmarks-button.carbon\:star-filled {
+  color: var(--ink);
+}
+#tab-editor .bookmarks-button.carbon\:star-filled .fine-icon {
+  fill: currentColor;
+}
+
+/*
+The address bar, always shown (js/navbar/addressBar.js; Settings > Appearance > Window), as Search has it:
+a soft field among the tabs with the page's address in grey. Down the side it spans the column under the
+window's buttons; across the top it sits right after them, before the task's icon. A click opens the
+address field.
+*/
+/*
+Shown or hidden it grows or closes in place rather than popping: down the side it opens downwards and
+the tabs move down with it; across the top it widens out from the window's buttons, the tabs moving along.
+*/
+#address-bar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  box-sizing: border-box;
+  overflow: hidden;
+  -webkit-app-region: no-drag;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.18s, visibility 0s linear 0.24s;
+}
+body.address-bar-shown #address-bar {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.22s 0.06s, visibility 0s;
+}
+body:not(.tabs-top) #address-bar {
+  height: 0;
+  padding: 0 10px;
+  transition-property: opacity, visibility, height, padding;
+  transition-duration: 0.18s, 0s, 0.26s, 0.26s;
+  transition-timing-function: ease, linear, cubic-bezier(0.2, 0.8, 0.2, 1), cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+body.address-bar-shown:not(.tabs-top) #address-bar {
+  height: 38px;
+  padding: 0 10px 8px;
+}
+body.tabs-top #address-bar {
+  width: 0;
+  height: 100%;
+  margin-right: 0;
+  transition-property: opacity, visibility, width, margin-right;
+  transition-duration: 0.18s, 0s, 0.28s, 0.28s;
+  transition-timing-function: ease, linear, cubic-bezier(0.2, 0.8, 0.2, 1), cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+body.address-bar-shown.tabs-top #address-bar {
+  width: 216px;
+  margin-right: 6px;
+}
+/* the field keeps its full size while its space opens or closes round it */
+body.tabs-top #address-bar .address-bar-field {
+  flex: none;
+  width: 216px;
+}
+/* changing layout, or Mini starting: in place at once, no growing */
+body.layout-settling #address-bar {
+  transition: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  #address-bar {
+    transition: none !important;
+  }
+}
+.address-bar-field {
+  -webkit-app-region: no-drag;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 30px;
+  padding: 0 10px;
+  border: none;
+  border-radius: 8px;
+  background: var(--tile);
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  outline: none;
+  transition: background-color 0.15s, color 0.15s;
+}
+body.tabs-top .address-bar-field {
+  height: 26px;
+  border-radius: 7px;
+}
+.address-bar-field:hover {
+  background: var(--wash);
+  color: var(--ink);
+}
+.address-bar-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+/* while the address field itself is open, the field here steps back */
+body.is-edit-mode #address-bar .address-bar-field {
+  opacity: 0.5;
+}
+
+/*
+The address field and its suggestions, as Search draws them: two cards, one under the other with a little
+room between. The field: white, softly shadowed, the text alone (no glyph), saying what it's for. The
+suggestions: a site's icon, its title and its address in grey, on plain rows with room to breathe; no
+lines, no tiles. The page behind fades well back.
+*/
+#command-panel {
+  gap: 8px;
+  background: transparent;
+  box-shadow: none;
+  border-radius: 0;
+  overflow: visible;
+  width: min(600px, calc(100vw - var(--page-left) - 32px));
+}
+#tab-editor {
+  height: 52px;
+  padding: 0 12px 0 22px;
+  border-radius: 16px;
+  background: var(--ground);
+  box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.08), 0 8px 28px rgba(0, 0, 0, 0.1), 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+.dark-mode #tab-editor {
+  box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.1), 0 10px 30px rgba(0, 0, 0, 0.45);
+}
+#tab-editor .tab-editor-glyph {
+  display: none;
+}
+#tab-editor-input {
+  font-size: 17px;
+}
+#tab-editor-input::placeholder {
+  color: var(--muted);
+}
+
+/* the field opened for a new tab (+, mod+T): the page behind isn't what it's about, so its star and
+   content blocking step aside; the "New tab" row shows where the tab will go */
+body.pending-new-tab #tab-editor .tab-editor-button:not(.tab-editor-shortcut) {
+  display: none !important;
+}
+body.pending-new-tab #add-tab-button {
+  background: var(--wash);
+  color: var(--ink);
+}
+body.pending-new-tab #add-tab-button .title {
+  color: var(--ink);
+}
+
+/* in Split View (js/splitView.js): over the page with the keys, as Search fits the field to its page */
+body.split-on #command-panel {
+  left: var(--pane-center);
+  width: min(600px, calc(var(--pane-width) - 32px));
+}

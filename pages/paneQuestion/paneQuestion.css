@@ -1,0 +1,130 @@
+/*
+A page's question, over that page: the page veiled in its own ground, out of reach until it's answered,
+and a card at its top, as Search's PaneQuestionCard: the site that asks, what it said, Cancel and OK.
+In Mini's colours (css/base.css), light or dark.
+*/
+html,
+body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: transparent;
+  font: 13px -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+:root {
+  --ground: #ffffff;
+  --ink: #171717;
+  --hairline: #e5e5e5;
+  --veil: rgba(255, 255, 255, 0.62);
+  --field: rgba(0, 0, 0, 0.045);
+}
+:root.dark {
+  --ground: #1c1c1c;
+  --ink: #ededed;
+  --hairline: #2e2e2e;
+  --veil: rgba(28, 28, 28, 0.62);
+  --field: rgba(255, 255, 255, 0.07);
+}
+#veil {
+  position: fixed;
+  inset: 0;
+  background: var(--veil);
+  opacity: 0;
+  transition: opacity 0.15s ease-out;
+}
+body.shown #veil {
+  opacity: 1;
+}
+#card {
+  position: absolute;
+  top: 56px;
+  left: 50%;
+  box-sizing: border-box;
+  width: min(380px, calc(100% - 32px));
+  transform: translateX(-50%);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border-radius: 14px;
+  corner-shape: superellipse(1.4);
+  background: var(--ground);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--hairline), 0 6px 18px rgba(0, 0, 0, 0.14);
+  opacity: 0;
+  transition: opacity 0.15s ease-out;
+}
+body.shown #card {
+  opacity: 1;
+}
+#host {
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#message {
+  max-height: 200px;
+  overflow-y: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.4;
+  -webkit-user-select: text;
+  user-select: text;
+}
+#message:empty {
+  display: none;
+}
+#field {
+  height: 28px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 7px;
+  background: var(--field);
+  color: var(--ink);
+  font: inherit;
+  outline: none;
+  box-shadow: inset 0 0 0 1px var(--hairline);
+}
+#field:focus {
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ink) 40%, transparent);
+}
+#buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-top: 2px;
+}
+#buttons button {
+  height: 26px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  font: 400 12.5px -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+  color: var(--ink);
+  transition: opacity 0.15s;
+}
+#buttons button.strong {
+  font-weight: 500;
+  background: var(--ink);
+  color: var(--ground);
+}
+#buttons button[hidden] {
+  display: none;
+}
+/* for its first half second it takes no click */
+#buttons button:disabled {
+  opacity: 0.5;
+}
+#buttons button:focus {
+  outline: none;
+}
+body.keyboard #buttons button:focus-visible {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--ink) 30%, transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  #veil, #card { transition: none; }
+}

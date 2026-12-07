@@ -1,0 +1,52 @@
+/* History and Downloads: the Bookmarks page's look (pages/bookmarks/bookmarks.css), with a day's heading
+   over its rows and two lines to a download */
+.day {
+  position: sticky;
+  top: -6px;
+  z-index: 1;
+  margin: 0 -6px;
+  padding: 10px 14px 4px;
+  background: var(--ground);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.day:first-child {
+  padding-top: 4px;
+}
+.row {
+  padding: 0 14px 0 10px;
+}
+.row .when {
+  flex: none;
+  width: 64px;
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.row:focus-visible {
+  outline: none;
+  background: var(--hover);
+}
+.mark {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  object-fit: contain;
+}
+.mark.letter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--card);
+  color: var(--muted);
+  font-size: 9.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+.more {
+  display: block;
+  margin: 8px auto;
+}

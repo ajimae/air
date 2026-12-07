@@ -1,0 +1,247 @@
+/*
+The ways the tabs and the page can sit (Settings > Appearance > Window; js/sidebar.js):
+Tabs on the Right or as Icons only (beside Top and Left, in css/tabBar.css), and the page as a card.
+*/
+
+/* ---- Tabs on the right: the column on the window's right, the page on its left ---- */
+body.tabs-right #navbar {
+  left: auto;
+  right: 0;
+  border-right: none;
+  border-left: 1px solid var(--hairline);
+}
+/* dragged by its left edge */
+body.tabs-right #sidebar-edge {
+  right: auto;
+  left: 0;
+}
+/* what lies over the page stops at the column */
+#webviews,
+#findinpage-bar,
+#password-capture-bar,
+body:not(.is-modal-mode) #overlay {
+  right: var(--page-right, 0px);
+}
+/* folded away: they slide in and out from the right */
+body.tabs-right.sidebar-folded.sidebar-peek #navbar {
+  animation-name: peek-right-in;
+}
+body.tabs-right.sidebar-folded.sidebar-peek.sidebar-peek-out #navbar {
+  animation-name: peek-right-out;
+}
+body.tabs-right.fold-out #navbar {
+  animation-name: peek-right-out;
+}
+body.tabs-right.fold-in #navbar {
+  animation-name: peek-right-in;
+}
+@keyframes peek-right-in {
+  from { transform: translateX(100%); }
+  to { transform: none; }
+}
+@keyframes peek-right-out {
+  from { transform: none; }
+  to { transform: translateX(100%); }
+}
+
+/* ---- Icons only: a narrow column, each tab its site's icon (the title shows on hover) ---- */
+body.tabs-icons #navbar {
+  width: 48px;
+}
+/* the title, and what holds it (which otherwise still takes the row's room and pushes the icon aside) */
+body.tabs-icons .tab-item .title-container,
+body.tabs-icons .tab-item .title,
+body.tabs-icons .tab-item .tab-icon-area,
+body.tabs-icons .sidebar-new-tab .title,
+body.tabs-icons #address-bar,
+body.tabs-icons #sidebar-edge {
+  display: none !important;
+}
+body.tabs-icons #tabs-inner {
+  align-items: center;
+}
+body.tabs-icons .tab-item,
+body.tabs-icons .sidebar-new-tab {
+  /* a 32px tile, 8px either side in the 48px column */
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  margin: 0 auto;
+  padding: 0;
+  gap: 0;
+  justify-content: center;
+}
+/* everything in the column on its one centre line */
+body.tabs-icons #tabs {
+  padding-left: 0;
+  padding-right: 0;
+}
+body.tabs-icons #sidebar-footer,
+body.tabs-icons #sidebar-top {
+  align-items: center;
+}
+body.tabs-icons .tab-item .tab-mark,
+body.tabs-icons .sidebar-new-tab .tab-mark {
+  margin: 0;
+}
+/* the window's buttons stacked at the top (Mini's own: js/navbar/trafficLights.js), then back, forward and
+reload one under another */
+body.tabs-icons #sidebar-top {
+  height: auto;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 2px;
+  padding: 0 0 8px !important;
+}
+body.tabs-icons.fullscreen #sidebar-top {
+  padding-top: 12px !important;
+}
+body.tabs-icons #toolbar-navigation-buttons {
+  flex-direction: column;
+  align-items: center;
+}
+/* the task and settings, one above the other */
+body.tabs-icons #sidebar-footer {
+  height: auto;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 0 12px;
+}
+body.tabs-icons #sidebar-tasks {
+  margin-right: 0;
+}
+
+/* ---- The page as a card: room round it, rounded corners (the page's own, main/pageChrome.js) ---- */
+body.page-card #webviews {
+  top: calc(var(--page-top) + 8px);
+  left: calc(var(--page-left) + 8px);
+  right: calc(var(--page-right, 0px) + 8px);
+  bottom: 8px;
+  border-radius: 10px;
+  overflow: hidden;
+}
+html:has(body.page-card),
+body.page-card {
+  background: var(--frame);
+}
+/* the column and the card share one surface: no line between them */
+body.page-card #navbar {
+  border-color: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.tabs-right.sidebar-folded.sidebar-peek #navbar {
+    animation: none !important;
+  }
+}
+
+/* the window's buttons, stacked down the column (js/navbar/trafficLights.js) */
+#traffic-lights {
+  display: none;
+}
+body.tabs-icons:not(.fullscreen) #traffic-lights {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 0 6px;
+  -webkit-app-region: no-drag;
+}
+.traffic-light {
+  width: 12px;
+  height: 12px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.18);
+  -webkit-app-region: no-drag;
+}
+.traffic-light.close { background: #ff5f57; }
+.traffic-light.minimize { background: #febc2e; }
+.traffic-light.fullscreen { background: #28c840; }
+body:not(.focused) #traffic-lights:not(:hover) .traffic-light {
+  background: #d1d1d1;
+}
+.dark-mode body:not(.focused) #traffic-lights:not(:hover) .traffic-light,
+body.dark-mode:not(.focused) #traffic-lights:not(:hover) .traffic-light {
+  background: #4a4a4a;
+  box-shadow: none;
+}
+.traffic-light svg {
+  width: 12px;
+  height: 12px;
+  opacity: 0;
+  fill: none;
+  stroke: rgba(0, 0, 0, 0.55);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+}
+.traffic-light svg .fill {
+  fill: rgba(0, 0, 0, 0.55);
+  stroke: none;
+}
+#traffic-lights:hover .traffic-light svg {
+  opacity: 1;
+}
+.traffic-light:active {
+  filter: brightness(0.82);
+}
+
+/* the close cross on the tab you're on (js/navbar/tabBar.js), as Search's: a 13px disc on the tile's
+top-left corner, a little past it, after the pointer has stayed a moment */
+.tab-corner-close {
+  display: none;
+}
+body.tabs-icons .tab-corner-close {
+  display: flex;
+  position: absolute;
+  top: -3px;
+  left: -3px;
+  z-index: 2;
+  width: 13px;
+  height: 13px;
+  padding: 0;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 50%;
+  background: var(--ground);
+  box-shadow: 0 0 0 0.5px var(--hairline), 0 1px 2px rgba(0, 0, 0, 0.12);
+  color: var(--muted);
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(0.8);
+  transition: opacity 0.12s, transform 0.16s cubic-bezier(0.2, 0.8, 0.2, 1), color 0.12s;
+  -webkit-app-region: no-drag;
+}
+body.tabs-icons .tab-item.cross-ready .tab-corner-close {
+  opacity: 1;
+  pointer-events: auto;
+  transform: none;
+}
+body.tabs-icons .tab-corner-close:hover {
+  color: var(--ink);
+}
+.tab-corner-close svg {
+  width: 7px;
+  height: 7px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3.8;
+  stroke-linecap: round;
+}
+body.tabs-icons .tab-item {
+  position: relative;
+  overflow: visible;
+  /* paint stays its own but not clipped to the tile: the cross reaches past its corner */
+  contain: layout style;
+}
+@media (prefers-reduced-motion: reduce) {
+  body.tabs-icons .tab-corner-close {
+    transition: none;
+  }
+}

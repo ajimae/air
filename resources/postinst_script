@@ -1,0 +1,11 @@
+#!/bin/sh
+set -e
+
+if [ "$1" = "configure" ] || [ "$1" = "abort-upgrade" ]; then
+    update-alternatives --install /usr/bin/x-www-browser \
+        x-www-browser /opt/Mini/mini 80
+    chown root /opt/Mini/chrome-sandbox
+    chmod 4755 /opt/Mini/chrome-sandbox
+    echo "Run sudo xdg-settings set default-web-browser mini.desktop && sudo update-alternatives --config x-www-browser to set Mini as your default browser."
+    ln -sf /opt/Mini/mini /usr/bin/mini
+fi

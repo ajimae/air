@@ -1,0 +1,153 @@
+/* the toast: a white (or dark) pill, softly shadowed, as Search shows a site's request */
+html,
+body {
+  margin: 0;
+  background: transparent;
+  overflow: hidden;
+  font: 13px -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  -webkit-user-select: none;
+  user-select: none;
+}
+:root {
+  --ground: #ffffff;
+  --ink: #171717;
+  --muted: #737373;
+  --hover: rgba(0, 0, 0, 0.05);
+  --edge: rgba(0, 0, 0, 0.1);
+  --shadow: rgba(0, 0, 0, 0.14);
+}
+:root.dark {
+  --ground: #262626;
+  --ink: #ededed;
+  --muted: #a3a3a3;
+  --hover: rgba(255, 255, 255, 0.08);
+  --edge: rgba(255, 255, 255, 0.12);
+  --shadow: rgba(0, 0, 0, 0.45);
+}
+/* room round the pill for all of its shadow (cut off, it shows as a box); the view is exactly this size */
+body {
+  display: inline-block;
+  padding: 18px 30px 30px;
+}
+#toast {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 40px;
+  box-sizing: border-box;
+  padding: 0 6px 0 16px;
+  /* a pill: its ends whole half-circles, as Search's toast */
+  border-radius: 999px;
+  background: var(--ground);
+  color: var(--ink);
+  box-shadow: 0 0 0 0.5px var(--edge), 0 6px 20px var(--shadow), 0 1px 4px rgba(0, 0, 0, 0.08);
+  white-space: nowrap;
+  animation: toast-in 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+#toast[hidden] {
+  display: none;
+}
+#toast.leaving {
+  animation: toast-out 0.16s cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.97);
+  }
+}
+@keyframes toast-out {
+  to {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+}
+#toast-icons {
+  display: inline-flex;
+  gap: 4px;
+  color: var(--muted);
+}
+#toast-icons svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#toast-message {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+#toast-text {
+  font-size: 13.5px;
+}
+#toast-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.toast-button {
+  height: 28px;
+  padding: 0 13px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  outline: none;
+  cursor: default;
+  transition: background-color 0.15s, color 0.15s, opacity 0.15s, transform 0.1s;
+}
+.toast-button:hover {
+  background: var(--hover);
+  color: var(--ink);
+}
+.toast-button.primary {
+  background: var(--ink);
+  color: var(--ground);
+}
+.toast-button.primary:hover {
+  background: var(--ink);
+  opacity: 0.86;
+}
+.toast-button.plain {
+  color: var(--ink);
+}
+.toast-button:active {
+  transform: scale(0.96);
+}
+.toast-button:focus-visible {
+  box-shadow: 0 0 0 2px rgba(10, 132, 255, 0.6);
+}
+
+/* more buttons than a pill holds (screen sharing): a card, the text above, the buttons on a row under it,
+   the first (Don't allow) on its own at the left */
+#toast.stacked {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  height: auto;
+  min-width: 380px;
+  padding: 14px 12px 12px 16px;
+  border-radius: 18px;
+  corner-shape: superellipse(1.4);
+}
+#toast.stacked #toast-actions .toast-button:first-child {
+  margin-right: auto;
+}
+#toast.stacked .toast-button {
+  height: 30px;
+  padding: 0 14px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #toast,
+  #toast.leaving {
+    animation: none;
+  }
+}

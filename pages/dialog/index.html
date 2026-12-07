@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'" />
+    <link rel="stylesheet" href="dialog.css" />
+  </head>
+  <!--
+  Mini's dialogs (main/miniDialog.js puts this page over the window, in a view of its own): a card with an
+  icon, a title, a line or two under it, fields when it asks for something, and its buttons.
+  -->
+  <body>
+    <div id="scrim"></div>
+    <form id="card" hidden>
+      <div id="head">
+        <div id="icon"></div>
+        <div id="words">
+          <div id="title"></div>
+          <div id="detail"></div>
+        </div>
+      </div>
+      <div id="fields"></div>
+      <label id="check" hidden><input type="checkbox" id="check-box" /><span id="check-label"></span></label>
+      <div id="buttons"></div>
+    </form>
+    <script src="dialog.js"></script>
+  </body>
+</html>

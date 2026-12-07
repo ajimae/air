@@ -1,0 +1,86 @@
+/*
+What's New (pages/whatsnew) from CHANGELOG.md, which isn't shipped with Mini (no .md file is): each
+"## version" a release, the paragraph under it its summary, each "### group" a heading over its "- " lines.
+Unreleased is shown as Mini's pre-release, its Added and Changed as Search names them, New and Better. Bold,
+code and links are kept; everything else is plain text. Written to dist/whatsnew.json, with the version.
+*/
+
+const fs = require('fs')
+const path = require('path')
+const { writeIfChanged } = require('./buildUtils.js')
+
+const root = path.resolve(__dirname, '..')
+const outFile = path.join(root, 'dist', 'whatsnew.json')
+
+const groupNames = { Added: 'New', Changed: 'Better' }
+
+function escape (text) {
+  return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+}
+
+// a line's Markdown as HTML: **bold**, `code`, [text](https://…)
+function inline (text) {
+  return escape(text)
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+    .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
+}
+
+function parse (markdown) {
+  const releases = []
+  let release = null
+  let group = null
+  let item = null
+  let summary = null
+  markdown.split('\n').forEach(function (line) {
+    if (/^## /.test(line)) {
+      const name = line.slice(3).trim()
+      release = { title: name === 'Unreleased' ? 'Mini' : name, preRelease: name === 'Unreleased', summary: '', groups: [] }
+      releases.push(release)
+      group = item = null
+      summary = []
+    } else if (!release) {
+      // the introduction, before the first release
+    } else if (/^### /.test(line)) {
+      const name = line.slice(4).trim()
+      group = { title: groupNames[name] || name, items: [] }
+      release.groups.push(group)
+      item = summary = null
+    } else if (/^- /.test(line) && group) {
+      item = line.slice(2).trim()
+      group.items.push(item)
+    } else if (/^\s+\S/.test(line) && item !== null && group) {
+      // a line carried on
+      group.items[group.items.length - 1] += ' ' + line.trim()
+      item = group.items[group.items.length - 1]
+    } else if (line.trim() && summary) {
+      summary.push(line.trim())
+      release.summary = summary.join(' ')
+    } else if (!line.trim()) {
+      item = null
+    }
+  })
+  return releases.map(r => ({
+    title: r.title,
+    preRelease: r.preRelease,
+    summary: inline(r.summary),
+    groups: r.groups.filter(g => g.items.length > 0).map(g => ({ title: g.title, items: g.items.map(inline) }))
+  }))
+}
+
+function buildWhatsNew () {
+  const markdown = fs.readFileSync(path.join(root, 'CHANGELOG.md'), 'utf8')
+  const data = {
+    version: require(path.join(root, 'package.json')).version,
+    // the commit count it's built from (scripts/buildNumber.js): 0.1.0-rc.0 (3453)
+    build: require('./buildNumber.js')(),
+    releases: parse(markdown)
+  }
+  return writeIfChanged(outFile, JSON.stringify(data, null, 1))
+}
+
+if (module.parent) {
+  module.exports = buildWhatsNew
+} else {
+  buildWhatsNew()
+}

@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="connect-src *; img-src * data: crx:; default-src 'self'; style-src 'self' 'sha256-EcmZWsVOOb/2FKPnrt1taNtRFqbR3tL7BMlKMu1vsmQ='; base-uri 'none'; form-action 'none'" />
+
+    <title>Mini</title>
+
+    <link rel="stylesheet" href="dist/bundle.css" />
+    <link rel="stylesheet" href="ext/icons/iconfont.css" />
+  </head>
+
+  <body>
+    <div class="window-drag-area"></div>
+
+    <div class="windows-caption-buttons">
+      <div class="element caption-minimise">
+        <svg>
+          <line x1="1" y1="5.5" x2="11" y2="5.5" />
+        </svg>
+      </div>
+      <div class="element caption-maximize">
+        <svg>
+          <rect x="1.5" y="1.5" width="9" height="9" />
+        </svg>
+      </div>
+      <div class="element caption-restore">
+        <svg>
+          <rect x="1.5" y="3.5" width="7" height="7" />
+          <polyline points="3.5,3.5 3.5,1.5 10.5,1.5 10.5,8.5 8.5,8.5" />
+        </svg>
+      </div>
+      <div class="element caption-close">
+        <svg>
+          <path d="M1,1 l 10,10 M1,11 l 10,-10" />
+        </svg>
+      </div>
+    </div>
+
+    <button id="linux-control-buttons">
+      <svg
+        width="74"
+        height="24"
+        version="1.1"
+        fill="none"
+        stroke="none"
+        stroke-linecap="square"
+        stroke-miterlimit="10"
+        xmlns:xlink="http://www.w3.org/1999/xlink"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <g id="minimize-button">
+          <rect width="24" height="24" fill="transparent"></rect>
+          <path
+            class="button-background"
+            d="m0.5826226 9.868774l0 0c0 -5.24453 4.251532 -9.496062 9.496063 -9.496062l0 0c2.5185127 0 4.933873 1.0004752 6.714731 2.7813323c1.7808571 1.7808576 2.781332 4.196218 2.781332 6.7147303l0 0c0 5.2445316 -4.2515326 9.496063 -9.496063 9.496063l0 0c-5.244531 0 -9.496063 -4.2515316 -9.496063 -9.496063z"
+            fill-rule="evenodd"
+          />
+          <path
+            stroke="currentColor"
+            stroke-width="2.0"
+            stroke-linejoin="round"
+            stroke-linecap="butt"
+            d="m6.7086616 12.519685l6.7401576 -0.031496048"
+            fill-rule="evenodd"
+          />
+        </g>
+        <g id="maximize-button">
+          <rect width="24" height="24" x="24" fill="transparent"></rect>
+          <path
+            class="button-background"
+            d="m27.85034 9.868774l0 0c0 -5.24453 4.2515316 -9.496062 9.496061 -9.496062l0 0c2.5185127 0 4.933876 1.0004752 6.714733 2.7813323c1.7808571 1.7808576 2.78133 4.196218 2.78133 6.7147303l0 0c0 5.2445316 -4.2515297 9.496063 -9.496063 9.496063l0 0c-5.2445297 0 -9.496061 -4.2515316 -9.496061 -9.496063z"
+            fill-rule="evenodd"
+          />
+          <path
+            stroke="currentColor"
+            stroke-width="2.0"
+            stroke-linejoin="round"
+            stroke-linecap="butt"
+            d="m34.16273 6.717848l6.3622017 0l0 6.2992125l-6.3622017 0z"
+            fill-rule="evenodd"
+          />
+        </g>
+        <g id="close-button">
+          <rect width="24" height="24" x="48" fill="transparent"></rect>
+          <path
+            class="button-background"
+            d="m55.118057 9.496072l0 0c0 -5.244531 4.2515297 -9.496063 9.496063 -9.496063l0 0c2.518509 0 4.9338684 1.0004753 6.7147293 2.7813325c1.7808533 1.7808573 2.781334 4.1962185 2.781334 6.714731l0 0c0 5.2445307 -4.2515335 9.496062 -9.496063 9.496062l0 0c-5.2445335 0 -9.496063 -4.2515316 -9.496063 -9.496062z"
+            fill-rule="evenodd"
+          />
+          <path
+            stroke="currentColor"
+            stroke-width="2.0"
+            stroke-linejoin="round"
+            stroke-linecap="butt"
+            d="m61.26077 6.1103663l6.740162 6.7716537"
+            fill-rule="evenodd"
+          />
+          <path
+            stroke="currentColor"
+            stroke-width="2.0"
+            stroke-linejoin="round"
+            stroke-linecap="butt"
+            d="m68.01668 6.1261144l-6.771656 6.7401576"
+            fill-rule="evenodd"
+          />
+        </g>
+      </svg>
+    </button>
+
+    <!-- the sidebar: window controls, tabs, and a footer with settings and tasks -->
+    <div id="navbar" class="windowDragHandle" tabindex="-1">
+      <div id="sidebar-top" class="windowDragHandle">
+        <button
+          id="menu-button"
+          class="sidebar-button"
+          data-label="openMenu"
+          tabindex="-1"
+        ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5V12M18 12.5V12M12 12.5V12M7 12.5C7 11.95 6.56 11.5 6 11.5C5.45 11.5 5 11.95 5 12.5C5 13.05 5.45 13.5 6 13.5C6.56 13.5 7 13.05 7 12.5ZM19 12.5C19 11.95 18.56 11.5 18 11.5C17.45 11.5 17 11.95 17 12.5C17 13.05 17.45 13.5 18 13.5C18.56 13.5 19 13.05 19 12.5ZM13 12.5C13 11.95 12.56 11.5 12 11.5C11.45 11.5 11 11.95 11 12.5C11 13.05 11.45 13.5 12 13.5C12.56 13.5 13 13.05 13 12.5Z"/></svg></button>
+        <div id="toolbar-navigation-buttons" hidden>
+          <button
+            id="back-button"
+            class="sidebar-button"
+            data-label="goBack"
+            tabindex="-1"
+          ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6C15 6 9 10.42 9 12C9 13.58 15 18 15 18"/></svg></button>
+          <button
+            id="forward-button"
+            class="sidebar-button"
+            data-label="goForward"
+            tabindex="-1"
+          ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6C9 6 15 10.42 15 12C15 13.58 9 18 9 18"/></svg></button>
+          <button
+            id="reload-button"
+            class="sidebar-button"
+            data-label="reloadPage"
+            tabindex="-1"
+          ><svg class="icon-reload" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.49 15C19.25 18.5 15.92 21 12 21C7.03 21 3 16.97 3 12C3 7.03 7.03 3 12 3C15.73 3 18.93 5.27 20.29 8.5"/><path d="M15 9H18C19.41 9 20.12 9 20.56 8.56C21 8.12 21 7.41 21 6V3"/></svg><svg class="icon-stop" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 19L5 5"/><path d="M19 5L5 19"/></svg></button>
+        </div>
+      </div>
+
+      <div id="tabs" class="has-thin-scrollbar">
+        <div id="tabs-inner" role="tablist"></div>
+        <button id="add-tab-button" class="sidebar-row sidebar-new-tab" data-label="newTabAction" tabindex="-1">
+          <span class="tab-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4V20M20 12H4"/></svg></span>
+          <span class="title" data-string="newTabLabel"></span>
+        </button>
+      </div>
+
+      <div id="sidebar-footer">
+        <button
+          id="bookmarks-menu-button"
+          class="sidebar-button"
+          data-label="bookmarksMenu"
+          tabindex="-1"
+        ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 18.21V8.24C4.5 5.53 4.5 4.18 5.32 3.34C6.15 2.5 7.47 2.5 10.13 2.5H13.88C16.53 2.5 17.85 2.5 18.68 3.34C19.5 4.18 19.5 5.53 19.5 8.24V18.21C19.5 20.13 19.5 21.09 18.9 21.41C18.3 21.73 17.52 21.19 15.98 20.1L14.12 18.81C13.1 18.08 12.58 17.72 12 17.72C11.42 17.72 10.9 18.08 9.88 18.81L8.02 20.1C6.48 21.19 5.7 21.73 5.1 21.41C4.5 21.09 4.5 20.13 4.5 18.21Z"/></svg></button>
+        <button
+          id="settings-button"
+          class="sidebar-button"
+          data-label="viewSettings"
+          tabindex="-1"
+        ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7H6"/><path d="M3 17H9"/><path d="M18 17L21 17"/><path d="M15 7L21 7"/><path d="M6 7C6 6.07 6 5.6 6.15 5.23C6.36 4.74 6.74 4.36 7.23 4.15C7.6 4 8.07 4 9 4C9.93 4 10.4 4 10.77 4.15C11.26 4.36 11.64 4.74 11.85 5.23C12 5.6 12 6.07 12 7C12 7.93 12 8.4 11.85 8.77C11.64 9.26 11.26 9.64 10.77 9.85C10.4 10 9.93 10 9 10C8.07 10 7.6 10 7.23 9.85C6.74 9.64 6.36 9.26 6.15 8.77C6 8.4 6 7.93 6 7Z"/><path d="M12 17C12 16.07 12 15.6 12.15 15.23C12.36 14.74 12.74 14.36 13.23 14.15C13.6 14 14.07 14 15 14C15.93 14 16.4 14 16.77 14.15C17.26 14.36 17.64 14.74 17.85 15.23C18 15.6 18 16.07 18 17C18 17.93 18 18.4 17.85 18.77C17.64 19.26 17.26 19.64 16.77 19.85C16.4 20 15.93 20 15 20C14.07 20 13.6 20 13.23 19.85C12.74 19.64 12.36 19.26 12.15 18.77C12 18.4 12 17.93 12 17Z"/></svg></button>
+        <div id="sidebar-tasks" role="list"></div>
+      </div>
+
+      <div id="sidebar-edge" aria-hidden="true"></div>
+    </div>
+
+
+    <!-- ⌘L: the address field, centred over the page, with its suggestions under it -->
+    <div id="command-panel">
+      <div id="tab-editor" hidden>
+        <span class="tab-editor-glyph"><svg class="fine-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 17L21 21"/><path d="M19 11C19 6.58 15.42 3 11 3C6.58 3 3 6.58 3 11C3 15.42 6.58 19 11 19C15.42 19 19 15.42 19 11Z"/></svg></span>
+        <input id="tab-editor-input" spellcheck="false" />
+      </div>
+      <div id="searchbar" hidden>
+        <div class="top-answer-area"></div>
+      </div>
+    </div>
+
+    <div id="overlay"></div>
+
+    <div id="webviews">
+      <div id="ntp-content">
+          <img id="ntp-background" hidden>
+          <div id="ntp-background-controls">
+            <button id="ntp-image-remove"><i class="i carbon:trash-can"></i></button>
+            <button id="ntp-image-picker"><i class="i carbon:camera"></i></button>
+          </div>
+      </div>
+    </div>
+
+    <!-- findinpage ui -->
+
+    <div
+      id="findinpage-bar"
+      hidden
+    >
+      <input id="findinpage-input" />
+      <span id="findinpage-count" class="inline-text"></span>
+      <div class="divider"></div>
+      <button id="findinpage-previous-match">
+        <i class="i carbon:chevron-up"></i>
+      </button>
+      <button id="findinpage-next-match">
+        <i class="i carbon:chevron-down"></i>
+      </button>
+      <div class="divider"></div>
+      <button id="findinpage-end">
+        <i class="i carbon:close"></i>
+      </button>
+    </div>
+
+    </div>
+
+    </div>
+
+    <div class="modal" id="manager-setup-dialog" hidden>
+      <h3 class="modal-title" id="manager-setup-heading"></h3>
+      <button
+        id="manager-setup-close"
+        class="modal-close-button i carbon:close"
+      ></button>
+
+      <div id="manager-setup-instructions-primary">
+        <div
+          class="light-fade"
+          data-string="passwordManagerSetupStep1"
+          data-allowHTML
+        ></div>
+        <div class="spacer"></div>
+        <div
+          class="light-fade"
+          data-string="passwordManagerSetupStep2"
+          data-allowHTML
+        ></div>
+      </div>
+
+      <div id="manager-setup-instructions-secondary">
+        <div
+          class="light-fade"
+          data-string="passwordManagerInstallerSetup"
+          data-allowHTML
+        ></div>
+      </div>
+
+      <div class="spacer"></div>
+
+      <div
+        id="manager-setup-drop-box"
+        class="drag-and-drop-box"
+        data-string="passwordManagerSetupDragBox"
+      ></div>
+
+      <div class="spacer"></div>
+
+      <div class="buttons">
+        <input
+          type="button"
+          id="manager-setup-disable"
+          data-value="disableAutofill"
+        />
+      </div>
+    </div>
+
+    <div id="password-capture-bar" hidden>
+      <span id="password-capture-mark" aria-hidden="true"></span>
+      <span id="password-capture-description"></span>
+      <input id="password-capture-username" class="password-capture-field" type="text" required spellcheck="false" />
+      <span class="password-capture-section password-capture-secret">
+        <input id="password-capture-password" class="password-capture-field" type="password" required />
+        <button id="password-capture-reveal-password" type="button"></button>
+      </span>
+      <span class="password-capture-section password-capture-actions">
+        <button
+          id="password-capture-ignore"
+          class="password-capture-button"
+          data-string="passwordCaptureDontSave"
+        ></button>
+        <button
+          id="password-capture-save"
+          class="password-capture-button primary"
+          data-string="passwordCaptureSave"
+        ></button>
+      </span>
+      <button
+        id="password-capture-never-save"
+        class="password-capture-quiet"
+        data-string="passwordCaptureNeverSave"
+      ></button>
+    </div>
+
+    <div id="password-viewer" class="modal" hidden>
+      <h2 class="modal-title" data-string="savedPasswordsHeading"></h2>
+      <button class="modal-close-button i carbon:close"></button>
+      <div
+        id="password-viewer-empty"
+        data-string="savedPasswordsEmpty"
+        hidden
+      ></div>
+      <div id="password-viewer-list"></div>
+      <div id="password-viewer-import-container">
+        <button id="password-viewer-import"><span class="i carbon:document-import"></span><span data-string="importCredentials"></span></button>
+        <button id="password-viewer-export"><span class="i carbon:export"></span><span data-string="exportCredentials"></span></button>
+</div>
+    </div>
+
+    <!-- add scripts in Gruntfile.js -->
+
+    <script src="dist/bundle.js"></script>
+  </body>
+</html>

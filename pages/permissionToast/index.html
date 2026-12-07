@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; form-action 'none'" />
+    <link rel="stylesheet" href="toast.css" />
+  </head>
+  <!--
+  A site asking for the camera, microphone, location or notifications, as a toast over the bottom of its
+  page (main/permissionToast.js puts this page there, in a view of its own just its size, so the page
+  around it can still be used, and can't reach in to press Allow).
+  -->
+  <body>
+    <div id="toast" hidden>
+      <div id="toast-message">
+        <span id="toast-icons"></span>
+        <span id="toast-text"></span>
+      </div>
+      <div id="toast-actions"></div>
+    </div>
+    <script src="toast.js"></script>
+  </body>
+</html>

@@ -1,0 +1,122 @@
+/*
+The dialog's own page: shows what main/miniDialog.js gives it and sends back the button pressed (and what
+was typed in its fields). Return presses the default button, Escape the cancel one.
+*/
+const { ipcRenderer } = require('electron')
+
+const card = document.getElementById('card')
+let current = null
+let answered = false
+
+function answer (response) {
+  if (!current || answered) {
+    return
+  }
+  answered = true
+  const values = {}
+  document.querySelectorAll('#fields input').forEach(input => { values[input.name] = input.value })
+  const id = current.id
+  const checked = !!current.checkbox && document.getElementById('check-box').checked
+  const done = () => ipcRenderer.send('miniDialogAnswer', { id, response, values, checked })
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    done()
+  } else {
+    document.body.classList.add('leaving')
+    setTimeout(done, 140)
+  }
+}
+
+ipcRenderer.on('miniDialogShow', function (e, data) {
+  current = data
+  answered = false
+  document.body.classList.remove('leaving', 'keyboard')
+  document.documentElement.classList.toggle('dark', !!data.dark)
+
+  const icon = document.getElementById('icon')
+  icon.replaceChildren()
+  if (data.image) {
+    const img = document.createElement('img')
+    img.src = data.image
+    img.alt = ''
+    icon.appendChild(img)
+  }
+  // no icon otherwise: as Search's sheets, the words say it
+  document.getElementById('title').textContent = data.title || ''
+  // the detail's **words** in bold (a count, a name), the rest as plain text
+  const detail = document.getElementById('detail')
+  detail.replaceChildren()
+  String(data.detail || '').split(/\*\*(.+?)\*\*/).forEach(function (part, i) {
+    if (!part) return
+    if (i % 2) {
+      const b = document.createElement('b')
+      b.textContent = part
+      detail.appendChild(b)
+    } else {
+      detail.appendChild(document.createTextNode(part))
+    }
+  })
+
+  // a choice to go with the answer ("Don't ask me again"), sent back as checked
+  const check = document.getElementById('check')
+  check.hidden = !data.checkbox
+  document.getElementById('check-label').textContent = data.checkbox ? data.checkbox.label : ''
+  document.getElementById('check-box').checked = !!(data.checkbox && data.checkbox.checked)
+
+  const fields = document.getElementById('fields')
+  fields.replaceChildren()
+  ;(data.fields || []).forEach(function (field) {
+    const input = document.createElement('input')
+    input.type = field.type === 'password' ? 'password' : 'text'
+    input.name = field.id
+    input.placeholder = field.placeholder || ''
+    input.value = field.value || ''
+    input.autocomplete = 'off'
+    input.spellcheck = false
+    fields.appendChild(input)
+  })
+
+  const buttons = document.getElementById('buttons')
+  buttons.replaceChildren()
+  // shown in the order given; the default (the one Return presses) last, at the right, as macOS puts it
+  const order = data.buttons.map((b, i) => i)
+  if (typeof data.defaultId === 'number') {
+    order.splice(order.indexOf(data.defaultId), 1)
+    order.push(data.defaultId)
+  }
+  order.forEach(function (i) {
+    const b = data.buttons[i]
+    const button = document.createElement('button')
+    button.type = 'button'
+    button.className = 'button' + (i === data.defaultId ? (data.danger ? ' danger primary-action' : ' primary') : '') + (data.quietId === i ? ' quiet' : '')
+    button.textContent = b
+    button.addEventListener('click', () => answer(i))
+    buttons.appendChild(button)
+  })
+
+  card.hidden = false
+  requestAnimationFrame(() => document.body.classList.add('shown'))
+  const first = fields.querySelector('input')
+  if (first) {
+    first.focus()
+  } else {
+    const def = buttons.lastElementChild
+    if (def) def.focus()
+  }
+})
+
+document.addEventListener('keydown', function (e) {
+  if (e.key === 'Tab') document.body.classList.add('keyboard')
+  if (!current) return
+  if (e.key === 'Escape') {
+    e.preventDefault()
+    answer(typeof current.cancelId === 'number' ? current.cancelId : -1)
+  } else if (e.key === 'Enter' && !e.isComposing && typeof current.defaultId === 'number') {
+    e.preventDefault()
+    answer(current.defaultId)
+  }
+})
+document.getElementById('card').addEventListener('submit', e => e.preventDefault())
+// a click on the scrim: as Escape, when there's a way out
+document.getElementById('scrim').addEventListener('mousedown', function () {
+  if (current && typeof current.cancelId === 'number') answer(current.cancelId)
+})

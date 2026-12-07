@@ -1,0 +1,142 @@
+name: Build and release
+# A tag like v0.1.0 (matching package.json's version) builds every package and publishes them as that
+# version's GitHub release, which Mini checks for updates; only a tag on main, pushed by the repository's
+# owner (the guard job). Run by hand, it only builds them, as artifacts, and publishes nothing.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  # a release is made only from main, and only by the repository's owner: a tag anywhere else, or pushed
+  # by anyone else, stops here and nothing is built or published
+  guard:
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+    - name: the tag is on main, pushed by the owner
+      env:
+        ACTOR: ${{ github.actor }}
+        OWNER: ${{ github.repository_owner }}
+      run: |
+        if [ "$ACTOR" != "$OWNER" ]; then
+          echo "::error::only $OWNER releases Mini (this tag was pushed by $ACTOR)"
+          exit 1
+        fi
+        git fetch --quiet origin main
+        if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+          echo "::error::${GITHUB_REF_NAME} isn't on main: releases are made from main only"
+          exit 1
+        fi
+
+  build:
+    needs: guard
+    # after the guard for a tag; by hand (no guard), just the builds
+    if: ${{ !cancelled() && needs.guard.result != 'failure' }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-15
+            cmd: npm run buildMacArm && npm run buildMacArmDmg
+            artifact: darwin-arm-package
+            path: |
+              dist/app/*.zip
+              dist/app/*.dmg
+          - os: macos-15
+            cmd: npm run buildMacIntel && npm run buildMacIntelDmg
+            artifact: darwin-x86-package
+            path: |
+              dist/app/*.zip
+              dist/app/*.dmg
+          - os: windows-latest
+            cmd: npm run buildWindows
+            artifact: windows-package
+            path: |
+              dist/app/*.zip
+              dist/app/*.exe
+          - os: ubuntu-latest
+            cmd: npm run buildDebian
+            artifact: linux-deb-package
+            path: dist/app/*.deb
+          - os: ubuntu-latest
+            cmd: npm run buildRedhat
+            artifact: linux-rpm-package
+            path: dist/app/*.rpm
+    steps:
+    # the whole history: the build number is how many commits there are (scripts/buildNumber.js)
+    - uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+    - uses: actions/setup-node@v4
+      with:
+        node-version-file: .nvmrc
+    # a tag names the version it releases: it must be package.json's
+    - name: check the tag matches the version
+      if: startsWith(github.ref, 'refs/tags/v')
+      shell: bash
+      run: |
+        version=$(node -p "require('./package.json').version")
+        if [ "v$version" != "${GITHUB_REF_NAME}" ]; then
+          echo "::error::tag ${GITHUB_REF_NAME} doesn't match package.json version $version"
+          exit 1
+        fi
+    - run: npm install --omit=optional
+    # https://github.com/electron-userland/electron-builder/issues/9057
+    - uses: ruby/setup-ruby@v1
+      if: matrix.artifact == 'linux-rpm-package'
+      with:
+        ruby-version: '3.3'
+    - name: Install system fpm
+      if: matrix.artifact == 'linux-rpm-package'
+      run: |
+        gem install fpm --no-document
+        echo "USE_SYSTEM_FPM=true" >> "$GITHUB_ENV"
+    - name: build package
+      run: ${{ matrix.cmd }}
+    - name: upload package
+      uses: actions/upload-artifact@v4
+      with:
+        name: ${{ matrix.artifact }}
+        path: ${{ matrix.path }}
+        if-no-files-found: error
+
+  release:
+    # only for a tag the guard let through, and only once the Mac packages are built (the others go up if
+    # they were)
+    if: ${{ startsWith(github.ref, 'refs/tags/v') && !cancelled() && needs.guard.result == 'success' }}
+    needs: [guard, build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/download-artifact@v4
+      with:
+        path: packages
+        merge-multiple: true
+    - name: the Mac packages are there
+      run: ls packages/*-mac-arm64.zip packages/*-mac-x86.zip
+    # the release notes: this version's section of the changelog (Unreleased, until it's given a number)
+    - name: release notes
+      run: |
+        awk -v v="${GITHUB_REF_NAME#v}" '
+          /^## / { if (found) exit; if (index($0, v) || $0 ~ /Unreleased/) { found = 1; next } }
+          found { print }
+        ' CHANGELOG.md > notes.md
+        test -s notes.md || echo "Mini ${GITHUB_REF_NAME}" > notes.md
+    - name: publish the release
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        gh release create "${GITHUB_REF_NAME}" packages/* \
+          --title "Mini ${GITHUB_REF_NAME}" \
+          --notes-file notes.md \
+          $( [[ "${GITHUB_REF_NAME}" == *-* ]] && echo --prerelease )

@@ -1,0 +1,1633 @@
+/*
+Settings, after Search's (Settings.swift): a rail of sections on the left under "Find a setting",
+one section at a time on the right in a 600px column, titled groups of cards, rows with an icon tile,
+words, and a control at the end. Colors come from the tokens in css/base.css.
+*/
+
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+  background: var(--ground);
+  color: var(--ink);
+}
+
+body {
+  display: flex;
+}
+
+body * {
+  font-size: 13px;
+  letter-spacing: normal;
+}
+
+[hidden],
+.find-hidden {
+  display: none !important;
+}
+
+/* the rail */
+
+#settings-rail {
+  flex: none;
+  width: 248px;
+  height: 100%;
+  overflow-y: auto;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  background: var(--frame);
+  border-right: 1px solid var(--hairline);
+  -webkit-user-select: none;
+}
+
+.rail-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  padding: 14px 10px 10px 10px;
+}
+
+.find-field {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 28px;
+  margin: 0 0 10px 0;
+  padding: 0 9px;
+  background: var(--ground);
+  border: 1px solid var(--hairline);
+  border-radius: 8px;
+  cursor: text;
+}
+.find-field .i {
+  font-size: 11px;
+  color: var(--muted);
+}
+.find-field input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: none;
+  outline: none;
+  background: none;
+  color: var(--ink);
+  font-size: 13px;
+  -webkit-appearance: none;
+}
+.dark-mode .find-field input {
+  background: none;
+}
+.find-field input::placeholder {
+  color: var(--muted);
+}
+.find-field input::-webkit-search-cancel-button {
+  display: none;
+}
+.find-field kbd {
+  font-family: inherit;
+  font-size: 10.5px;
+  color: var(--muted);
+  opacity: 0.8;
+}
+
+#settings-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.rail-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 8px;
+  color: var(--muted);
+  text-align: left;
+  cursor: default;
+}
+.rail-item .i {
+  width: 16px;
+  font-size: 13px;
+  text-align: center;
+}
+.rail-item .rail-name {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rail-item:hover {
+  color: var(--ink);
+}
+.rail-item.active {
+  color: var(--ink);
+  font-weight: 500;
+  background: var(--ground);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+.dark-mode .rail-item.active {
+  background: var(--wash);
+  box-shadow: none;
+}
+.rail-item.active .rail-name {
+  font-weight: 500;
+}
+
+/* while finding, each section says how many rows it has */
+.rail-count {
+  display: none;
+  font-size: 10.5px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  background: var(--ground);
+  border-radius: 9px;
+  padding: 0 6px;
+  line-height: 17px;
+}
+.is-finding .rail-item.has-count .rail-count {
+  display: inline-block;
+}
+.is-finding .rail-item:not(.has-count) {
+  opacity: 0.5;
+}
+
+.rail-rule {
+  height: 1px;
+  margin: 7px 10px;
+  background: var(--hairline);
+}
+
+/* the section */
+
+#settings-content {
+  flex: 1;
+  height: 100%;
+  overflow-y: auto;
+  padding: 44px 0 64px;
+}
+
+/* the width every page of Mini's own has (css/base.css) */
+#settings-content > * {
+  width: var(--page-width);
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.page-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.page-icon {
+  font-size: 18px;
+  color: var(--ink);
+}
+/* the type sizes are Search's, measured from it */
+.page-title {
+  font-size: 16px;
+  font-weight: 600;
+  text-align: left;
+  opacity: 1;
+  margin: 0;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.settings-page {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+/* while finding, sections follow one another */
+.is-finding .settings-page + .settings-page {
+  margin-top: 22px;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.group-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-left: 2px;
+  color: var(--muted);
+}
+.group-title,
+.group-title * {
+  font-size: 10.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.group-title .i {
+  font-size: 11px;
+  letter-spacing: 0;
+}
+
+.group-note {
+  margin: -2px 0 2px 2px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.card {
+  border: 1px solid var(--hairline);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--ground);
+}
+
+/* rows: hairlines from edge to edge */
+
+.row {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  grid-template-areas:
+    "icon text control"
+    ".    extra extra";
+  align-items: center;
+  column-gap: 14px;
+  min-height: 60px;
+  padding: 12px 16px;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.card > .row + .row,
+.card > .row + .row-list > .row:first-child,
+.card > .row-list + .row,
+.card > .row-list + .row-list > .row:first-child,
+.row-list > .row + .row {
+  border-top: 1px solid var(--hairline);
+}
+/* a list with nothing showing adds no line */
+.card > .row-list:empty {
+  display: none;
+}
+
+.row-icon {
+  grid-area: icon;
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  background: var(--tile);
+  color: var(--ink);
+  opacity: 0.8;
+  font-size: 15px;
+}
+
+.row-text {
+  grid-area: text;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.row-title {
+  color: var(--ink);
+  line-height: 1.35;
+}
+a.row-title {
+  text-decoration: none;
+}
+
+.row-sub,
+.row-sub * {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.4;
+}
+.row-sub strong {
+  color: var(--ink);
+  font-weight: 500;
+}
+.row-sub a {
+  color: var(--ink);
+}
+
+.row-control {
+  grid-area: control;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+/* what goes under a row's words (fields, links) starts where the words do */
+.row-extra {
+  grid-area: extra;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding-top: 10px;
+}
+.row-extra input,
+.row-extra textarea {
+  width: 100%;
+}
+
+/* rows that are a field: the field goes under the words */
+.row-field {
+  min-height: 0;
+}
+
+/* rows that go somewhere */
+.row-link {
+  cursor: default;
+}
+.row-link:hover {
+  background: var(--hover);
+}
+.row-chevron {
+  color: var(--faint);
+  font-size: 14px;
+}
+
+/* shortcuts: grouped cards, a command's name on the left, its keys as muted keycaps on the right */
+
+.key-map-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+ul.card {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.row-shortcut {
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "text control";
+  min-height: 44px;
+  padding: 8px 14px 8px 16px;
+}
+.row-shortcut label {
+  grid-area: text;
+}
+.row-shortcut .keycaps,
+.row-shortcut input {
+  grid-area: control;
+}
+.keycaps {
+  display: inline-flex;
+  gap: 6px;
+  justify-content: flex-end;
+  cursor: default;
+}
+.keycap {
+  min-width: 64px;
+  height: 24px;
+  padding: 0 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 7px;
+  border: 1px solid var(--hairline);
+  background: var(--ground);
+  color: var(--muted);
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+  transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+}
+.keycaps:hover .keycap {
+  background: var(--hover);
+  color: var(--ink);
+}
+/* the shortcuts that can't be changed: as they stand, not buttons */
+.row-fixed .row-title {
+  grid-area: text;
+  align-self: center;
+}
+.row-fixed .keycaps-fixed:hover .keycap {
+  background: var(--ground);
+  color: var(--muted);
+}
+.group-note.fixed-note {
+  margin-top: 28px;
+}
+.keycap-more {
+  align-self: center;
+  font-size: 11px;
+  color: var(--faint);
+}
+.keycap-none {
+  color: var(--faint);
+}
+.row-shortcut input {
+  width: 200px;
+  height: 26px;
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 12px;
+  color: var(--ink);
+}
+
+.page-actions {
+  display: flex;
+  justify-content: flex-start;
+  margin-top: 22px;
+}
+
+/* switches */
+
+input.switch {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: none;
+  position: relative;
+  width: 32px;
+  height: 20px;
+  margin: 0;
+  border: none;
+  border-radius: 10px;
+  background: var(--faint);
+  transition: background-color 0.15s;
+  cursor: default;
+}
+.dark-mode input.switch {
+  background: var(--tile);
+  box-shadow: inset 0 0 0 1px var(--hairline);
+}
+input.switch::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  transition: transform 0.15s;
+}
+.dark-mode input.switch::before {
+  background: #6b6b6b;
+}
+input.switch:checked,
+.dark-mode input.switch:checked {
+  background: var(--accent);
+  box-shadow: none;
+}
+input.switch:checked::before {
+  transform: translateX(12px);
+  background: var(--ground);
+}
+input.switch:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* segmented controls (a group of radios) */
+
+.segmented {
+  display: inline-flex;
+  padding: 2px;
+  gap: 2px;
+  border-radius: 8px;
+  background: var(--tile);
+}
+.segmented input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.segmented label {
+  padding: 4px 12px;
+  border-radius: 6px;
+  color: var(--muted);
+  white-space: nowrap;
+  cursor: default;
+}
+.segmented label:hover {
+  color: var(--ink);
+}
+.segmented input:checked + label {
+  background: var(--ground);
+  color: var(--ink);
+  font-weight: 500;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08), 0 0 0 0.5px rgba(0, 0, 0, 0.04);
+}
+.dark-mode .segmented input:checked + label {
+  background: var(--wash);
+  box-shadow: none;
+}
+.segmented input:focus-visible + label {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
+}
+
+/* menus and fields */
+
+select,
+input[type="text"],
+textarea {
+  -webkit-appearance: none;
+  appearance: none;
+  font: inherit;
+  font-size: 13px;
+  color: var(--ink);
+  background-color: var(--tile);
+  border: 1px solid transparent;
+  border-radius: 7px;
+  padding: 5px 9px;
+  outline: none;
+  max-width: 100%;
+}
+.dark-mode select,
+.dark-mode input[type="text"],
+.dark-mode textarea {
+  background-color: var(--tile);
+  color: var(--ink);
+  border-color: transparent;
+}
+/* a pop-up menu: its value, and an up-and-down chevron */
+.select-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+}
+select {
+  max-width: 240px;
+  padding: 6px 30px 6px 12px;
+  border-radius: 8px;
+  text-overflow: ellipsis;
+  font-weight: 500;
+}
+.select-chevron {
+  position: absolute;
+  right: 9px;
+  font-size: 13px;
+  color: var(--ink);
+  pointer-events: none;
+}
+select:focus,
+input[type="text"]:focus,
+textarea:focus {
+  border-color: var(--faint);
+}
+textarea {
+  resize: vertical;
+  min-height: 30px;
+}
+
+a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--faint);
+  text-underline-offset: 2px;
+  cursor: default;
+}
+.dark-mode a {
+  color: var(--ink);
+}
+/* about */
+
+.about-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 22px;
+}
+.about-icon {
+  width: 56px;
+  height: 56px;
+}
+.about-name {
+  font-size: 15px;
+  font-weight: 600;
+}
+.about-line {
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+#settings-no-results {
+  color: var(--muted);
+  padding: 24px 2px;
+}
+
+/* "restart to apply" */
+
+.banner {
+  position: fixed;
+  left: calc(248px + (100vw - 248px) / 2);
+  bottom: 20px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px;
+  border-radius: 10px;
+  background: var(--ink);
+  color: var(--ground);
+  box-shadow: var(--shadow);
+  z-index: 9;
+}
+.banner * {
+  color: var(--ground);
+}
+
+@media (max-width: 720px) {
+  #settings-rail {
+    width: 200px;
+  }
+  .row {
+    grid-template-areas:
+      "icon text"
+      ".    control"
+      ".    extra";
+    grid-template-columns: 32px minmax(0, 1fr);
+    row-gap: 8px;
+  }
+  .row-control {
+    justify-content: flex-start;
+  }
+}
+
+/* buttons in rows: outlined pills ("View…", "Show script directory") */
+
+.pill-button {
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 13px;
+  border-radius: 14px;
+  border: 1px solid var(--hairline);
+  background: var(--ground);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  text-decoration: none;
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.03);
+  cursor: default;
+}
+.pill-button:hover {
+  background: var(--hover);
+}
+.pill-button:active {
+  background: var(--wash);
+}
+/* waiting on something not there yet (About's Check now, before Mini's first release) */
+.pill-button:disabled,
+input.switch:disabled {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+/* Advanced: the rare switches, folded away at the foot of a section */
+
+details.advanced > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 2px;
+  list-style: none;
+  color: var(--muted);
+  cursor: default;
+  -webkit-user-select: none;
+}
+details.advanced > summary::-webkit-details-marker {
+  display: none;
+}
+details.advanced > summary,
+details.advanced > summary * {
+  font-size: 10.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+details.advanced > summary .i {
+  font-size: 11px;
+  letter-spacing: 0;
+  transition: transform 0.15s;
+}
+details.advanced[open] > summary .i {
+  transform: rotate(90deg);
+}
+details.advanced > summary:hover {
+  color: var(--ink);
+}
+.advanced-count {
+  font-weight: 500;
+  opacity: 0.8;
+}
+details.advanced > .card {
+  margin-top: 8px;
+}
+
+/* nothing to show under the row: take no room */
+.row-extra:has(> [hidden]:only-child) {
+  display: none;
+}
+
+/*
+Pickers: a choice shown as little schematics of the window, the chosen one outlined (Search's Appearance).
+Each schematic is a frame, a column or a row of tabs (.s-bar), and a page with lines (.s-page).
+*/
+
+.picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding-top: 4px;
+}
+.picker input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.picker label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  cursor: default;
+}
+.picker-name {
+  font-size: 12px;
+  color: var(--muted);
+}
+.picker input:checked + label .picker-name {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.schematic {
+  --s-frame: #ececec;
+  --s-page: #ffffff;
+  --s-mark: #cfcfcf;
+  --s-mark-strong: #8a8a8a;
+  position: relative;
+  display: block;
+  width: 104px;
+  height: 66px;
+  border-radius: 9px;
+  /* drawn at 104 x 66 and shown at Search's size, 64 x 42: everything inside keeps its proportions */
+  zoom: 0.615;
+  background: var(--s-frame);
+  overflow: hidden;
+  box-shadow: 0 0 0 1px var(--hairline);
+  transition: box-shadow 0.12s;
+}
+.picker label:hover .schematic {
+  box-shadow: 0 0 0 1px var(--faint);
+}
+.picker input:checked + label .schematic {
+  /* the ring as thick as before, though the picture is drawn smaller (zoom, above) */
+  box-shadow: 0 0 0 3.25px var(--ground), 0 0 0 5.7px var(--ink);
+}
+.picker input:focus-visible + label .schematic {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 4px;
+}
+
+.schematic.theme-dark,
+.schematic.theme-night {
+  --s-frame: #161616;
+  --s-page: #262626;
+  --s-mark: #4a4a4a;
+  --s-mark-strong: #9a9a9a;
+}
+/* at night: dark, with a moon */
+.schematic.theme-night::after {
+  content: "";
+  position: absolute;
+  top: 7px;
+  right: 9px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  box-shadow: inset -2.5px 1.5px 0 0 #d8d8d8;
+}
+/* auto: light on the left, dark on the right */
+.schematic.theme-auto {
+  background: linear-gradient(90deg, #ececec 50%, #161616 50%);
+}
+.schematic.theme-auto .s-page {
+  background: linear-gradient(90deg, #ffffff calc(52px - 30px), #262626 calc(52px - 30px));
+}
+.schematic.theme-auto .s-page i {
+  background: #cfcfcf;
+}
+.schematic.theme-auto .s-page i:nth-child(n) {
+  background: linear-gradient(90deg, #cfcfcf calc(52px - 38px), #4a4a4a calc(52px - 38px));
+}
+
+.schematic .s-bar,
+.schematic .s-page {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.schematic i {
+  display: block;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--s-mark);
+}
+
+/* tabs down the left: the traffic lights at the column's top, then a column of short bars beside the page */
+.schematic.side::before {
+  content: "";
+  position: absolute;
+  top: 7px;
+  left: 7px;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--s-mark);
+  box-shadow: 4.5px 0 0 var(--s-mark), 9px 0 0 var(--s-mark);
+}
+.schematic.side .s-bar {
+  top: 15px;
+  left: 7px;
+  width: 16px;
+}
+.schematic.side .s-bar i:first-child {
+  background: var(--s-mark-strong);
+}
+.schematic.side .s-page {
+  top: 6px;
+  left: 30px;
+  right: 6px;
+  bottom: 0;
+  padding: 8px 8px;
+  border-radius: 5px 5px 0 0;
+  background: var(--s-page);
+}
+
+/* tabs across the top: a row of short bars above the page */
+.schematic.top .s-bar {
+  top: 7px;
+  left: 22px;
+  right: 8px;
+  flex-direction: row;
+  gap: 4px;
+}
+.schematic.top .s-bar i {
+  flex: 1;
+}
+.schematic.top .s-bar i:first-child {
+  background: var(--s-mark-strong);
+}
+/* the traffic lights */
+.schematic.top::before {
+  content: "";
+  position: absolute;
+  top: 7px;
+  left: 6px;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--s-mark);
+  box-shadow: 4.5px 0 0 var(--s-mark), 9px 0 0 var(--s-mark);
+}
+.schematic.top .s-page {
+  top: 16px;
+  left: 6px;
+  right: 6px;
+  bottom: 0;
+  padding: 8px 8px;
+  border-radius: 5px 5px 0 0;
+  background: var(--s-page);
+}
+
+.schematic .s-page i:nth-child(1) {
+  width: 55%;
+}
+.schematic .s-page i:nth-child(2) {
+  width: 80%;
+}
+.schematic .s-page i:nth-child(3) {
+  width: 40%;
+}
+
+/* icons: the icon font is a thin line set; give it a little more weight, like SF Symbols */
+
+.row-icon,
+.rail-item .i,
+.page-icon,
+.group-title .i {
+  -webkit-text-stroke: 0.35px currentColor;
+}
+.row-icon {
+  opacity: 1;
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--hairline);
+}
+.rail-item .i {
+  font-size: 15px;
+  color: inherit;
+}
+
+/* auto: the page is split too (after the layout rules, which would otherwise paint it one colour) */
+.schematic.theme-auto.side .s-page,
+.schematic.theme-auto.top .s-page {
+  background: linear-gradient(90deg, #ffffff 22px, #262626 22px);
+}
+
+/*
+Motion. Only colours, opacity and transform move, so nothing is laid out again while it does;
+section changes and folds are animated from settingsLayout.js. Reduce Motion turns it all off.
+*/
+
+#settings-nav {
+  position: relative;
+}
+/* the rows sit above the one highlight that slides between them */
+.rail-item,
+.rail-rule {
+  position: relative;
+  z-index: 1;
+}
+.rail-item.active,
+.dark-mode .rail-item.active {
+  background: transparent;
+  box-shadow: none;
+}
+.rail-highlight {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 30px;
+  border-radius: 8px;
+  background: var(--ground);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+  transition: transform 0.22s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.15s;
+  pointer-events: none;
+}
+.dark-mode .rail-highlight {
+  background: var(--wash);
+  box-shadow: none;
+}
+.rail-highlight.no-slide {
+  transition: opacity 0.15s;
+}
+.rail-highlight.hidden {
+  opacity: 0;
+}
+
+.row-link,
+.pill-button,
+.segmented label,
+.picker-name,
+details.advanced > summary,
+input.switch,
+select,
+input[type="text"],
+textarea {
+  transition: color 0.15s, background-color 0.15s, border-color 0.15s, box-shadow 0.15s;
+}
+input.switch {
+  transition: background-color 0.18s;
+}
+input.switch::before {
+  transition: transform 0.2s cubic-bezier(0.3, 0.7, 0.3, 1.1), background-color 0.18s;
+}
+input.switch:active::before {
+  /* the knob gives a little under the finger */
+  transform: scale(0.92);
+}
+input.switch:checked:active::before {
+  transform: translateX(12px) scale(0.92);
+}
+
+.schematic {
+  transition: box-shadow 0.15s, transform 0.12s;
+}
+.picker label:active .schematic,
+.pill-button:active {
+  transform: scale(0.97);
+}
+.pill-button {
+  transition: background-color 0.15s, transform 0.12s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* the words a section leaves dim as the ones it goes to light, on the highlight's own glide */
+.rail-item {
+  transition: color 0.22s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.rail-item .rail-name {
+  transition: font-weight 0s 0.11s;
+}
+
+/* the toast rises in, waits to be read, and sinks away (settings.js times it) */
+.banner.is-showing {
+  animation: toast-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.banner.is-leaving {
+  animation: toast-out 0.22s cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(8px);
+  }
+}
+@keyframes toast-out {
+  to {
+    opacity: 0;
+    transform: translateX(-50%) translateY(8px);
+  }
+}
+
+/*
+Fewer lines: groups are filled rather than outlined (the hairlines between their rows stay), and the
+small things inside them (icon tiles, keys, pills, the find field) are filled shapes with no border.
+Only the chosen picker keeps a ring, because that ring is the choice.
+*/
+.card {
+  border: none;
+  background: var(--card);
+}
+.card > .row + .row,
+.card > .row + .row-list > .row:first-child,
+.card > .row-list + .row,
+.card > .row-list + .row-list > .row:first-child,
+.row-list > .row + .row {
+  border-top-color: var(--hairline);
+}
+.row-icon {
+  box-shadow: none;
+  background: var(--ground);
+}
+.find-field {
+  border: none;
+  background: var(--tile);
+}
+.keycap {
+  border: none;
+  background: var(--ground);
+}
+.keycaps:hover .keycap {
+  background: var(--wash);
+}
+.pill-button,
+#manager-setup-dialog input[type="button"] {
+  border: none;
+  background: var(--tile);
+  box-shadow: none;
+}
+.pill-button:hover {
+  background: var(--wash);
+}
+.dark-mode input.switch {
+  box-shadow: none;
+}
+.schematic {
+  box-shadow: none;
+}
+.picker label:hover .schematic {
+  box-shadow: 0 0 0 1px var(--hairline);
+}
+select,
+input[type="text"],
+textarea {
+  background-color: var(--ground);
+}
+.dark-mode select,
+.dark-mode input[type="text"],
+.dark-mode textarea {
+  background-color: var(--ground);
+}
+
+/* pictures that follow the page's own theme (the tab layouts), as Search draws them */
+.dark-mode .schematic.theme-follow {
+  --s-frame: #161616;
+  --s-page: #262626;
+  --s-mark: #4a4a4a;
+  --s-mark-strong: #9a9a9a;
+}
+
+/*
+Motion (pages/settings/settingsMotion.js and here): a highlight that slides to the chosen option, a
+press on the pictures, the Advanced cards easing open. All of it still with reduced motion.
+*/
+.segmented.has-thumb {
+  position: relative;
+}
+.segmented-thumb {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: 0;
+  border-radius: 6px;
+  background: var(--ground);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08), 0 0 0 0.5px rgba(0, 0, 0, 0.04);
+  pointer-events: none;
+  transition: transform 0.28s cubic-bezier(0.3, 0.7, 0.2, 1.04), width 0.28s cubic-bezier(0.3, 0.7, 0.2, 1.04), opacity 0.15s;
+}
+.segmented-thumb.still {
+  transition: none;
+}
+.dark-mode .segmented-thumb {
+  background: var(--wash);
+  box-shadow: none;
+}
+.segmented.has-thumb label {
+  position: relative;
+  z-index: 1;
+  transition: color 0.2s, transform 0.1s;
+}
+/* with the highlight sliding, the chosen label itself has no background */
+.segmented.has-thumb input:checked + label,
+.dark-mode .segmented.has-thumb input:checked + label {
+  background: transparent;
+  box-shadow: none;
+}
+.segmented label:active {
+  transform: scale(0.96);
+}
+
+/* the pictures: pressed in, and the ring and name ease to the choice */
+.schematic {
+  transition: box-shadow 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), transform 0.12s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.picker label:active .schematic {
+  transform: scale(0.96);
+}
+.picker-name {
+  transition: color 0.2s;
+}
+
+/* Advanced, opened: its card eases down into place */
+details.advanced[open] > .card {
+  animation: advanced-open 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes advanced-open {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+  .segmented-thumb,
+  .segmented.has-thumb label,
+  .schematic,
+  .picker-name {
+    transition: none;
+  }
+  details.advanced[open] > .card {
+    animation: none;
+  }
+  .segmented label:active,
+  .picker label:active .schematic {
+    transform: none;
+  }
+}
+
+/*
+Fields with Apple's continuous corners, as Search draws them (see css/squircle.css): superellipse(1.4) at
+1.25 x the corner meant, here 9px.
+*/
+@supports (corner-shape: superellipse(1.4)) {
+  .find-field,
+  select,
+  input[type="text"],
+  input[type="password"],
+  input[type="number"],
+  input[type="url"],
+  textarea {
+    corner-shape: superellipse(1.4);
+    border-radius: 11.25px;
+  }
+}
+
+/* opening, until the section to open at is chosen (pages/settings/early.js): none shown */
+.settings-booting .settings-page {
+  display: none;
+}
+
+/* the ⓘ after a row's title: more about it on hover */
+.row-info {
+  display: inline-block;
+  margin-left: 6px;
+  font-size: 12px !important;
+  color: var(--muted);
+  vertical-align: -1px;
+  cursor: help;
+  transition: color 0.15s;
+}
+.row-info:hover {
+  color: var(--ink);
+}
+
+/* tabs down the right: the column on the other side */
+.schematic.right .s-bar {
+  top: 15px;
+  left: auto;
+  right: 7px;
+  width: 16px;
+}
+.schematic.right .s-bar i:first-child {
+  background: var(--s-mark-strong);
+}
+.schematic.right .s-page {
+  top: 6px;
+  left: 6px;
+  right: 30px;
+  bottom: 0;
+  padding: 8px 8px;
+  border-radius: 5px 5px 0 0;
+  background: var(--s-page);
+}
+/* icons only: the window's buttons one above another, then a narrow column of squares */
+.schematic.icons::before {
+  content: "";
+  position: absolute;
+  top: 6px;
+  left: 9px;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--s-mark);
+  box-shadow: 0 4.5px 0 var(--s-mark), 0 9px 0 var(--s-mark);
+}
+.schematic.icons .s-bar {
+  top: 22px;
+  left: 7px;
+  width: 7px;
+  gap: 5px;
+}
+.schematic.icons .s-bar i {
+  height: 7px;
+  border-radius: 2px;
+}
+.schematic.icons .s-bar i:first-child {
+  background: var(--s-mark-strong);
+}
+.schematic.icons .s-page {
+  top: 6px;
+  left: 20px;
+  right: 6px;
+  bottom: 0;
+  padding: 8px 8px;
+  border-radius: 5px 5px 0 0;
+  background: var(--s-page);
+}
+/* icons only after Right: on the right */
+.schematic.icons.on-right::before {
+  left: auto;
+  right: 9px;
+}
+.schematic.icons.on-right .s-bar {
+  left: auto;
+  right: 7px;
+}
+.schematic.icons.on-right .s-page {
+  left: 6px;
+  right: 20px;
+}
+/* the page as a card, or edge to edge, beside the column */
+.schematic.as-card .s-page {
+  top: 7px;
+  right: 7px;
+  bottom: 7px;
+  border-radius: 6px;
+}
+.schematic.as-edge .s-page {
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 28px;
+  border-radius: 0;
+  box-shadow: -1px 0 0 var(--s-mark);
+}
+/* edge to edge, the page is the card's own shade: a soft outline shows the picture's edge (the chosen ring wins) */
+.schematic.as-edge {
+  box-shadow: 0 0 0 1.6px rgba(128, 128, 128, 0.35);
+}
+
+/* ---- Extensions (pages/settings/extensionsSettings.js) ---- */
+.mini-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.mini-icon svg {
+  width: 1em;
+  height: 1em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.rail-item .mini-icon svg {
+  width: 15px;
+  height: 15px;
+}
+.page-icon.mini-icon svg {
+  width: 20px;
+  height: 20px;
+}
+.ext-card {
+  margin-bottom: 16px;
+  padding: 14px 16px;
+}
+.ext-card-head,
+.ext-card-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.ext-card-head {
+  justify-content: space-between;
+}
+.ext-card-text {
+  flex: 1;
+  min-width: 0;
+}
+.ext-card-title {
+  display: block;
+  font-weight: 500;
+  color: var(--ink);
+}
+.ext-card-sub {
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 12.5px !important;
+  line-height: 1.4;
+}
+.ext-add {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+.ext-add input {
+  flex: 1;
+  min-width: 0;
+  height: 32px;
+  padding: 0 12px;
+  border: none;
+  background: var(--tile);
+  color: var(--ink);
+  outline: none;
+}
+.ext-add input:focus {
+  box-shadow: inset 0 0 0 1px var(--focus-ring);
+}
+.ext-add-button:disabled {
+  opacity: 0.45;
+}
+.ext-note {
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 12.5px !important;
+  transition: color 0.15s;
+}
+.ext-note.error {
+  color: #d9473f;
+}
+.dark-mode .ext-note.error {
+  color: #ff7a72;
+}
+.ext-note.done {
+  color: var(--ink);
+}
+#ext-list {
+  padding: 0;
+}
+.ext-empty {
+  padding: 18px 16px;
+  color: var(--muted);
+}
+.ext-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  transition: opacity 0.2s;
+}
+.ext-row + .ext-row {
+  border-top: 1px solid var(--hairline);
+}
+.ext-row.off .ext-icon,
+.ext-row.off .ext-text {
+  opacity: 0.45;
+}
+.ext-icon {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 7px;
+  background: var(--tile);
+  color: var(--muted);
+  font-weight: 600;
+  transition: opacity 0.2s;
+}
+.ext-icon img {
+  width: 24px;
+  height: 24px;
+}
+.ext-text {
+  flex: 1;
+  min-width: 0;
+  transition: opacity 0.2s;
+}
+.ext-name {
+  font-weight: 500;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ext-meta {
+  margin-top: 1px;
+  color: var(--muted);
+  font-size: 12.5px !important;
+}
+.ext-more {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  transition: background-color 0.15s, color 0.15s;
+}
+.ext-more svg {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+}
+.ext-more:hover {
+  background: var(--hover);
+  color: var(--ink);
+}
+.ext-private-note {
+  margin: -6px 2px 18px;
+  color: var(--muted);
+  font-size: 12.5px !important;
+  line-height: 1.45;
+}
+.ext-menu {
+  position: absolute;
+  z-index: 30;
+  min-width: 190px;
+  padding: 4px;
+  border-radius: 10px;
+  corner-shape: superellipse(1.4);
+  background: var(--ground);
+  box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.12), 0 10px 30px rgba(0, 0, 0, 0.18), 0 2px 6px rgba(0, 0, 0, 0.06);
+}
+.dark-mode .ext-menu {
+  background: #2a2a2a;
+  box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.12), 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+.ext-menu-item {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 28px;
+  padding: 0 10px 0 26px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+  position: relative;
+}
+.ext-menu-item:hover {
+  background: var(--hover);
+}
+.ext-menu-item.checked::before {
+  content: "";
+  position: absolute;
+  left: 9px;
+  top: 9px;
+  width: 8px;
+  height: 4px;
+  border-left: 1.6px solid currentColor;
+  border-bottom: 1.6px solid currentColor;
+  transform: rotate(-45deg);
+}
+.ext-menu-item.danger {
+  color: #d9473f;
+}
+.dark-mode .ext-menu-item.danger {
+  color: #ff7a72;
+}
+
+/* tooltips (settingsTooltip.js), as the browser's own buttons have them (pages/tooltip) */
+#mini-tip {
+  position: fixed;
+  z-index: 1000;
+  max-width: 280px;
+  padding: 5px 9px;
+  border-radius: 8px;
+  corner-shape: superellipse(1.4);
+  background: #262626;
+  color: #f5f5f5;
+  font-size: 12px;
+  line-height: 1.35;
+  white-space: pre-line;
+  box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.06), 0 4px 14px rgba(0, 0, 0, 0.22);
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(0.96);
+  transition: opacity 0.12s, transform 0.14s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+#mini-tip.shown {
+  opacity: 1;
+  transform: none;
+}
+.dark-mode #mini-tip,
+body.dark-mode #mini-tip {
+  background: #3a3a3a;
+  box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.12), 0 4px 14px rgba(0, 0, 0, 0.4);
+}
+@media (prefers-reduced-motion: reduce) {
+  #mini-tip {
+    transition: none;
+  }
+}
+
+/* a few choices together under one row's words, each a small box ticked in the ink (Appearance › Advanced ›
+   Buttons in the bar) */
+.check-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+}
+.check-list label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  color: var(--ink);
+  cursor: default;
+}
+.check-list input.check {
+  appearance: none;
+  flex: none;
+  width: 16px !important;
+  height: 16px;
+  margin: 0;
+  border-radius: 5px;
+  corner-shape: superellipse(1.4);
+  background: var(--field, rgba(127, 127, 127, 0.1));
+  box-shadow: inset 0 0 0 1px var(--hairline);
+  display: grid;
+  place-content: center;
+  outline: none;
+  transition: background-color 0.15s, box-shadow 0.15s;
+}
+.check-list input.check::after {
+  content: "";
+  width: 10px;
+  height: 10px;
+  background: var(--ground, #fff);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 14L8.5 17.5L19 6.5'/%3E%3C/svg%3E") center/contain no-repeat;
+  transform: scale(0.4);
+  opacity: 0;
+  transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.12s;
+}
+.check-list input.check:checked {
+  background: var(--ink);
+  box-shadow: none;
+}
+.check-list input.check:checked::after {
+  transform: none;
+  opacity: 1;
+}
+.check-list input.check:focus-visible {
+  box-shadow: 0 0 0 2px rgba(10, 132, 255, 0.6);
+}

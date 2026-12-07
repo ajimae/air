@@ -1,0 +1,12 @@
+/node_modules
+/.vscode
+/.idea
+.npm
+dist
+main.build.js
+.DS_Store
+package-lock.json
+yarn.lock
+
+# personal notes, not part of Mini
+scratch.txt

@@ -1,0 +1,153 @@
+/*
+Settings › Appearance › Advanced (js/navbar/barOptions.js).
+
+Scroll the tabs across the top, off: the tabs narrow together to fit the row, down to an icon's tile, and
+the row scrolls only past that. One too narrow for three letters of its title is its icon alone, centred,
+its close a small disc on its corner as in the icons-only column (js/navbar/tabBar.js).
+*/
+body.tabs-top.tabs-squeeze .tab-item {
+  min-width: 34px;
+}
+body.tabs-top .tab-item.tab-narrow {
+  padding: 0;
+  gap: 0;
+  justify-content: center;
+  /* the corner's disc reaches a little past the tile */
+  contain: layout style;
+  overflow: visible;
+}
+body.tabs-top .tab-item.tab-narrow .title-container,
+body.tabs-top .tab-item.tab-narrow .title,
+body.tabs-top .tab-item.tab-narrow .tab-icon-area {
+  display: none !important;
+}
+body.tabs-top .tab-item.tab-narrow .tab-mark {
+  margin: 0;
+}
+body.tabs-top .tab-item.tab-narrow .tab-corner-close {
+  display: flex;
+  position: absolute;
+  top: -3px;
+  left: -3px;
+  z-index: 2;
+  width: 13px;
+  height: 13px;
+  padding: 0;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 50%;
+  background: var(--ground);
+  box-shadow: 0 0 0 0.5px var(--hairline), 0 1px 2px rgba(0, 0, 0, 0.12);
+  color: var(--muted);
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(0.8);
+  transition: opacity 0.12s, transform 0.16s cubic-bezier(0.2, 0.8, 0.2, 1), color 0.12s;
+}
+body.tabs-top .tab-item.tab-narrow.cross-ready .tab-corner-close {
+  opacity: 1;
+  pointer-events: auto;
+  transform: none;
+}
+body.tabs-top .tab-item.tab-narrow .tab-corner-close:hover {
+  color: var(--ink);
+}
+/* the row leaves the discs room above the tiles */
+body.tabs-top.tabs-squeeze #tabs-inner {
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+/* back, forward, reload and the bookmarks button, each shown or not */
+body.hide-back-button #back-button,
+body.hide-forward-button #forward-button,
+body.hide-reload-button #reload-button,
+body.hide-bookmarks-button #bookmarks-menu-button,
+body.hide-extensions-button #extensions-button,
+body.hide-extensions-button #extension-pins,
+body.hide-tasks-button #sidebar-tasks,
+body.hide-settings-button #settings-button {
+  display: none !important;
+}
+/* none of the three left: nothing holds their place */
+body.hide-back-button.hide-forward-button.hide-reload-button #toolbar-navigation-buttons {
+  display: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  body.tabs-top .tab-item.tab-narrow .tab-corner-close {
+    transition: none;
+  }
+}
+
+/*
+Settings › Tabs › Advanced › Dim tabs that aren't loaded (on unless turned off): a site whose page isn't
+loaded yet, or was put to sleep, has its mark faded and greyed, as Search's; it comes back to colour once
+its page loads.
+*/
+body:not(.no-dim-unloaded) .tab-item.not-loaded:not(.active) .tab-mark {
+  opacity: 0.45;
+  filter: grayscale(0.6);
+  transition: opacity 0.2s, filter 0.2s;
+}
+
+/*
+Across the top, the new-tab + as Search's: small, and out of sight until the pointer is on the bar (or
+the field is open for a new tab); it keeps its place meanwhile, so nothing moves as it comes and goes.
+*/
+/* its ground under the pointer as tall as a tab, as Search's */
+body.tabs-top .sidebar-new-tab {
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  opacity: 0;
+  transform: scale(0.6);
+  /* going: quickly, and only once the pointer has left the bar a moment */
+  transition: opacity 0.14s ease-in 0.08s, transform 0.14s ease-in 0.08s, background-color 0.15s;
+}
+body.tabs-top .sidebar-new-tab .tab-mark svg {
+  width: 11px;
+  height: 11px;
+  stroke-width: 2;
+}
+body.tabs-top #navbar:hover .sidebar-new-tab,
+body.tabs-top.pending-new-tab .sidebar-new-tab,
+body.tabs-top .sidebar-new-tab:focus-visible {
+  opacity: 1;
+  transform: none;
+  /* coming: a small spring as it grows in */
+  transition: opacity 0.16s ease-out, transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.15s;
+}
+@media (prefers-reduced-motion: reduce) {
+  body.tabs-top .sidebar-new-tab,
+  body.tabs-top #navbar:hover .sidebar-new-tab {
+    transform: none;
+    transition: opacity 0.1s;
+  }
+}
+
+/*
+Settings › Appearance › Advanced › Tab backgrounds (on unless turned off): across the top, as Search's,
+each tab on a faint grey tile, and the one you're on with a thin grey edge besides its ground.
+*/
+:root {
+  --tab-tile: rgba(0, 0, 0, 0.035);
+  --tab-tile-hover: rgba(0, 0, 0, 0.06);
+  --tab-edge: rgba(0, 0, 0, 0.1);
+}
+body.dark-mode,
+html.dark-mode body {
+  --tab-tile: rgba(255, 255, 255, 0.045);
+  --tab-tile-hover: rgba(255, 255, 255, 0.075);
+  --tab-edge: rgba(255, 255, 255, 0.13);
+}
+body.tabs-top.tab-tiles .tab-item:not(.active)::before {
+  background: var(--tab-tile);
+}
+body.tabs-top.tab-tiles .tab-item:not(.active):hover::before {
+  background: var(--tab-tile-hover);
+}
+body.tabs-top.tab-tiles .tab-item.active::before,
+body.tabs-top.tab-tiles .tab-lens {
+  box-shadow: inset 0 0 0 1px var(--tab-edge);
+}

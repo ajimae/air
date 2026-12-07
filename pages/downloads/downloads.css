@@ -1,0 +1,121 @@
+/* a download: its file's icon, its name over a line (how much, how long, its site), and at its end a stop
+   in its own ring while it comes in, a magnifier once it's done (as the downloads popover's,
+   css/downloadManager.css) */
+.download {
+  height: 48px;
+  gap: 12px;
+}
+.file {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+}
+.file img {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+}
+.file svg {
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.words {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.words .name {
+  font-weight: 500;
+}
+.words .line {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.download.failed .line,
+.download.missing .line {
+  color: #e5484d;
+}
+.download.missing .name,
+.download.missing .file {
+  opacity: 0.55;
+}
+.action {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  outline: none;
+}
+.action:empty {
+  visibility: hidden;
+}
+.action:hover {
+  background: var(--wash);
+  color: var(--ink);
+}
+.action svg {
+  width: 20px;
+  height: 20px;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.download.done .action svg {
+  width: 15px;
+  height: 15px;
+}
+.ring-track {
+  opacity: 0.22;
+}
+.ring-fill {
+  stroke: #0a84ff;
+  stroke-width: 2;
+  transform: rotate(-90deg);
+  transform-origin: 12px 12px;
+  transition: stroke-dashoffset 0.45s linear;
+}
+.action.indeterminate .ring-fill {
+  stroke-dashoffset: 43.6 !important;
+  animation: spin 1s linear infinite;
+}
+@keyframes spin {
+  from { transform: rotate(-90deg); }
+  to { transform: rotate(270deg); }
+}
+.stop-mark {
+  fill: currentColor;
+  stroke: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ring-fill {
+    transition: none;
+  }
+  .action.indeterminate .ring-fill {
+    animation: none;
+  }
+}

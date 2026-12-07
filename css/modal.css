@@ -1,0 +1,256 @@
+/*
+The veil over the page while the address field or a dialog is open: the page faded well back, as Search
+does, over its blur (css/webviews.css). It fades in and out with the blur rather than snapping.
+*/
+#overlay {
+  position: fixed;
+  top: var(--page-top);
+  left: var(--page-left);
+  right: 0;
+  bottom: 0;
+  background: rgba(255, 255, 255, 0.62);
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s linear 0.2s;
+}
+
+/* show the overlay when the searchbar is open or a dialog is visible */
+body.is-edit-mode #overlay,
+body.is-modal-mode #overlay {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s;
+}
+@media (prefers-reduced-motion: reduce) {
+  #overlay {
+    transition: none;
+  }
+}
+body.is-edit-mode.is-ntp.ntp-has-background #overlay {
+  opacity: 0.33;
+}
+
+body.is-modal-mode #overlay {
+  /* In modal mode, the tab bar should be disabled */
+  top: 0;
+  left: 0;
+  z-index: 5;
+  pointer-events: all;
+}
+body.dark-mode #overlay {
+  background: rgba(0, 0, 0, 0.5);
+}
+
+.modal {
+  width: 100vw;
+  max-width: 700px;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 9;
+  transform: translate(-50%, -50%);
+  padding: 1em 1.25em;
+  box-shadow: var(--shadow);
+  border-radius: 12px;
+  background: var(--ground);
+  color: var(--ink);
+  animation: modal-appear 0.15s ease-out;
+}
+
+@keyframes modal-appear {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.98);
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+.modal-close-button {
+  position: absolute;
+  top: 0.66em;
+  right: 0.66em;
+  font-size: 1.25em !important;
+  color: var(--muted);
+  border-radius: 7px;
+  padding: 0.2em;
+}
+
+.modal-close-button:hover {
+  color: var(--ink);
+  background: var(--hover);
+}
+
+.modal-title {
+  font-size: 1.15em;
+  font-weight: 600;
+  opacity: 1;
+  margin-top: 0;
+  margin-bottom: 1em;
+  max-width: 90%;
+}
+
+/*
+The sheet that renames a task (js/tasks/newTaskDialog.js), after the sheets Search asks with: a title,
+the name selected for typing over, and Cancel / Rename.
+*/
+.name-sheet {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: 9;
+  width: 352px;
+  box-sizing: border-box;
+  padding: 20px 20px 16px;
+  border-radius: 14px;
+  background: var(--ground);
+  color: var(--ink);
+  box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.08), 0 18px 50px rgba(0, 0, 0, 0.18), 0 2px 8px rgba(0, 0, 0, 0.08);
+  transform: translate(-50%, -50%);
+  overflow: hidden;
+  animation: name-sheet-in 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.name-sheet[hidden] {
+  display: none;
+}
+@keyframes name-sheet-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -48%) scale(0.97);
+  }
+}
+.name-sheet-title {
+  margin: 0 0 14px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.name-sheet-field {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  height: 34px;
+  padding: 0 11px;
+  border: none;
+  border-radius: 8px;
+  background: var(--tile);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  outline: none;
+  box-shadow: inset 0 0 0 1px transparent;
+  transition: box-shadow 0.15s;
+}
+.name-sheet-field:focus {
+  box-shadow: inset 0 0 0 1px var(--hairline);
+}
+.name-sheet-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}
+.name-sheet-button {
+  height: 30px;
+  padding: 0 14px;
+  border: none;
+  border-radius: 8px;
+  background: var(--tile);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  outline: none;
+  transition: background-color 0.15s, opacity 0.15s;
+}
+.name-sheet-button:hover {
+  background: var(--hover);
+}
+.name-sheet-button.primary {
+  background: var(--ink);
+  color: var(--ground);
+}
+.name-sheet-button.primary:hover {
+  opacity: 0.88;
+}
+@media (prefers-reduced-motion: reduce) {
+  .name-sheet {
+    animation: none;
+  }
+}
+
+.name-sheet-row {
+  display: flex;
+  gap: 8px;
+}
+.name-sheet-row .name-sheet-field {
+  flex: 1;
+  min-width: 0;
+}
+
+/*
+The task icons to choose from (js/tasks/iconPicker.js), six across as in Search: a small rounded
+panel under the button that opened it, the current icon on a tile.
+*/
+#task-icon-picker {
+  position: fixed;
+  z-index: 10;
+  display: grid;
+  /* sized as Search's: icons about 15px across, 30px apart, in macOS's secondary grey */
+  grid-template-columns: repeat(6, 26px);
+  grid-auto-rows: 26px;
+  gap: 4px;
+  padding: 10px;
+  border-radius: 14px;
+  background: var(--ground);
+  box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.1), 0 12px 36px rgba(0, 0, 0, 0.16), 0 2px 6px rgba(0, 0, 0, 0.06);
+  /* it comes and goes as the other popovers do (js/util/popoverMotion.js), out of its corner by the button */
+  transform-origin: top left;
+}
+#task-icon-picker[hidden] {
+  display: none;
+}
+.task-icon-choice {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--task-icon);
+  outline: none;
+  transition: background-color 0.12s, color 0.12s;
+}
+.task-icon-choice .fine-icon {
+  width: 20px;
+  height: 20px;
+  stroke-width: 1.55;
+}
+.task-icon-choice:hover,
+.task-icon-choice:focus-visible {
+  background: var(--hover);
+  color: var(--ink);
+}
+.task-icon-choice.current {
+  background: var(--wash);
+  color: var(--ink);
+}
+@media (prefers-reduced-motion: reduce) {
+  #task-icon-picker {
+    animation: none;
+  }
+}
+
+/* while the icons are out over the page (js/tasks/iconPicker.js): see-through but for the tabs and them */
+html:has(body.picker-live:not(.is-edit-mode):not(.is-modal-mode)),
+body.picker-live:not(.is-edit-mode):not(.is-modal-mode) {
+  background: transparent !important;
+}
+body.picker-live:not(.is-edit-mode):not(.is-modal-mode) > *:not(#navbar):not(#task-icon-picker) {
+  visibility: hidden !important;
+}

@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; form-action 'none'" />
+    <link rel="stylesheet" href="paneQuestion.css" />
+  </head>
+  <!-- a page's alert(), confirm() or prompt(), over that page only (main/miniPaneQuestions.js) -->
+  <body>
+    <div id="veil"></div>
+    <div id="card" role="alertdialog" aria-labelledby="host" aria-describedby="message">
+      <div id="host"></div>
+      <div id="message"></div>
+      <input id="field" type="text" spellcheck="false" hidden />
+      <div id="buttons">
+        <button id="cancel" type="button"></button>
+        <button id="ok" type="button" class="strong"></button>
+      </div>
+    </div>
+    <script src="paneQuestion.js"></script>
+  </body>
+</html>

@@ -1,0 +1,92 @@
+/*
+Fields with Apple's continuous corners, as Search (a native app) draws them: the curve starts further
+along each side and eases into the corner, rather than a circle's quarter meeting a straight edge.
+
+corner-shape: superellipse(1.4) at 1.25 times Apple's corner radius traces Apple's curve (the one design
+tools draw with 60% corner smoothing) to within a quarter of a pixel at a 40px corner; superellipse(2),
+the "squircle" keyword, is far squarer (7.5px off). So each radius below is 1.25 x the corner meant.
+Browsers without corner-shape keep the round corners.
+*/
+@supports (corner-shape: superellipse(1.4)) {
+  /* the address field and its suggestions (mod+L): 18px corners */
+  #tab-editor,
+  #searchbar {
+    corner-shape: superellipse(1.4);
+    border-radius: 22.5px;
+  }
+  /* the address, always shown: 9px corners (8px across the top, where it's shorter) */
+  .address-bar-field {
+    corner-shape: superellipse(1.4);
+    border-radius: 11.25px;
+  }
+  body.tabs-top .address-bar-field {
+    border-radius: 10px;
+  }
+  /* naming a task, in the bar and in the sheet: 9px */
+  .new-task-inline-field,
+  .name-sheet-field {
+    corner-shape: superellipse(1.4);
+    border-radius: 11.25px;
+  }
+  /* saving and viewing passwords: 8px */
+  .password-capture-field,
+  #password-viewer-list input {
+    corner-shape: superellipse(1.4);
+    border-radius: 10px;
+  }
+  /* a bookmark's tags, pill-shaped: 13px */
+  .bookmark-editor .tag-input,
+  .dark-mode .bookmark-editor .tag-input {
+    corner-shape: superellipse(1.4);
+    border-radius: 16.25px;
+  }
+  /*
+  The tabs: Search's 9pt continuous corners, measured from Search's own tab (a 32pt tile in its icons-only
+  column: superellipse(1.4) at 11.25px traces it to a fifth of a pixel; a circle can't, its curve too
+  short). The same on a row with its title, across the top, and on the tile; the ground (::before) and the
+  highlight that glides between tabs (js/navbar/tabLens.js) take the tab's own corners.
+  */
+  .tab-item,
+  .sidebar-row,
+  body.tabs-icons .tab-item,
+  body.tabs-icons .sidebar-new-tab,
+  .tab-lens,
+  .tab-lens-bend {
+    corner-shape: superellipse(1.4);
+    border-radius: 11.25px;
+  }
+  .tab-item::before {
+    corner-shape: inherit;
+  }
+  /* tabs in Split View, one block: rounded only at its two ends */
+  .tab-item.split-member {
+    border-radius: 0;
+  }
+  .tab-item.split-member.split-first {
+    border-radius: 11.25px 11.25px 0 0;
+  }
+  .tab-item.split-member.split-last {
+    border-radius: 0 0 11.25px 11.25px;
+  }
+  .tab-item.split-member.split-first.split-last {
+    border-radius: 11.25px;
+  }
+  body.tabs-top .tab-item.split-member {
+    border-radius: 0;
+  }
+  body.tabs-top .tab-item.split-member.split-first {
+    border-radius: 11.25px 0 0 11.25px;
+  }
+  body.tabs-top .tab-item.split-member.split-last {
+    border-radius: 0 11.25px 11.25px 0;
+  }
+  body.tabs-top .tab-item.split-member.split-first.split-last {
+    border-radius: 11.25px;
+  }
+  /* the sheets: 16px */
+  .name-sheet,
+  #password-viewer {
+    corner-shape: superellipse(1.4);
+    border-radius: 20px;
+  }
+}

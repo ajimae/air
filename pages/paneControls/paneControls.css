@@ -1,0 +1,81 @@
+/* the capsule over a page of a split, as Search's: small doors on a light ground, a hairline, a soft shadow */
+html,
+body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  overflow: hidden;
+  -webkit-user-select: none;
+  user-select: none;
+}
+:root {
+  --ground: rgba(255, 255, 255, 0.94);
+  --ink: #171717;
+  --muted: #737373;
+  --hover: rgba(0, 0, 0, 0.06);
+  --edge: rgba(0, 0, 0, 0.1);
+}
+:root.dark {
+  --ground: rgba(38, 38, 38, 0.94);
+  --ink: #ededed;
+  --muted: #a3a3a3;
+  --hover: rgba(255, 255, 255, 0.09);
+  --edge: rgba(255, 255, 255, 0.12);
+}
+body {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+#capsule {
+  margin-top: 8px;
+  display: flex;
+  gap: 2px;
+  padding: 2px 4px;
+  border-radius: 999px;
+  background: var(--ground);
+  box-shadow: inset 0 0 0 1px var(--edge), 0 2px 6px rgba(0, 0, 0, 0.12);
+  opacity: 0;
+  transition: opacity 0.15s ease-out;
+}
+body.shown #capsule {
+  opacity: 1;
+}
+button {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.15s, color 0.15s, opacity 0.15s;
+}
+button:hover:not(:disabled) {
+  background: var(--hover);
+  color: color-mix(in srgb, var(--ink) 70%, transparent);
+}
+button:disabled {
+  opacity: 0.35;
+}
+button:focus {
+  outline: none;
+}
+svg {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@media (prefers-reduced-motion: reduce) {
+  #capsule, button {
+    transition: none;
+  }
+}

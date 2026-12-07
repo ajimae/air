@@ -1,0 +1,307 @@
+/*
+The article, as Search sets it (Reader.swift, sheet): a column of serif text 38em wide, the title and
+headings in the system's sans, where it's from in small capitals above it, the byline quieter than the
+text. Light, or dark as the window is or as chosen in the corner (readerThemeSelector.js puts the look
+on <html>): the dark ground is the browser's own, the text a shade softer than its ink, there being a
+lot of it.
+*/
+:root {
+  color-scheme: light;
+  --r-ground: #fff;
+  --r-ink: #171717;
+  --r-quiet: #a3a3a3;
+  --r-aside: #555;
+  --r-rule: #e8e8e8;
+  --r-code: #f5f5f5;
+  --r-picture: none;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-look="light"]) {
+    color-scheme: dark;
+    --r-ground: #1c1c1c;
+    --r-ink: #e0e0e0;
+    --r-quiet: #8a8a8a;
+    --r-aside: #a8a8a8;
+    --r-rule: #333;
+    --r-code: #2a2a2a;
+    --r-picture: brightness(0.92);
+  }
+}
+:root[data-look="dark"] {
+  color-scheme: dark;
+  --r-ground: #1c1c1c;
+  --r-ink: #e0e0e0;
+  --r-quiet: #8a8a8a;
+  --r-aside: #a8a8a8;
+  --r-rule: #333;
+  --r-code: #2a2a2a;
+  --r-picture: brightness(0.92);
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--r-ground);
+}
+iframe {
+  display: none;
+}
+.visually-hidden {
+  display: none;
+}
+
+.reader-main {
+  max-width: 38em;
+  margin: 0 auto;
+  padding: 72px 24px 160px;
+  font: 400 18px/1.72 ui-serif, "New York", Georgia, "Times New Roman", serif;
+  color: var(--r-ink);
+  word-wrap: break-word;
+}
+
+/* the title, where it's from, the byline and date */
+.reader-main h1.article-title {
+  font: 600 30px/1.24 -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  letter-spacing: -0.01em;
+  margin: 0 0 8px;
+}
+.reader-main .article-from {
+  font: 400 12px/1 -apple-system, system-ui, sans-serif;
+  color: var(--r-quiet);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin: 0 0 40px;
+}
+.reader-main .article-authors {
+  font: 400 14px/1.55 -apple-system, system-ui, sans-serif;
+  color: var(--r-aside);
+  margin: -24px 0 1.6em;
+}
+@media (max-width: 600px) {
+  .reader-main {
+    padding-top: 64px;
+  }
+  .reader-main h1.article-title {
+    font-size: 25px;
+  }
+}
+
+.reader-main p {
+  margin: 0 0 1.35em;
+}
+.reader-main a {
+  color: var(--r-ink);
+  text-decoration: underline;
+  text-decoration-color: var(--r-quiet);
+  text-underline-offset: 3px;
+}
+.reader-main a:hover {
+  text-decoration-color: currentColor;
+}
+
+.reader-main h2,
+.reader-main h3 {
+  font: 600 20px/1.3 -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  margin: 2em 0 0.6em;
+}
+.reader-main h4,
+.reader-main h5,
+.reader-main h6 {
+  font: 600 16px/1.4 -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  margin: 1.8em 0 0.5em;
+}
+
+/* pictures, a touch dimmer on dark so they don't glare */
+.reader-main img,
+.reader-main picture,
+.reader-main video {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 1.6em auto;
+  border-radius: 6px;
+}
+.reader-main img {
+  filter: var(--r-picture);
+}
+/* an image inside a span is inline (Wikipedia's maths) */
+.reader-main span > img,
+.reader-main span > picture,
+.reader-main span > video {
+  display: inline-block;
+  vertical-align: middle;
+  margin: 0;
+  border-radius: 0;
+}
+.reader-main figure {
+  margin: 1.8em 0;
+}
+.reader-main figure img,
+.reader-main figure picture {
+  margin: 0 auto;
+}
+.reader-main figcaption,
+.reader-main figcaption * {
+  font: 400 13px/1.5 -apple-system, system-ui, sans-serif;
+  color: var(--r-quiet);
+}
+.reader-main figcaption {
+  margin-top: 0.6em;
+}
+.reader-main figcaption > * + * {
+  margin-left: 0.35em;
+}
+
+.reader-main pre,
+.reader-main code,
+.reader-main kbd,
+.reader-main pre *,
+.reader-main code * {
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 14px;
+}
+.reader-main pre {
+  background: var(--r-code);
+  padding: 14px;
+  border-radius: 8px;
+  overflow: auto;
+  line-height: 1.5;
+}
+.reader-main :not(pre) > code {
+  background: var(--r-code);
+  padding: 0.1em 0.35em;
+  border-radius: 4px;
+}
+
+.reader-main blockquote,
+.reader-main q {
+  display: block;
+  margin: 1.6em 0;
+  padding-left: 1.2em;
+  border-left: 2px solid var(--r-rule);
+  color: var(--r-aside);
+}
+
+.reader-main ul,
+.reader-main ol {
+  margin: 0 0 1.35em;
+  padding-left: 1.4em;
+}
+.reader-main ul {
+  list-style: disc outside;
+}
+.reader-main ol {
+  list-style: decimal outside;
+}
+.reader-main li > ul {
+  list-style-type: circle;
+}
+.reader-main li {
+  margin: 0.3em 0;
+}
+.reader-main li > ul,
+.reader-main li > ol {
+  margin-bottom: 0;
+}
+.reader-main hr {
+  border: 0;
+  border-top: 1px solid var(--r-rule);
+  margin: 2.4em 0;
+}
+
+.reader-main table {
+  border-collapse: collapse;
+  font: 400 15px/1.5 -apple-system, system-ui, sans-serif;
+  display: block;
+  overflow-x: auto;
+  margin: 1.6em 0;
+}
+.reader-main th,
+.reader-main td {
+  border: 0;
+  border-bottom: 1px solid var(--r-rule);
+  padding: 8px 12px 8px 0;
+  text-align: left;
+  vertical-align: top;
+}
+.reader-main th {
+  font-weight: 600;
+}
+.reader-main details {
+  margin: 0 0 1.35em;
+}
+.reader-main summary {
+  cursor: pointer;
+}
+
+/* https://css-tricks.com/snippets/css/prevent-superscripts-and-subscripts-from-affecting-line-height/ */
+sup, sub {
+  font-size: 0.75em;
+  vertical-align: baseline;
+  position: relative;
+  top: -0.4em;
+}
+
+sub { 
+  top: 0.4em; 
+}
+
+/* printing */
+
+@media print {
+  body {
+    color: #000 !important;
+    font-size: 16px !important;
+  }
+}
+
+/* site-specific styles */
+
+/* nytimes.com */
+
+.lede-container {
+  display: none;
+}
+figure figcaption .credit,
+figure figcaption [itemprop="copyrightHolder"] {
+  display: block;
+  font-style: italic;
+  margin-top: 0.25em;
+}
+
+/* wikipedia (and others?) */
+
+.mw-editsection {
+  display: none;
+}
+
+summary p,
+summary div {
+  display: inline;
+}
+
+/* wsj.com */
+
+dd {
+  display: block;
+  padding: 1em 0;
+}
+
+/* arstechnica.com */
+
+#masthead > #primary {
+  display: none;
+}
+
+/* bbc.com */
+
+.off-screen {
+  display: none;
+}
+
+/* lifehacker.com (and possibly others */
+
+svg {
+  display: none;
+}

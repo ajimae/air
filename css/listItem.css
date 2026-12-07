@@ -1,0 +1,486 @@
+.searchbar-item {
+  width: 100%;
+  display: block;
+  position: relative;
+  padding: 7px 10px 7px 34px;
+  border-radius: 8px;
+  cursor: default;
+  color: var(--ink);
+}
+.searchbar-item.placeholder {
+  height: 34px;
+}
+.searchbar-item:after {
+  content: "";
+  clear: both;
+  display: block;
+}
+.searchbar-item:hover {
+  background-color: var(--hover);
+}
+.searchbar-item:focus,
+.searchbar-item.fakefocus {
+  background-color: var(--wash);
+  outline: none;
+}
+
+.searchbar-item .title {
+  display: inline-block;
+  vertical-align: middle;
+  max-width: 45%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.searchbar-item .title.wide {
+  max-width: 70%;
+}
+
+.searchbar-item > i,
+.searchbar-item .icon-image {
+  position: absolute;
+  top: 9px;
+  left: 11px;
+  color: var(--muted);
+  font-size: 14px;
+  width: 14px;
+  height: 14px;
+}
+
+.searchbar-item .icon-image {
+  border-radius: 3px;
+}
+
+/* buttons */
+
+.searchbar-item .action-button {
+  position: absolute;
+  width: 1.5em;
+  height: 1.5em;
+  right: 0.45em;
+  top: calc(0.16em + 1px);
+  border: none;
+  border-radius: 50%;
+  outline: none;
+  overflow: hidden;
+  cursor: pointer;
+  opacity: 0;
+  background: transparent;
+  transition: 0.05s;
+  font-size: 1.2em;
+  color: currentColor;
+}
+/* increase button click area
+:before is already used for icon */
+.searchbar-item .action-button:after {
+  content: "";
+  width: 3em;
+  height: 2.5em;
+  top: -0.25em;
+  left: -0.75em;
+  display: block;
+  position: absolute;
+}
+.searchbar-item:hover .action-button,
+.searchbar-item:focus .action-button,
+.searchbar-item .action-button.always-visible,
+body.touch .searchbar-item .action-button {
+  opacity: 0.6;
+}
+.dark-mode .searchbar-item:hover .action-button,
+.dark-mode .searchbar-item:focus .action-button,
+.searchbar-item .action-button.always-visible,
+body.dark-mode.touch .searchbar-item .action-button {
+  opacity: 0.8;
+}
+.searchbar-item .action-button:hover,
+.searchbar-item .action-button:focus {
+  opacity: 1;
+  background: rgba(0, 0, 0, 0.05);
+}
+.dark-mode .searchbar-item .action-button:hover,
+.dark-mode .searchbar-item .action-button:focus {
+  opacity: 1;
+  background: rgba(0, 0, 0, 0.15);
+}
+.searchbar-item .action-button:active {
+  background: rgba(0, 0, 0, 0.175);
+}
+.dark-mode .searchbar-item .action-button:active {
+  background: rgba(0, 0, 0, 0.35);
+}
+
+/*
+A suggestion's own buttons (Switch to Tab, Open Again...), in Mini's look: small pills in a row under the
+title, the first (what a click on the row does) in ink, the rest on a soft tile.
+*/
+.searchbar-item .text-action-button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 7px;
+}
+.searchbar-item .text-action-button-row button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 24px;
+  max-width: 100%;
+  padding: 0 10px;
+  border: none;
+  border-radius: 12px;
+  corner-shape: superellipse(1.4);
+  background: var(--tile);
+  color: var(--ink);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  outline: none;
+  transition: background-color 0.15s, opacity 0.15s, transform 0.1s;
+}
+.searchbar-item .text-action-button-row button:hover {
+  background: var(--wash);
+}
+.searchbar-item .text-action-button-row button.default-action {
+  background: var(--ink);
+  color: var(--ground);
+}
+.searchbar-item .text-action-button-row button.default-action:hover {
+  opacity: 0.86;
+}
+.searchbar-item .text-action-button-row button:active {
+  transform: scale(0.96);
+}
+.searchbar-item .text-action-button-row button:focus-visible {
+  box-shadow: 0 0 0 2px var(--focus-ring);
+}
+.searchbar-item .text-action-button-row button .fine-icon {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  stroke-width: 2;
+}
+.searchbar-item .text-action-button-row button > i {
+  font-size: 12px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .searchbar-item .text-action-button-row button:active {
+    transform: none;
+  }
+}
+
+/* secondary text */
+
+.searchbar-item .secondary-text .md-info {
+  float: left;
+  opacity: 0.75;
+  font-size: inherit;
+}
+.searchbar-item .secondary-text .md-info:first-child {
+  padding-left: 0;
+}
+.searchbar-item .secondary-text .md-info:last-of-type {
+  padding-right: 0.5em;
+}
+.searchbar-item .secondary-text .md-info + .md-info:before {
+  content: "-";
+  padding: 0 0.3em;
+}
+.searchbar-item .secondary-text {
+  display: inline-block;
+  color: var(--muted);
+  font-size: 0.95em;
+  overflow: hidden;
+  vertical-align: middle;
+  padding-left: 1em;
+  max-width: 50%;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  max-height: 2em;
+}
+
+.searchbar-item .description-block {
+  display: block;
+  line-height: 1.175em;
+  max-height: 2.35em;
+  overflow: hidden;
+  opacity: 0.666;
+  font-size: 0.85em;
+  margin-top: 0.1em;
+  margin-right: 2.5em;
+}
+.searchbar-item .description-block strong {
+  font-size: inherit;
+  font-weight: 500;
+}
+/* when a result is selected, we can show more of the description */
+.searchbar-item:focus .description-block {
+  max-height: none;
+  opacity: 0.8;
+}
+
+/* switch to a two-line layout */
+
+@media all and (max-width: 650px) {
+  .searchbar-item .title {
+    max-width: calc(100% - 50px);
+  }
+  .searchbar-item .secondary-text {
+    display: block;
+    max-width: 100%;
+    padding-top: 0.1em;
+    padding-left: 0;
+    /* prevents letters like "g" from being cut off */
+    line-height: 1em;
+  }
+}
+
+/*
+Mini's own commands (type "!"): the name takes the row, and the word that runs it sits at the end
+as a muted keycap, like the keys on Settings > Keyboard & Mouse.
+*/
+.searchbar-item.command-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 34px;
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
+.searchbar-item.command-item:after {
+  display: none;
+}
+.command-item .title,
+.command-item .title.wide {
+  flex: 1;
+  min-width: 0;
+  max-width: none;
+}
+.command-item .secondary-text {
+  flex: none;
+  max-width: 45%;
+  padding: 1px 8px;
+  border: none;
+  border-radius: 6px;
+  background: var(--tile);
+  color: var(--muted);
+  opacity: 1;
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 11.5px !important;
+  line-height: 18px;
+}
+.command-item:hover .secondary-text,
+.command-item:focus .secondary-text,
+.command-item.fakefocus .secondary-text {
+  color: var(--ink);
+  background: transparent;
+}
+.command-item > i {
+  top: 50% !important;
+  transform: translateY(-50%);
+  color: var(--muted);
+  -webkit-text-stroke: 0.3px currentColor;
+}
+.command-item:hover > i,
+.command-item:focus > i,
+.command-item.fakefocus > i {
+  color: var(--ink);
+}
+
+/*
+Icons in rows, after Mini's design system: fine-stroke icons (js/util/icons.js) and site icons alike sit
+on a small rounded tile, as on the settings page. On the highlighted row the tile lifts to the page colour.
+*/
+.fine-icon {
+  display: block;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.searchbar-item {
+  padding-left: 46px;
+}
+
+.searchbar-item > .item-icon,
+.searchbar-item > .icon-image {
+  position: absolute;
+  top: 50%;
+  left: 10px;
+  transform: translateY(-50%);
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  background: var(--tile);
+  transition: background-color 0.15s, color 0.15s;
+}
+.searchbar-item > .item-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+}
+.searchbar-item > .item-icon .fine-icon {
+  width: 15px;
+  height: 15px;
+  stroke-width: 1.8;
+}
+/* a site's own icon on the same tile */
+.searchbar-item > .icon-image {
+  box-sizing: border-box;
+  padding: 5px;
+  object-fit: contain;
+  opacity: 1;
+}
+
+.searchbar-item:hover > .item-icon,
+.searchbar-item:hover > .icon-image,
+.searchbar-item:focus > .item-icon,
+.searchbar-item:focus > .icon-image,
+.searchbar-item.fakefocus > .item-icon,
+.searchbar-item.fakefocus > .icon-image {
+  background: var(--ground);
+  color: var(--ink);
+}
+
+/* icons still from the font (any the fine set doesn't have), lined up with the tiles */
+.searchbar-item > i {
+  left: 16px;
+}
+
+/* a row's own button (remove, etc.): the fine icon, quiet until the row is pointed at */
+.searchbar-item .action-button .fine-icon {
+  width: 14px;
+  height: 14px;
+  margin: auto;
+}
+.searchbar-item .action-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/*
+A site's own icon is its own shape and colours: shown as it is, 18px with softly rounded corners, centred
+where the tiles of Mini's icons sit, and with no tile behind it (which would frame it in a square of a
+different colour, out of line with it).
+*/
+.searchbar-item > .icon-image,
+.searchbar-item:hover > .icon-image,
+.searchbar-item:focus > .icon-image,
+.searchbar-item.fakefocus > .icon-image {
+  left: 14px;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border-radius: 5px;
+  background: transparent;
+}
+/* Mini's own icons keep their soft tile on a highlighted row too (no white square inside the grey); only
+   the icon darkens */
+.searchbar-item:hover > .item-icon,
+.searchbar-item:focus > .item-icon,
+.searchbar-item.fakefocus > .item-icon {
+  background: var(--tile);
+  color: var(--ink);
+}
+
+/*
+Suggestion rows, as Search's: the icon plain at 16px (Mini's own and a site's alike, no tile behind), then
+the title, then the address in grey; 38px rows, a soft rounded wash on the one in hand.
+*/
+#searchbar .searchbar-item {
+  min-height: 38px;
+  padding-left: 44px;
+  border-radius: 10px;
+}
+#searchbar .searchbar-item > .item-icon,
+#searchbar .searchbar-item:hover > .item-icon,
+#searchbar .searchbar-item:focus > .item-icon,
+#searchbar .searchbar-item.fakefocus > .item-icon {
+  left: 13px;
+  width: 20px;
+  height: 20px;
+  background: transparent;
+  color: var(--muted);
+}
+#searchbar .searchbar-item.fakefocus > .item-icon,
+#searchbar .searchbar-item:hover > .item-icon {
+  color: var(--ink);
+}
+#searchbar .searchbar-item > .item-icon .fine-icon {
+  width: 16px;
+  height: 16px;
+}
+#searchbar .searchbar-item > .icon-image,
+#searchbar .searchbar-item:hover > .icon-image,
+#searchbar .searchbar-item.fakefocus > .icon-image {
+  left: 15px;
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+}
+#searchbar .searchbar-item .title {
+  font-size: 14px !important;
+}
+#searchbar .searchbar-item .secondary-text {
+  font-size: 13px !important;
+  color: var(--muted);
+}
+#searchbar .searchbar-item:hover,
+#searchbar .searchbar-item.fakefocus,
+#searchbar .searchbar-item:focus {
+  background: var(--hover);
+}
+
+/*
+Commands (type "!"), quieter: rows as tall as any suggestion's, the word that runs a command a small grey
+hint at the end (no box), and "Show more" a soft line closing the list rather than another command.
+*/
+#searchbar .searchbar-item.command-item {
+  min-height: 38px;
+  padding-top: 0;
+  padding-bottom: 0;
+  padding-right: 14px;
+}
+#searchbar .command-item .secondary-text,
+#searchbar .command-item:hover .secondary-text,
+#searchbar .command-item:focus .secondary-text,
+#searchbar .command-item.fakefocus .secondary-text {
+  padding: 0;
+  background: transparent;
+  color: var(--faint);
+  font-size: 12px !important;
+  letter-spacing: 0.01em;
+}
+#searchbar .command-item:hover .secondary-text,
+#searchbar .command-item:focus .secondary-text,
+#searchbar .command-item.fakefocus .secondary-text {
+  color: var(--muted);
+}
+#searchbar .searchbar-item.show-more-item .title {
+  color: var(--muted);
+  font-size: 13px !important;
+}
+#searchbar .searchbar-item.show-more-item:hover .title,
+#searchbar .searchbar-item.show-more-item.fakefocus .title {
+  color: var(--ink);
+}
+
+/* a task's own icon (js/searchbar/customBangs.js): drawn as in the task menu, a little larger and lighter */
+.searchbar-item > .item-icon.task-mark {
+  color: var(--task-icon);
+}
+.searchbar-item > .item-icon.task-mark .fine-icon {
+  width: 17px;
+  height: 17px;
+  stroke-width: 1.6;
+}
+.searchbar-item.fakefocus > .item-icon.task-mark {
+  color: var(--ink);
+}

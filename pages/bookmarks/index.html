@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'" />
+    <title>Bookmarks</title>
+    <script src="early.js"></script>
+    <link rel="stylesheet" href="../../css/base.css" />
+    <link rel="stylesheet" href="bookmarks.css" />
+  </head>
+
+  <!--
+  Bookmarks, as Search has them in a tab of their own: a title, a field to find one, the list (folders fold
+  away), and at the foot ways to bring more in, a new folder and how many there are. bookmarks.js fills it.
+  -->
+
+  <body>
+    <main id="bookmarks">
+      <h1 class="title" data-string="bookmarksPageTitle"></h1>
+      <label class="find">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 17L21 21"/><path d="M19 11C19 6.58 15.42 3 11 3C6.58 3 3 6.58 3 11C3 15.42 6.58 19 11 19C15.42 19 19 15.42 19 11Z"/></svg>
+        <input id="find" type="search" spellcheck="false" autocomplete="off" />
+      </label>
+      <div id="list" class="list" role="tree" tabindex="-1"></div>
+      <footer class="foot">
+        <span class="quiet" data-string="bookmarksBringInFrom"></span>
+        <button id="bring-in" class="pill" data-string="bookmarksBringIn"></button>
+        <button id="from-file" class="pill" data-string="bookmarksFile"></button>
+        <span class="spacer"></span>
+        <button id="new-folder" class="pill" data-string="bookmarksNewFolder"></button>
+        <span id="count" class="quiet" aria-live="polite"></span>
+      </footer>
+    </main>
+
+    <script src="../../js/util/settings/settingsContent.js"></script>
+    <script src="../../js/util/theme.js"></script>
+    <script src="../../dist/localization.build.js"></script>
+    <script src="bookmarks.js"></script>
+  </body>
+</html>

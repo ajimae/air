@@ -1,0 +1,276 @@
+# The Mini guide
+
+Everything about Mini in one place: how to install it, how each part of it works, every setting and shortcut, and how to build it and find your way around the code. For the short version, see the [README](../README.md).
+
+- [Installing](#installing)
+- [The window](#the-window)
+- [The address field](#the-address-field)
+- [Tabs](#tabs)
+- [Split View](#split-view)
+- [Tasks](#tasks)
+- [Bookmarks](#bookmarks)
+- [History](#history)
+- [Downloads](#downloads)
+- [Extensions](#extensions)
+- [Passwords](#passwords)
+- [Privacy and blocking](#privacy-and-blocking)
+- [Reading and translating](#reading-and-translating)
+- [Settings](#settings)
+- [Keyboard shortcuts](#keyboard-shortcuts)
+- [Updates](#updates)
+- [Building from source](#building-from-source)
+- [How the code is laid out](#how-the-code-is-laid-out)
+
+## Installing
+
+Download Mini from the [Releases page](https://github.com/ajimae/mini/releases). Each release has:
+
+| File | For |
+| --- | --- |
+| `mini-v…-mac-arm64.dmg` / `.zip` | Macs with Apple Silicon (M1 and later) |
+| `mini-v…-mac-x86.dmg` / `.zip` | Macs with an Intel processor |
+| `mini-installer…` (`.exe`) and a `.zip` | Windows |
+| `mini-…-amd64.deb` | Debian and Ubuntu |
+| `mini-…-x86_64.rpm` | Fedora and Red Hat |
+
+**On a Mac**, open the disk image and drag Mini onto Applications. Mini isn't notarized by Apple yet, so the first time you open it macOS says it can't check it: right-click Mini in Applications and choose **Open**, then **Open** again. You only do this once. If macOS instead says Mini is damaged, run this in Terminal and open it again:
+
+```bash
+xattr -dr com.apple.quarantine /Applications/Mini.app
+```
+
+Updates after that install themselves (see [Updates](#updates)), and macOS won't ask again.
+
+**Coming from Air**, Mini's earlier name: the first time Mini opens it brings over everything Air had (settings, history, bookmarks, open tabs, extensions and saved passwords), along with the keychain key those are locked with, so you stay signed in to your sites. macOS may ask once to let Mini read that key. Air's own copy is left as it was.
+
+## The window
+
+Mini is the page and your tabs, and little else. The tabs sit in one of four places, chosen in **Settings › Appearance › Tabs**:
+
+- **Left**: a column down the left side, with back, forward and reload at its top and its buttons (bookmarks, extensions, downloads, settings, your tasks) at its foot.
+- **Right**: the same column on the right.
+- **Icons only**: a narrow column of site icons; a tab's title shows when you point at it.
+- **Top**: a row across the top of the window, with the buttons at its right end.
+
+**Folding the tabs away.** Press **⌘S** and the tabs fold out of sight: the page takes the whole window. Push the pointer to the edge where they were and they slide back out over the page; move away and they go again. They stay out while you're using them: typing an address, a menu or popover opened from them, renaming a task. **Settings › Appearance › Hide the tabs** keeps them folded from launch.
+
+**The page as a card** (**Settings › Appearance**) leaves a little room around the page and rounds its corners. **Glass tab** puts the tab you're on under a pane of glass that slides to the next one as you switch.
+
+**Hiding buttons.** **Settings › Appearance › Advanced › Buttons in the bar** has a checkbox for each of back, forward, reload, bookmarks, extensions, tasks and settings. A hidden button's shortcut still works, and a popover opened from the keyboard appears where its button would be.
+
+## The address field
+
+Press **⌘L** (or **⌘K**, or click the tab you're on) and type. The field searches your open tabs, bookmarks and history as you type, and offers search suggestions from your search engine. Return opens the first suggestion, an address, or a search; **⌘Return** opens it in a new tab behind the one you're on.
+
+- Type `!` for commands: `!bookmarks` and `!history` search them, `!task` and `!newtask` go to or make a task, `!settings` opens Settings, `!screenshot` saves the page as an image, `!clearhistory`, `!importbookmarks`, `!exportbookmarks` and more.
+- `mini://settings`, `mini://bookmarks`, `mini://history` and `mini://downloads` open Mini's own pages (always one tab each).
+- **⌘T** opens the field for a new tab; the tab is made only once you choose somewhere to go, at the end of your tabs.
+
+## Tabs
+
+- **New tab:** ⌘T, or the + (across the top it appears when the pointer is on the bar). **Private tab:** ⇧⌘P.
+- **Close:** ⌘W; **reopen the last closed:** ⇧⌘T. **Duplicate:** ⇧⌘D.
+- **Switch:** ⌥⌘← and ⌥⌘→ (or ⌃Tab), ⌘1 to ⌘8 for the first eight, ⌘9 for the last.
+- **Move:** drag a tab, or ⌥⇧⌘← and ⌥⇧⌘→.
+- **Pick several:** ⌘-click or ⇧-click tabs, then right-click: everything in the menu applies to all of them (close, move, mute, open in Split View).
+- **Sound:** a speaker shows on a tab that's playing; click it (or ⇧⌘M) to mute.
+- **Right-click a tab** for its menu: reload, duplicate, mute, copy its address, move it to another task or window, close others.
+
+**Across the top**, tabs either scroll sideways when there are too many, or (with **Settings › Appearance › Advanced › Scroll the tabs across the top** off) narrow to fit: one too narrow for its title shows its icon alone. **Tab backgrounds** gives each tab a faint tile and the one you're on a thin edge.
+
+**Tabs that aren't loaded** (not opened since Mini started, or put to sleep) show their icon faded; it comes back to colour when you go to the tab. **Settings › Tabs › Advanced › Dim tabs that aren't loaded** turns this off.
+
+## Split View
+
+Two to four pages side by side in one window.
+
+- **⌥⌘N** splits the current tab with a new one; **⌥-click** a tab to put it beside the one you're on; or drag a tab onto the edge of the page.
+- Drag the line between pages to resize them; double-click it to make them even.
+- **⌃⌘←** and **⌃⌘→** move the keyboard between the pages.
+- Each page has small controls over it (close, swap, take it out of the split); **Settings › Tabs › Controls over a page in Split View** hides them.
+- The tabs of a split show as one group in the tab list.
+
+## Tasks
+
+A task is a set of tabs of its own, for a project or a part of your day, like a separate window inside Mini.
+
+- **⌘N** makes a new task (you name it in place); **⌘]** and **⌘[** switch between them; **⇧⌘E** opens the task menu.
+- The task menu lists every task with its icon; it also renames the current one, changes its icon, and closes tasks.
+- **Settings › Tabs › In new windows** chooses whether a new window starts a new task or asks which one to show.
+
+## Bookmarks
+
+- **⌘D** bookmarks the page (or removes it); the star in the address field shows whether it is.
+- **The bookmarks button** (**⌥⌘B**) opens a popover of every bookmark, with folders that open in place, **Add This Page**, and **Manage Bookmarks…**.
+- **The Bookmarks page** (**⇧⌘B**, or `mini://bookmarks`) lists them all with a search field; drag bookmarks onto folders, right-click for Open in New Tab, New Window, Split View or Private Tab, Rename, Edit Address, Copy Link, Move To and Remove. At its foot, **Bring in** imports from Chrome, Brave, Edge, Vivaldi, Arc, Opera, Safari or Search on this Mac, or from a bookmarks file.
+
+## History
+
+**The History page** (**⇧⌘H**, the View menu, or `mini://history`) lists every page you've visited, newest first, under **Today**, **Yesterday** and then the date, with each site and the time.
+
+- Type in its field to find a page by title or address.
+- Click to open a page in that tab; ⌘-click (or the middle button) to open it in a new tab behind.
+- Right-click for **Open in New Tab**, **Copy Link** and **Remove From History**.
+- **Clear History…** at the foot removes everything, after asking. Bookmarks stay.
+
+## Downloads
+
+**The downloads button** appears in the bar beside bookmarks when something downloads. Its circle fills in blue as the files come in (a spinning arc while a file's size isn't known), and the arrow gives a small bounce when one finishes.
+
+**The downloads popover** (click the button, or **⌥⌘L**) lists this session's downloads, newest first:
+
+- Each shows its file's icon, its name, and how much has come and about how long is left, with a stop button in its own ring.
+- Once done: its size and a magnifier that shows it in Finder. Click to open the file, or drag it out to another app.
+- Right-click for **Open**, **Show in Finder**, **Copy Address** and **Remove From List**.
+- **Clear** takes away the finished ones. **Show All Downloads** opens the Downloads page.
+
+**The Downloads page** (**⇧⌘J**, or `mini://downloads`) keeps every download across launches until you clear it, by day, with the site each came from. A file that's since been moved or deleted is marked so. **Clear List** empties it, except downloads still in progress.
+
+## Extensions
+
+Mini runs Chrome extensions.
+
+- **Install** from the Chrome Web Store: open an extension's page there and choose Add, or paste its address into **Settings › Extensions**.
+- **The extensions button** (**⌥⌘X**) opens a popover of your extensions; click one to use it, and pin the ones you use often next to the button.
+- **Settings › Extensions** lists them all: turn each on or off, allow it in private tabs, reload or remove it, bring over extensions from Chrome and other browsers on this Mac, load one unpacked from a folder, or use extensions that came inside Safari apps.
+
+## Passwords
+
+**Settings › Passwords › Password manager** chooses where Mini fills sign-ins from:
+
+- **Mini's own**, kept in your Mac's keychain. Mini offers to save a sign-in when you use one, and fills it next time. **Saved passwords** lists them, to view, delete, or export.
+- **Bitwarden** or **1Password**, through their command-line tools; Mini walks you through connecting them.
+
+**⌘\\** fills the sign-in for the page you're on.
+
+## Privacy and blocking
+
+- **Ads and trackers** are blocked before pages load (**Settings › Privacy › Content blocking**), with a level to choose and a list of **Allowed sites** where nothing is blocked. The shield in the address field turns blocking off for the site you're on.
+- **Private tabs** (⇧⌘P) keep nothing after they close: no history, cookies or cache.
+- **Nothing is sent about you.** Mini has no account, no analytics and no telemetry. The only things it asks the network for itself are search suggestions (from your search engine), site icons, filter list updates, extension updates and its own updates (from GitHub).
+- **Proxy**: **Settings › Privacy › Proxy** sends Mini's traffic through a proxy, by manual rules or a configuration (PAC) address.
+- **Site permissions** (camera, microphone, location, notifications) are asked for in a small card, and remembered per site.
+
+## Reading and translating
+
+- **Reading mode** (⇧⌘R) shows an article's text alone, in a clean layout that follows light and dark.
+- **Translate** a page from its right-click menu (**Translate to…**, then the language). Translation happens on your Mac: the page isn't sent anywhere to be translated.
+
+## Settings
+
+Open Settings with **⌘,** or the settings button. Sections run down the left; the field at the top (**⌘F**) finds any setting by name. Rarely needed options wait under **Advanced** at the foot of a section.
+
+| Section | What's there |
+| --- | --- |
+| **General** | Language; check for updates; what happens to your tabs when Mini starts |
+| **Appearance** | Theme (light, dark, at night, or like the system); where the tabs go (left, right, icons only, top); hide the tabs; the page as a card; glass tab; always show the address bar; dark app icon. *Advanced:* separate title bar; scroll the tabs across the top; tab backgrounds; buttons in the bar |
+| **Tabs** | Search field on an empty tab; Split View and its controls; open new tabs in front; ask before closing a window; what a tab shows beside its title (icon, letter, or nothing); tasks in new windows. *Advanced:* dim tabs that aren't loaded |
+| **Browsing** | Search engine; suggestions when the field opens and while typing; autoplay. *Advanced:* custom user agent; user scripts |
+| **Passwords** | Password manager; saved passwords |
+| **Privacy** | Ads and trackers; allowed sites; proxy. *Advanced:* blocking scripts or images |
+| **Extensions** | Install, manage and bring over extensions |
+| **Keyboard & Mouse** | Every shortcut, each one changeable |
+| **About** | Version and build number; updates; feedback; what's new |
+
+## Keyboard shortcuts
+
+Every shortcut below can be changed in **Settings › Keyboard & Mouse**.
+
+| Shortcut | Does |
+| --- | --- |
+| ⌘L or ⌘K | Address field |
+| ⌘T | New tab |
+| ⇧⌘P | New private tab |
+| ⇧⌘D | Duplicate tab |
+| ⌘W | Close tab |
+| ⇧⌘T | Reopen closed tab |
+| ⌥⌘← / ⌥⌘→ (or ⌃Tab, ⇧⌃Tab) | Previous / next tab |
+| ⌘1 … ⌘8, ⌘9 | A tab by place; the last tab |
+| ⌥⇧⌘← / ⌥⇧⌘→ | Move tab left / right |
+| ⇧⌘M | Mute tab |
+| ⌥⌘N | Split View |
+| ⌃⌘← / ⌃⌘→ | Keyboard to the left / right page |
+| ⌘S | Fold or bring back the tabs |
+| ⌘N | New task |
+| ⌘[ / ⌘] | Previous / next task |
+| ⇧⌘E | Task menu |
+| ⇧⌘N | New window |
+| ⇧⌘W | Close window |
+| ⌥⇧⌘N | Close all tabs |
+| ⌘← / ⌘→ | Back / forward |
+| ⌘R (or F5) | Reload |
+| ⌘F5 | Reload, ignoring the cache |
+| ⇧⌘R | Reading mode |
+| ⇧⌘C | Copy the page's address |
+| ⌘D | Bookmark the page |
+| ⌥⌘B | Bookmarks popover |
+| ⇧⌘B | Bookmarks page |
+| ⇧⌘H | History page |
+| ⌥⌘L | Downloads popover |
+| ⇧⌘J | Downloads page |
+| ⌥⌘X | Extensions popover |
+| ⌘\\ | Fill password |
+| ⌘E | Run a command (`!`) |
+| ⌘Return | Open in a new tab (in the field) |
+| ⌘, | Settings |
+| ⌘Q | Quit |
+
+## Updates
+
+On a Mac, Mini looks for a new version at every launch and then every hour, from this repository's [releases](https://github.com/ajimae/mini/releases). (On Windows and Linux, download each new version from the Releases page for now.)
+
+- With **Install updates on its own** (**Settings › About**, on unless you turn it off), Mini downloads and checks the new version quietly. **Update ready** then appears: a card at the foot of the tab column, or a pill at the end of the tabs across the top. Click **Restart**, and Mini quits, puts the new version in place and opens again with your tabs as they were. Quitting also installs it, for next time.
+- With it off, Mini says **Update available**, and downloads it only when you click **Install**.
+- **Mini › Check for Updates…** in the menu bar does the same and follows along: Install Update, Downloading Update…, Restart to Update.
+- The card's **×** (or right-click › Hide) hides it until the next version; **Show when an update is ready** hides it altogether.
+- An update is installed only if it matches the checksum GitHub publishes for it, is the version it says, and its code signature is intact.
+- **Release candidates:** a Mini on a release candidate (`0.1.0-rc.3`) updates to the next candidate; a Mini on a general release (`0.1.0`) takes only general releases.
+
+**Version and build number.** Settings › About and Mini's About window show the version and build number, for example `0.1.0-rc.0 (3453)`. The build number is the count of commits the build was made from, so it only goes up.
+
+## Building from source
+
+You need [Node.js](https://nodejs.org) 22 (`nvm use` picks it up from `.nvmrc`; 22.12 or later) or [Bun](https://bun.sh) and, for the Mac app, Xcode's command-line tools.
+
+```bash
+git clone https://github.com/ajimae/mini.git
+cd mini
+npm install
+npm start
+```
+
+`npm start` builds Mini and opens it in development mode (its own profile, separate from an installed Mini), rebuilding as you change files; reload the window (⌥⌘R) to see the changes. ^C stops it.
+
+To build the packages:
+
+```bash
+npm run buildMacArm        # Mac, Apple Silicon (zip)
+npm run buildMacArmDmg     # Mac, Apple Silicon (disk image)
+npm run buildMacIntel      # Mac, Intel (zip)
+npm run buildMacIntelDmg   # Mac, Intel (disk image)
+npm run buildWindows       # Windows
+npm run buildDebian        # Debian / Ubuntu
+npm run buildRedhat        # Fedora / Red Hat
+```
+
+They go into `dist/app`. Mac builds are signed ad hoc (not with a Developer ID), which is enough to run them and for updates to verify them.
+
+## How the code is laid out
+
+Mini is an [Electron](https://www.electronjs.org) app. The parts:
+
+| Where | What |
+| --- | --- |
+| `main/` | The main process: windows, the page views, menus, downloads, extensions, the updater (`miniUpdater.js`), Mini's own dialogs and the `mini://` protocol. Bundled into `main.build.js`. |
+| `js/` | The browser UI, the page behind every window that draws the tabs, the address field and the popovers. Bundled into `dist/bundle.js`. |
+| `js/navbar/` | The tab bar and everything in it: tabs, the bookmarks, extensions and downloads popovers, the update card. |
+| `js/preload/` | What runs inside web pages: password fill, reader detection, translation, and the bridges for Mini's own pages. |
+| `pages/` | Mini's own pages: Settings, Bookmarks, History, Downloads, the new tab page and more. |
+| `css/` | The browser UI's styles. |
+| `localization/` | Every piece of text, in each language; `en-US.json` is the source. |
+| `scripts/` | Building and packaging. |
+| `ext/` | Third-party code and data Mini includes: filter lists, icons, translation models. |
+
+To change a piece of text, edit `localization/languages/en-US.json`. Icons are drawn with [Hugeicons](https://hugeicons.com) (see [NOTICE](../NOTICE)); `scripts/buildIcons.mjs` turns them into Mini's icon set.
+
+Mini is built on [Min](https://github.com/minbrowser/min) and licensed under the [Apache License 2.0](../LICENSE.txt).

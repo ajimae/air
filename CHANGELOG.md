@@ -1,0 +1,274 @@
+# Changelog
+
+What changes in Mini from one version to the next, newest first.
+
+**Unreleased** gathers what is done since the last version, as it lands: every fix and every addition
+gets its line when it's merged. When a version ships, the section takes its number and date.
+
+Mini is built on [Min](https://github.com/minbrowser/min); much of its design and behaviour follows
+Search's. What Mini had at its first version is listed by area under **Mini 1.0** below.
+
+## Mini 0.1.0-rc.0 (7 December 2026)
+
+Bookmarks of their own, a quieter console, and the audit's fixes.
+
+### Added
+
+- A build number beside the version, as 0.1.0-rc.0 (3453): the count of commits it's built from, so it
+  only goes up. In Settings › About, the About panel, feedback reports, and as the Mac app's own build
+  number. The release workflow fetches the whole history for it.
+- History and Downloads pages, each in a tab of its own, as the Bookmarks page is (mini://history,
+  mini://downloads; one tab each). History: every page visited, by day (Today, Yesterday, then the date),
+  newest first, with its site and time; a field finds by title or address; a click opens one (⌘-click
+  behind), a right-click has Open in New Tab, Copy Link and Remove From History; Clear History… asks
+  first. Downloads: every download kept across launches until cleared, by day, with its file's icon, how
+  much has come or its size and site, a stop in its ring while it comes in and Show in Finder once done,
+  Moved or deleted when the file is gone; Clear List at the foot. The View menu has Bookmarks, History
+  (⇧⌘H, which opens the page now), Downloads (⌥⌘L, the popover) and All Downloads (⇧⌘J), and the
+  downloads popover ends with Show All Downloads.
+- Settings › Appearance › Advanced › Scroll the tabs across the top (on): off, the tabs narrow together
+  to fit the row, and one too narrow for three letters of its title shows its icon alone, centred, as
+  Search's do, its close a small disc on its corner; only when even the icons can't all fit does the row
+  scroll.
+- Settings › Appearance › Advanced › Buttons in the bar: back, forward, reload, bookmarks, extensions,
+  the tasks' icons and settings, each a checkbox, as in Search. Their keys work either way, and a popover
+  opened from the keyboard with its button hidden opens where the button would be.
+- New shortcuts, listed (and changeable) in Settings › Keyboard & Mouse and in the View menu: ⌥⌘B opens
+  the bookmarks popover, ⌥⌘X the extensions popover; ⇧⌘E (the task menu) is in the View menu too.
+- Settings › Appearance › Advanced › Tab backgrounds (on): across the top, as Search's, each tab on a faint
+  grey tile, the one you're on with a thin grey edge.
+- Settings › Tabs › Advanced › Dim tabs that aren't loaded (on): a site whose page isn't loaded, not
+  opened since Mini started or put to sleep, has its icon faded and grey, as Search's, until you go to it.
+- Updates, as Search does them: Mini looks for a new release at every launch and every hour, fetches
+  and checks it, and shows "Update ready" with Restart, a card at the foot of the sidebar (a pill at the
+  end of the tabs across the top), its × hiding it until the next version. Restart puts the new Mini in
+  place and opens it again, tabs and all; quitting puts it in for next time. Mini › Check for Updates…
+  follows it. Settings › About: Install updates on its own (on; off, it says "Update available" and waits
+  for Install) and Show when an update is ready. Only an update matching its release's SHA-256 and
+  signature goes in. Releases are published from a version tag (npm run release -- 0.1.0-rc.0 --push): until the general
+  release every version is a release candidate, 0.1.0-rc.N, published as a pre-release, and a Mini on a
+  candidate takes the next one.
+- Closing a window with more than one tab open (its red light, Close Window, ⌘⇧W) asks first: "Close
+  all tabs?", how many are open, Cancel or Close All, and Don't ask me again. Settings > Tabs > Ask before
+  closing a window turns it back on. Quitting doesn't ask. Mini's dialogs can now carry a checkbox like
+  this one.
+- A bookmarks button at the foot of the column (across the top, between extensions and settings), as
+  Search has it: a popover of every bookmark with its site's icon, in a list that scrolls, its folders
+  opening in place with how many they hold, then Add This Page (or Remove This Page) and Manage
+  Bookmarks…. With the tabs folded away and brought out, they stay out while it's open.
+- Settings › About as Search's: updates (waiting for the first release), Send Feedback, and What's New…,
+  which opens What's New: every version's notes, newest first, from this changelog.
+- A Bookmarks page, as Search's (Manage Bookmarks…, a right-click or double-click on the bookmarks button,
+  or mini://bookmarks; one tab at most): the bookmarks in the order they were added, in folders that fold
+  away and nest, a field that finds them, a right-click menu (open in a new tab, window, Split View or a
+  private tab, rename, edit the address, copy the link, move to a folder, remove), dragging onto a folder,
+  New Folder…, and Bring in… from Search, Chrome, Brave, Edge, Vivaldi, Arc, Opera or Safari on this Mac,
+  or File… from a bookmarks file, its folders kept.
+
+### Changed
+
+- Air is now Mini: its name everywhere, its pages at mini:// (air:// is gone; min:// still opens), and
+  github.com/ajimae/mini. On its first launch Mini takes Air's data (settings, history, bookmarks, tabs,
+  extensions, passwords) and the keychain key they're locked with, so nothing is lost and no one is
+  signed out; macOS may ask once to let it read that key.
+- The Windows installer's animation is Mini's own: its icon on Mini's light grey, "Installing Mini" and three
+  dots pulsing in turn, in place of the generic blue one (scripts/makeInstallerAnimation.py makes it).
+- Downloads, as Safari's: the bar along the bottom of the window is gone. A downloads button sits in the
+  bar beside bookmarks while there are downloads, a down arrow in a circle whose edge fills clockwise in
+  blue as they come in (an arc going round while a size isn't known), the arrow bouncing when one
+  finishes. A click (or ⌥⌘L, also in the View menu) opens a popover: each download with its file's icon,
+  its name, how much of how much has come and about how long is left, and a stop in its own ring; once
+  done, its size and a magnifier that shows it in the Finder. A click opens a finished file, it can be
+  dragged out, and a right-click has Open, Show in Finder, Copy Address and Remove From List. Clear takes
+  away the finished ones; the list stays until then.
+- Settings › General › Language has Hugeicons' Languages icon (文 and A), in place of the boxed translate one.
+- No flash of grey when a new page opens while the tabs are out above it (folded across the top, brought out
+  at the edge): until the site drew, its page showed what was behind it, the window's grey or the desktop
+  through glass, between the page you left and the new one. A page now starts on its own white (Mini's dark
+  ground in dark mode).
+- The + across the top is Search's: a small +, its ground under the pointer as tall as a tab, out of
+  sight until the pointer is on the bar, growing in as it comes and fading as it goes.
+- A tab made with + or ⌘T goes at the end of the tabs, not beside the one you were on.
+- Folded tabs brought out from the edge stay out while any menu opened from them is up (a tab's right-click
+  menu too), as they do for the bookmarks and extensions popovers.
+- The window opens at the size, and in the place, it was left at last time (maximized, if it was), kept
+  as it's resized or moved and as it closes. It always opened at the default size before.
+- Electron 45.6.1 (from 45.3.2), electron-builder 26 and @electron/fuses 2.
+- The extensions popover lists your extensions at once after starting Mini, before they've all loaded:
+  as they were last time, names and icons, then the current list in its place.
+- The bookmarks popover opens at once, the first time too: it no longer waits for every site's icon
+  (asked for over the network the first time, up to seconds for a slow site). Letter tiles stand in, and
+  each icon comes in as it arrives, a slow site holding up no other.
+- Folded tabs brought out from the edge stay out while the task menu is open, and while a task is being
+  renamed from it, as they do for the bookmarks and extensions popovers; they go once it's closed and
+  the pointer is off them.
+- Tabs have Search's corners: Apple's continuous (squircle) curve at a 9pt radius, measured from
+  Search's own tab, on the rows down the side, across the top and in the icons-only column, in Split View
+  blocks, and on the highlight that glides between tabs. They were 7px circles.
+- Every icon redrawn with Hugeicons' Stroke Rounded set (MIT; see NOTICE): smooth, rounded and sharp,
+  the same style everywhere: the sidebar's controls, the address field and its list, menus, popovers,
+  task icons, settings, the bookmarks page and the permission prompts. The old icon font is gone; its
+  names draw the same icons (ext/icons/iconfont.css), and scripts/buildIcons.mjs makes them.
+- The address field's history, bookmarks and commands buttons are finer, and closer together; the
+  bookmark icon's corners are softened a little.
+- Icons in menus are drawn for Retina screens, so they're sharp.
+- Popovers (bookmarks, extensions, a task's icons, an extension's menu in Settings) come and go as
+  Search's do: a fade growing a little out of the button, and a shorter fade away, smooth throughout.
+  Before, part of one could appear late over the page, or flash at the end of closing.
+- The page as a card has a faint edge, so it shows even where the page is the frame's own colour.
+- Mini's own pages (Settings, Bookmarks, What's New, the error pages) share one width, a little over
+  half the page, and Search's type sizes: 13px text, 20px titles.
+
+### Fixed
+
+- Google's sign-in refuses Mini less often ("This browser or app may not be secure"). Its frame on
+  accounts.youtube.com had been told Mini is built on Electron, with the rest of YouTube. The sign-in page
+  also no longer gets Mini's stand-in for `window.chrome` (Firefox has none), it reads a user agent that
+  looks built in, and it's told a Firefox version that's out already. What the sign-in page loads (its
+  scripts, fonts and pings) says Firefox too, as the page does.
+- YouTube videos no longer stop about 40 seconds in ("Something went wrong. Refresh or try again
+  later"). Told Mini was Chrome, YouTube held it to Chrome's own check that it's a real browser, which
+  only Chrome passes, and cut the stream off once the check failed; YouTube's own requests now say Mini
+  is built on Electron, which it doesn't check. Everywhere else Mini is still Chrome. And YouTube's test
+  for a blocker (a made-up answer, ad and all, read back every few seconds) is left alone.
+- YouTube without ads, as Search's Shield has it: they're taken out of the player's own data before it
+  reads it (an ad list alone can't block them: they come from YouTube itself), the ad requests it still
+  makes are blocked or answered without anything being sent, its sponsored tiles, banners and promoted
+  videos are hidden, and a video the stream holds where its ad was is started again at once. Not on a
+  site you've turned blocking off for.
+- YouTube videos start straight away. With autoplay off, a page could only start a video within a
+  moment of a click, so YouTube starting its video once the stream was ready, a playlist's next video,
+  and the restart above were refused; autoplay off is now Chrome's own rule (a page plays once you've
+  clicked in it). A video waiting for its play button is no longer taken for one held by its ad, and
+  one whose stream sends nothing for a second before you've pressed play (held from the start) is
+  loaded again, so it's ready when you do: 10 to 18 seconds before a video started, now 2 to 3.
+- Signing in to Google works: it said "This browser or app may not be secure". Its sign-in page is told
+  Mini is Firefox, consistently, in the request and to the page's own scripts; every other site still
+  sees Chrome.
+- The column can't be made so narrow that the back button goes under the window's green button (193px
+  at least on a Mac).
+- Mini's own pages (Bookmarks, Settings, a new tab) can't be bookmarked: no star, and Add This Page is
+  greyed out. Reader View and a PDF are kept as the page they show.
+- The session is saved however Mini is left: on quitting, with the window closed, or with Mini in the
+  background. Before, only a focused window saved, every 30 seconds, and nothing at all on quitting, so
+  the tabs opened in the last half minute before a quit didn't come back.
+- The full-screen button works again.
+- The user agent no longer names Mini (or Min), so sites aren't confused by it.
+- Generating a password fills it in and offers to save it.
+- A page loading or changing its title in another task no longer breaks the tab bar.
+- Commands (`!`) are ranked by how often they're used.
+- A Bitwarden error no longer stops the password list from opening.
+- Updating history always answers, even when the write fails.
+- Mini no longer warns about the extension menu permission it provides itself, nor about too many
+  startup listeners.
+- A newly installed extension always sets itself up (its menu items, its defaults), even when Chromium
+  stops its first worker straight away, and no error about it shows in the console.
+- A tab moved to a new window or another task is no longer offered by Reopen Closed Tab, and leaves
+  this window properly.
+- A tab opened when none is selected goes at the end, not second.
+- Back from the keyboard, the menu and `!back` skips the error and Reader View pages a redirect left,
+  as the button does.
+- Search suggestions and history results never show an older answer over a newer one, and history
+  results no longer throw away the full-text ones.
+- Tag suggestions stay right after clearing history, and a page bookmarked for the first time is
+  counted.
+- The history list no longer keeps every row it has drawn, nor breaks when it's replaced while scrolling.
+- A new window never hangs waiting for the tasks from a window that's closing.
+- Mini is called Mini everywhere: menus, error pages, settings, translations, the About box, `-v`,
+  installers and the Windows registry.
+
+### Removed
+
+- The update check that asked minbrowser.org for new versions.
+- Unused code, styles, translations and the dragula dependency: about 2,800 fewer lines.
+- The Help menu's links to Min's keyboard shortcuts wiki and tour.
+
+## Mini 1.0
+
+Everything Mini does, by area.
+
+### Tabs
+
+- Tabs down the left, down the right, across the top, or as icons only; the column or bar can hide until
+  the pointer reaches the window's edge (⌘S), and peeks out over the page.
+- The tab background glides from tab to tab on Search's spring, in every layout. Glass tab
+  (Settings › Appearance, off unless turned on) sets the tab you're on under a pane of glass that
+  stretches and overshoots as it moves.
+- Pick several tabs: ⌘-click picks one, ⇧-click a run; right-clicked, they share one menu (Split View,
+  Copy Addresses, Mute, Close, Close Others), and carried, they go together.
+- Tabs grow in when opened and fade when closed; the close button slides in under the pointer; a site's
+  camera, microphone and sound show on its tab.
+- Across the top, the tabs scroll sideways smoothly, with the + always in sight.
+- A tab keeps its back and forward history across a relaunch, a task returned to, and a closed tab
+  reopened.
+
+### Tasks
+
+- Tasks as Search's spaces: one menu lists every task, with Rename, Icon, Close, New Task and Close All
+  Tasks. A new task is named in the tabs' own place, with an icon and Signed in or Signed out.
+- Signed-out tasks keep their own cookies and sign-ins.
+- ⌃1 to ⌃9 go to a task; closing a task with pages open asks first.
+- Return to your previous task from the address field's suggestions at launch.
+
+### Split View
+
+- Two to four pages side by side: ⌥⌘N, ⌥-click a tab, a tab's menu, or a tab dropped onto a page's edge.
+- A divider that snaps and evens out, controls over a page (move, remove, close), the other page's site
+  shown, the keys following the page clicked, and splits kept per task.
+- An empty page of a split offers the open tabs it could take.
+
+### The address field
+
+- A centred field and its suggestions as two cards, with sites' own icons; open tabs in every task found
+  as you type (Switch to Tab); history, bookmarks and commands in the same style.
+- Always show the address bar, a search field on an empty tab, and switches to hide suggestions.
+- The page behind the field stays live, blurred, instead of a picture of it.
+
+### Pages
+
+- Reader View after Search's: a serif column, light, dark or as the window.
+- JSON shown as a tree, with Pretty, Raw and Copy.
+- A page's alert, confirm and prompt over that page only, not the whole window.
+- Back and forward with a two-finger swipe, with Search's disc.
+- The page as a card, with continuous corners that stay their colour while the tabs peek out.
+
+### Privacy
+
+- Ads and trackers blocked (EasyList and EasyPrivacy), and the empty boxes blocked ads leave behind
+  hidden, as uBlock Origin and Chrome do.
+- Camera, Microphone, Location and Notifications per site (Ask, Allow or Deny), asked in a small toast
+  over the page; video calls work, embedded ones too. Screen sharing with a picker.
+- The site's menu, from a tab's icon: its connection, permissions, zoom, blocking, developer tools.
+
+### Passwords
+
+- Saved logins offered as soon as a page has a login form, filled with one choice; Bitwarden and
+  1Password never asked to unlock for it.
+- Saving a password takes the tab bar's place, so the bar can't slide over it.
+
+### Extensions
+
+- Chrome Web Store extensions: added from the store's own Add button or a link, brought over from other
+  browsers, loaded unpacked, or Safari's from apps.
+- A puzzle button with every extension, and pinned ones in the tab bar.
+- They work as in Chrome: their items in a page's right-click menu (kept across restarts), set up when
+  installed and updated, their own pages open, and Google Translate's popup translates the selection.
+  Not uBlock Origin Lite or Tampermonkey, which need Chrome APIs Electron doesn't have.
+
+### Appearance
+
+- Light and dark, Mini's own dialogs and tooltips in place of the system's, and Apple's continuous corners
+  on every rounded corner.
+- Motion throughout (segmented choices, presses, the address field growing from the tab bar), all
+  stilled under Reduce Motion.
+- A light or dark app icon.
+
+### Settings
+
+- Laid out as Search's: General, Appearance, Tabs, Keyboard & Mouse (every shortcut listed), Privacy,
+  Passwords, Extensions; reopens where it was left, in one tab at most.
+
+### Under the hood
+
+- Mini's own pages at mini:// (min:// still opens).
+- `npm run build` in one process that only rebuilds what changed; Mac packaging in seconds.

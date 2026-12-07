@@ -1,0 +1,749 @@
+var viewMap = {} // id: view
+var viewStateMap = {} // id: view state
+
+var temporaryPopupViews = {} // id: view
+
+// rate limit on "open in app" requests
+var globalLaunchRequests = 0
+
+function createWebContentsView (preferences, contents) {
+  const view = new WebContentsView({ webPreferences: preferences, ...(contents ? { webContents: contents } : {}) })
+  view.webContents.on('will-frame-navigate', function (event) {
+    if (event.url?.startsWith('mini:')) {
+      event.preventDefault()
+      console.warn('Blocked navigation to URL', event.url)
+    }
+  })
+  return view
+}
+
+function getDefaultViewWebPreferences () {
+  return (
+    {
+      nodeIntegration: false,
+      nodeIntegrationInSubFrames: true,
+      scrollBounce: true,
+      safeDialogs: true,
+      safeDialogsMessage: 'Prevent this page from creating additional dialogs',
+      preload: __dirname + '/dist/preload.js',
+      contextIsolation: true,
+      sandbox: true,
+      enableRemoteModule: false,
+      allowPopups: false,
+      // partition: partition || 'persist:webcontent',
+      enableWebSQL: false,
+      /*
+      Autoplay off (Settings) is Chrome's own rule: a page plays sound only once you've clicked or typed in
+      it, and then may go on doing so (a video starting after its click, a playlist's next, YouTube starting
+      its video once its stream is ready). Electron's 'user-gesture-required' allowed a start only within a
+      moment of a click, so anything a page started a few seconds after one was refused.
+      */
+      autoplayPolicy: (settings.get('enableAutoplay') ? 'no-user-gesture-required' : 'document-user-activation-required'),
+      // match Chrome's default for anti-fingerprinting purposes (Electron defaults to 0)
+      minimumFontSize: 6,
+      javascript: !(settings.get('filtering')?.contentTypes?.includes('script'))
+    }
+  )
+}
+
+function createView (existingViewId, id, webPreferences, boundsString, events) {
+  if (viewStateMap[id]) {
+    console.warn("Creating duplicate view")
+  }
+
+  const viewPrefs = Object.assign({}, getDefaultViewWebPreferences(), webPreferences)
+
+  viewStateMap[id] = {
+    loadedInitialURL: false,
+    hasJS: viewPrefs.javascript // need this later to see if we should swap the view for a JS-enabled one
+  }
+
+  let view
+  if (existingViewId) {
+    view = temporaryPopupViews[existingViewId]
+    delete temporaryPopupViews[existingViewId]
+
+    // the initial URL has already been loaded, so set the background color
+    view.setBackgroundColor('#fff')
+    viewStateMap[id].loadedInitialURL = true
+  } else {
+    view = createWebContentsView(viewPrefs)
+  }
+
+  events.forEach(function (event) {
+    view.webContents.on(event, function (e) {
+      var args = Array.prototype.slice.call(arguments).slice(1)
+
+      const eventTarget = getWindowFromViewContents(view.webContents) || windows.getCurrent()
+
+      if (!eventTarget) {
+        //this can happen during shutdown - windows can be destroyed before the corresponding views, and the view can emit an event during that time
+        return
+      }
+
+      getWindowWebContents(eventTarget).send('view-event', {
+        tabId: id,
+        event: event,
+        args: args
+      })
+    })
+  })
+
+  view.webContents.on('select-bluetooth-device', function (event, deviceList, callback) {
+    event.preventDefault()
+    callback('')
+  })
+
+  view.webContents.setWindowOpenHandler(function (details) {
+    if (details.url && !filterPopups(details.url)) {
+      return {
+        action: 'deny'
+      }
+    }
+
+    /*
+      Opening a popup with window.open() generally requires features to be set
+      So if there are no features, the event is most likely from clicking on a link, which should open a new tab.
+      Clicking a link can still have a "new-window" or "foreground-tab" disposition depending on which keys are pressed
+      when it is clicked.
+    */
+    if (details.url && details.url !== 'about:blank' && !details.features) {
+      const eventTarget = getWindowFromViewContents(view.webContents) || windows.getCurrent()
+
+      getWindowWebContents(eventTarget).send('view-event', {
+        tabId: id,
+        event: 'new-tab',
+        args: [details.url, !(details.disposition === 'background-tab')]
+      })
+      return {
+        action: 'deny'
+      }
+    }
+
+    return {
+      action: 'allow',
+      createWindow: function (options) {
+        const view = createWebContentsView(getDefaultViewWebPreferences(), options.webContents)
+
+        var popupId = Math.random().toString()
+        temporaryPopupViews[popupId] = view
+
+        const eventTarget = getWindowFromViewContents(view.webContents) || windows.getCurrent()
+
+        getWindowWebContents(eventTarget).send('view-event', {
+          tabId: id,
+          event: 'did-create-popup',
+          args: [popupId, details.url]
+        })
+
+        return view.webContents
+      }
+    }
+  })
+
+  // a page of a split pressed in: it's the one in front now, and the browser UI is told (js/splitView.js).
+  // Watched, not taken: the click is still the page's, as in Search.
+  let pressedAt = 0
+  const paneFocused = function () {
+    pressedAt = Date.now()
+    windows.getAll().forEach(function (win) {
+      const state = windows.getState(win)
+      if (state.paneViews && state.paneViews.includes(String(id)) && state.selectedView !== String(id)) {
+        state.selectedView = String(id)
+        getWindowWebContents(win).send('paneFocused', String(id))
+      }
+    })
+  }
+  /*
+  Only a press moves the keys. Chromium also gives a page the focus when it navigates by itself (a redirect,
+  a site reloading itself), and a page of a split in the background took the keys and the typing from the
+  one in front: given back to it, unless this page was pressed just now (the press and its focus can
+  arrive in either order).
+  */
+  view.webContents.on('focus', function () {
+    windows.getAll().forEach(function (win) {
+      const state = windows.getState(win)
+      if (!state.paneViews || !state.paneViews.includes(String(id)) || state.selectedView === String(id)) return
+      if (Date.now() - pressedAt < 1000) return
+      setTimeout(function () {
+        if (Date.now() - pressedAt < 1000 || state.selectedView === String(id)) return
+        const front = viewMap[state.selectedView]
+        if (front && !front.webContents.isDestroyed() && !state.uiRaised) {
+          front.webContents.focus()
+        }
+      }, 120)
+    })
+  })
+  // a new document: the card's corners put into it again (main/pageChrome.js)
+  view.webContents.on('did-navigate', function () {
+    view.cornerCSS = null
+    view.cornerKey = null
+    pageChrome.mask(view)
+  })
+  // a page of a split gone somewhere else: the site's name on it changes (main/miniPaneLabels.js)
+  view.webContents.on('did-navigate', function () {
+    windows.getAll().forEach(function (win) {
+      const state = windows.getState(win)
+      if (state.paneViews && state.paneViews.includes(String(id))) {
+        miniPaneLabels.refresh(win)
+      }
+    })
+  })
+
+  view.webContents.on('ipc-message', function (e, channel, data) {
+    // the swipe disc is the main process's own (main/miniSwipe.js)
+    if (channel === 'swipe-pull') {
+      return
+    }
+    // pressed in: in a split, the keys go to this page
+    if (channel === 'page-pointerdown') {
+      paneFocused()
+      return
+    }
+    // the pointer come onto the page, or gone: the split's controls over it (main/miniPaneControls.js)
+    if (channel === 'page-hover') {
+      const win = getWindowFromViewContents(view.webContents)
+      if (win) miniPaneControls.hover(win, String(id), !!data)
+      return
+    }
+    var senderURL
+    try {
+      senderURL = e.senderFrame.url
+    } catch (err) {
+      // the frame can be destroyed before its message is handled, and reading its URL then throws
+      console.warn('dropping message because senderFrame is destroyed', channel, data, err)
+      return
+    }
+
+    const eventTarget = getWindowFromViewContents(view.webContents) || windows.getCurrent()
+
+    if (!eventTarget) {
+      //this can happen during shutdown - windows can be destroyed before the corresponding views, and the view can emit an event during that time
+      return
+    }
+
+    getWindowWebContents(eventTarget).send('view-ipc', {
+      id: id,
+      name: channel,
+      data: data,
+      frameId: e.frameId,
+      frameURL: senderURL
+    })
+  })
+
+  // Open a login prompt when site asks for http authentication
+  view.webContents.on('login', (event, authenticationResponseDetails, authInfo, callback) => {
+    if (authInfo.scheme !== 'basic') { // Only for basic auth
+      return
+    }
+    event.preventDefault()
+    var title = l('loginPromptTitle').replace('%h', authInfo.host)
+    createPrompt({
+      text: title,
+      values: [{ placeholder: l('username'), id: 'username', type: 'text' },
+        { placeholder: l('password'), id: 'password', type: 'password' }],
+      ok: l('dialogConfirmButton'),
+      cancel: l('dialogSkipButton')
+    }, function (result) {
+      // resend request with auth credentials
+      callback(result.username, result.password)
+    })
+  })
+
+  // show an "open in app" prompt for external protocols
+
+  function handleExternalProtocol (e, url, isInPlace, isMainFrame, frameProcessId, frameRoutingId) {
+    var knownProtocols = ['http', 'https', 'file', 'mini', 'min', 'about', 'data', 'javascript', 'chrome'] // TODO anything else? ('min' is the old name of mini://, still handled internally)
+    if (!knownProtocols.includes(url.split(':')[0])) {
+      var externalApp = app.getApplicationNameForProtocol(url)
+      if (externalApp) {
+        var sanitizedName = externalApp.replace(/[^a-zA-Z0-9.]/g, '')
+        if (globalLaunchRequests < 2) {
+          globalLaunchRequests++
+          setTimeout(function () {
+            globalLaunchRequests--
+          }, 20000)
+          miniDialog.show(windows.getCurrent(), {
+            kind: 'app',
+            title: l('openExternalApp').replace('%s', sanitizedName).replace(/\\/g, ''),
+            detail: url.length > 160 ? url.substring(0, 160) + '...' : url,
+            buttons: [l('dialogSkipButton'), l('openExternalAppButton').replace('%s', sanitizedName)],
+            defaultId: 1,
+            cancelId: 0
+          }).then(function (result) {
+            if (result.response === 1) {
+              electron.shell.openExternal(url)
+            }
+          })
+        }
+      }
+    }
+  }
+
+  view.webContents.on('did-start-navigation', handleExternalProtocol)
+  /*
+  It's possible for an HTTP request to redirect to an external app link
+  (primary use case for this is OAuth from desktop app > browser > back to app)
+  and did-start-navigation isn't (always?) emitted for redirects, so we need this handler as well
+  */
+  view.webContents.on('will-redirect', handleExternalProtocol)
+
+  /*
+  the JS setting can only be set when the view is created, so swap the view on navigation if the setting value changed
+  This can occur if the user manually changed the setting, or if we are navigating between an internal page (always gets JS)
+  and an external one
+  */
+  view.webContents.on('did-start-navigation', function (event) {
+    if (event.isMainFrame && !event.isSameDocument) {
+      const hasJS = viewStateMap[id].hasJS
+      const shouldHaveJS = (!(settings.get('filtering')?.contentTypes?.includes('script'))) || event.url.startsWith('mini://')
+      if (hasJS !== shouldHaveJS) {
+        setTimeout(function () {
+          view.webContents.stop()
+          const currentWindow = getWindowFromViewContents(view.webContents)
+          destroyView(id)
+          const newView = createView(existingViewId, id, Object.assign({}, webPreferences, { javascript: shouldHaveJS }), boundsString, events)
+          loadURLInView(id, event.url, currentWindow)
+
+          if (currentWindow) {
+            setView(id, getWindowWebContents(currentWindow))
+            focusView(id)
+          }
+        }, 0)
+      }
+    }
+  })
+
+  view.setBounds(JSON.parse(boundsString))
+
+  viewMap[id] = view
+
+  return view
+}
+
+function destroyView (id) {
+  if (!viewMap[id]) {
+    return
+  }
+
+  windows.getAll().forEach(function (window) {
+    const state = windows.getState(window)
+    if (state.selectedView === id || (state.paneViews && state.paneViews.includes(id))) {
+      window.getContentView().removeChildView(viewMap[id])
+      if (state.selectedView === id) {
+        state.selectedView = null
+      }
+      if (state.paneViews) {
+        state.paneViews = state.paneViews.filter(pane => pane !== id)
+      }
+    }
+  })
+  viewMap[id].webContents.destroy()
+
+  delete viewMap[id]
+  delete viewStateMap[id]
+}
+
+function destroyAllViews () {
+  for (const id in viewMap) {
+    destroyView(id)
+  }
+}
+
+/*
+A page view, added under the browser UI while that is raised (task list, tabs peeking, ⌘S fold) and on
+top otherwise. Adding a view puts it on top, which would otherwise cover the raised UI.
+*/
+function addPageView (win, view) {
+  win.getContentView().addChildView(view)
+  if (windows.getState(win).uiRaised) {
+    win.getContentView().addChildView(getWindowUIView(win))
+  }
+}
+
+function setView (id, senderContents) {
+  const win = windows.windowFromContents(senderContents).win
+
+  // changing views can cause flickering, so we only want to call it if the view is actually changing
+  if (windows.getState(win).selectedView !== viewMap[id]) {
+    //remove all prior views (everything but the browser UI)
+    win.getContentView().children.filter(child => child !== getWindowUIView(win)).forEach(child => win.getContentView().removeChildView(child))
+    if (viewStateMap[id].loadedInitialURL) {
+      addPageView(win, viewMap[id])
+    } else {
+      win.getContentView().removeChildView(viewMap[id])
+    }
+    windows.getState(win).selectedView = id
+    windows.getState(win).paneViews = null
+    miniPaneControls.refresh(win)
+    // the extensions' idea of the active tab follows (main/extensions.js)
+    if (viewMap[id]) {
+      miniExtensions.selectTab(viewMap[id].webContents)
+    }
+  }
+}
+
+function setBounds (id, bounds, animate) {
+  if (viewMap[id]) {
+    // its corners, as a card or not (main/pageChrome.js)
+    pageChrome.corners(viewMap[id])
+    if (animate) {
+      pageChrome.animateBounds(viewMap[id], bounds)
+      return
+    }
+    clearInterval(pageChrome.tweens.get(viewMap[id]))
+    viewMap[id].setBounds(bounds)
+  }
+}
+
+function focusView (id) {
+  // empty views can't be focused because they won't propogate keyboard events correctly
+  // also, make sure the view exists, since it might not if the app is shutting down
+  if (viewMap[id] && (viewMap[id].webContents.getURL() !== '' || viewMap[id].webContents.isLoading())) {
+    viewMap[id].webContents.focus()
+    return true
+  } else if (getWindowFromViewContents(viewMap[id]?.webContents)) {
+    getWindowWebContents(getWindowFromViewContents(viewMap[id]?.webContents)).focus()
+    return true
+  }
+}
+
+
+function getView (id) {
+  return viewMap[id]
+}
+
+function getTabIDFromWebContents (contents) {
+  for (var id in viewMap) {
+    if (viewMap[id].webContents === contents) {
+      return id
+    }
+  }
+}
+
+function getWindowFromViewContents (webContents) {
+  const viewId = Object.keys(viewMap).find(id => viewMap[id].webContents === webContents)
+  return windows.getAll().find(win => windows.getState(win).selectedView === viewId) ||
+    windows.getAll().find(win => (windows.getState(win).paneViews || []).includes(viewId))
+}
+
+ipc.on('createView', function (e, args) {
+  const view = createView(args.existingViewId, args.id, args.webPreferences, args.boundsString, args.events)
+  // known to the extensions' chrome.tabs API (main/extensions.js)
+  const win = windows.windowFromContents(e.sender)?.win
+  if (view && win) {
+    miniExtensions.addTab(view.webContents, win)
+  }
+})
+
+ipc.on('destroyView', function (e, id) {
+  destroyView(id)
+})
+
+ipc.on('setView', function (e, args) {
+  setView(args.id, e.sender)
+  setBounds(args.id, args.bounds)
+  if (args.focus && BrowserWindow.fromWebContents(e.sender) && BrowserWindow.fromWebContents(e.sender).isFocused()) {
+    const couldFocus = focusView(args.id)
+    if (!couldFocus) {
+      e.sender.focus()
+    }
+  }
+})
+
+ipc.on('setBounds', function (e, args) {
+  setBounds(args.id, args.bounds, args.animate)
+})
+
+/*
+Split View (js/splitView.js): two to four pages side by side, each at its place, as Search's stage
+(PaneStage.swift). The one with the keys is the window's selected view; the others are on screen with
+it. A page that hasn't loaded anything yet isn't put up: the browser's own empty page shows there.
+*/
+function setPaneViews (win, panes, focused) {
+  const state = windows.getState(win)
+  const ids = panes.map(pane => String(pane.id))
+  const wanted = new Set(ids.filter(id => viewMap[id] && viewStateMap[id].loadedInitialURL).map(id => viewMap[id]))
+  // pages no longer on screen go; the browser UI, and what floats over pages (dialogs, tooltips), stay
+  Object.keys(viewMap).forEach(function (id) {
+    if (!wanted.has(viewMap[id]) && win.getContentView().children.includes(viewMap[id])) {
+      win.getContentView().removeChildView(viewMap[id])
+    }
+  })
+  panes.forEach(function (pane) {
+    const id = String(pane.id)
+    if (!viewMap[id]) return
+    if (wanted.has(viewMap[id]) && !win.getContentView().children.includes(viewMap[id])) {
+      addPageView(win, viewMap[id])
+    }
+    setBounds(id, pane.bounds)
+  })
+  state.selectedView = String(focused)
+  state.paneViews = ids
+  miniPaneControls.refresh(win)
+  if (viewMap[focused]) {
+    miniExtensions.selectTab(viewMap[focused].webContents)
+  }
+}
+
+ipc.on('setPaneViews', function (e, args) {
+  const win = windows.windowFromContents(e.sender)?.win
+  if (!win || !Array.isArray(args.panes)) return
+  setPaneViews(win, args.panes, args.focused)
+  if (args.focus && win.isFocused()) {
+    if (!focusView(String(args.focused))) {
+      e.sender.focus()
+    }
+  }
+})
+
+// where each page of a split is, while a divider is dragged: only their places change
+ipc.on('setPaneBounds', function (e, panes) {
+  if (!Array.isArray(panes)) return
+  const paneWin = windows.windowFromContents(e.sender)?.win
+  if (paneWin) setImmediate(() => miniPaneControls.refresh(paneWin))
+  panes.forEach(function (pane) {
+    if (viewMap[pane.id]) {
+      clearInterval(pageChrome.tweens.get(viewMap[pane.id]))
+      viewMap[pane.id].setBounds(pane.bounds)
+    }
+  })
+})
+
+ipc.on('focusView', function (e, id) {
+  focusView(id)
+})
+
+/*
+With the tabs folded away and brought back out, they're drawn over the live page, as Search draws its
+column: the browser UI goes above the page (transparent everywhere but the tabs) and back under after.
+No picture of the page is taken, so nothing is blurred or soft, and nothing waits on a capture.
+*/
+/*
+The browser UI goes above the page for several things at once (the tabs peeking or folding, the task
+list), each raising it for its own reason. It goes back under the page only once none still needs it,
+so one finishing can't pull it out from under another.
+*/
+function raiseReasons (win) {
+  const state = windows.getState(win)
+  state.uiRaisedFor = state.uiRaisedFor || new Set()
+  return state.uiRaisedFor
+}
+ipc.handle('raiseBrowserUI', function (e, reason = 'default') {
+  const win = windows.windowFromContents(e.sender)?.win
+  if (win) {
+    raiseReasons(win).add(reason)
+    windows.getState(win).uiRaised = true
+    // adding a view the window already has moves it to the top
+    win.getContentView().addChildView(getWindowUIView(win))
+    miniPaneControls.refresh(win)
+  }
+})
+ipc.handle('lowerBrowserUI', function (e, reason = 'default') {
+  const win = windows.windowFromContents(e.sender)?.win
+  if (win) {
+    const reasons = raiseReasons(win)
+    reasons.delete(reason)
+    if (reasons.size === 0) {
+      windows.getState(win).uiRaised = false
+      win.getContentView().addChildView(getWindowUIView(win), 0)
+      miniPaneControls.refresh(win)
+    }
+  }
+})
+// where the pointer is, relative to the window's content: the browser UI can't see it over a page,
+// over the window's drag areas, or while the window is being dragged
+ipc.handle('cursorInWindow', function (e) {
+  const win = windows.windowFromContents(e.sender)?.win
+  if (!win) {
+    return null
+  }
+  const point = electron.screen.getCursorScreenPoint()
+  const bounds = win.getContentBounds()
+  return { x: point.x - bounds.x, y: point.y - bounds.y }
+})
+
+
+function loadURLInView (id, url, win) {
+  // wait until the first URL is loaded to set the background color so that new tabs can use a custom background
+  if (!viewStateMap[id].loadedInitialURL) {
+    /*
+    Until the site draws, a page's own ground, white (Mini's dark one in dark mode): a view with none showed
+    what was behind it, the window's grey (or the desktop, with glass), for as long as the site took to
+    start, and with the tabs out above the page (raised, see-through) it came between the page left and
+    the new one as a flash.
+    */
+    viewMap[id].setBackgroundColor(nativeTheme.shouldUseDarkColors ? '#1c1c1c' : '#ffffff')
+    // Give the site a chance to display something before setting the background, in case it has its own dark theme
+    viewMap[id].webContents.once('dom-ready', function() {
+      viewMap[id].setBackgroundColor('#fff')
+    })
+    // If the view has no URL, it won't be attached yet
+    if (win && (id === windows.getState(win).selectedView || (windows.getState(win).paneViews || []).includes(id))) {
+      addPageView(win, viewMap[id])
+    }
+  }
+  viewMap[id].webContents.loadURL(url)
+  viewStateMap[id].loadedInitialURL = true
+}
+
+// a tab coming back with its back and forward history (js/navHistory.js): the list, opened where it was
+ipc.on('restoreViewHistory', function (e, args) {
+  const win = windows.windowFromContents(e.sender)?.win
+  const view = viewMap[args.id]
+  if (!view) return
+  const entries = (args.entries || []).filter(entry => entry && typeof entry.url === 'string' && /^(https?|file|mini|chrome-extension):/i.test(entry.url))
+  if (entries.length !== (args.entries || []).length || !entries.length) {
+    // something in it a page can't be opened at: just the page it was on
+    const current = args.entries && args.entries[args.index]
+    if (current) loadURLInView(args.id, current.url, win)
+    return
+  }
+  if (!viewStateMap[args.id].loadedInitialURL) {
+    view.webContents.once('dom-ready', () => view.setBackgroundColor('#fff'))
+    if (win && (args.id === windows.getState(win).selectedView || (windows.getState(win).paneViews || []).includes(args.id))) {
+      addPageView(win, view)
+    }
+  }
+  viewStateMap[args.id].loadedInitialURL = true
+  view.webContents.navigationHistory.restore({
+    index: Math.min(Math.max(0, args.index | 0), entries.length - 1),
+    entries: entries.map(entry => ({ url: entry.url, title: String(entry.title || '') }))
+  }).catch(function () {
+    loadURLInView(args.id, entries[args.index].url, win)
+  })
+})
+
+ipc.on('loadURLInView', function (e, args) {
+  const win = windows.windowFromContents(e.sender)?.win
+  loadURLInView(args.id, args.url, win)
+})
+
+/*
+The page's back/forward history moved to webContents.navigationHistory (the methods on webContents
+itself are deprecated, and will be removed): the browser UI still asks for them by their usual names
+(webviews.callAsync(id, 'goBack')), and they're answered from there.
+*/
+const navigationHistoryMethods = ['canGoBack', 'canGoForward', 'canGoToOffset', 'goBack', 'goForward', 'goToIndex', 'goToOffset', 'clearHistory', 'getActiveIndex', 'length']
+
+ipc.on('callViewMethod', function (e, data) {
+  var error, result
+  try {
+    var webContents = viewMap[data.id].webContents
+    var target = navigationHistoryMethods.includes(data.method) ? webContents.navigationHistory : webContents
+    var methodOrProp = target[data.method]
+    if (methodOrProp instanceof Function) {
+      // call function
+      result = methodOrProp.apply(target, data.args)
+    } else {
+      // set property
+      if (data.args && data.args.length > 0) {
+        target[data.method] = data.args[0]
+      }
+      // read property
+      result = methodOrProp
+    }
+  } catch (e) {
+    error = e
+  }
+  // zoomed (one site's pages zoom together): the card's corners kept the same size on screen
+  if (data.method === 'zoomFactor' && data.args && data.args.length) {
+    pageChrome.remaskAll()
+  }
+  if (result instanceof Promise) {
+    result.then(function (result) {
+      if (data.callId) {
+        e.sender.send('async-call-result', { callId: data.callId, error: null, result })
+      }
+    })
+    result.catch(function (error) {
+      if (data.callId) {
+        e.sender.send('async-call-result', { callId: data.callId, error, result: null })
+      }
+    })
+  } else if (data.callId) {
+    e.sender.send('async-call-result', { callId: data.callId, error, result })
+  }
+})
+
+ipc.handle('getNavigationHistory', function (e, id) {
+  if (!viewMap[id]?.webContents) {
+    return null
+  }
+  const entries = []
+  const activeIndex = viewMap[id].webContents.navigationHistory.getActiveIndex()
+  const size = viewMap[id].webContents.navigationHistory.length()
+
+  for (let i = 0; i < size; i++) {
+    entries.push(viewMap[id].webContents.navigationHistory.getEntryAtIndex(i))
+  }
+
+  return {
+    activeIndex,
+    entries
+  }
+})
+
+/*
+A page set back behind the address field or a dialog (js/webviews.js, requestBackdrop): blurred where it
+is, in its own renderer on the GPU, easing in and back out; no picture of it is taken. The rules go in as
+the browser's own styles (insertCSS), which a page's Content-Security-Policy doesn't touch.
+*/
+const backdropCSS = new Map() // view id -> { ease, blur } keys of the inserted rules
+
+/*
+Requests for a page are applied one after another, each to the state last asked for: inserting the rules
+takes a moment, and a page blurred and released at once (switching tabs from the address field, which
+then closes) would otherwise find nothing to remove yet, and be left blurred when the rule landed.
+*/
+function applyViewBackdrop (id, keys) {
+  const contents = viewMap[id]?.webContents
+  if (!contents || contents.isDestroyed()) {
+    return Promise.resolve()
+  }
+  return (async function () {
+    if (keys.wanted) {
+      if (!keys.ease) {
+        keys.ease = await contents.insertCSS('html { transition: filter 0.2s cubic-bezier(0.2, 0.8, 0.2, 1) !important; }', { cssOrigin: 'user' })
+      }
+      if (!keys.blur && keys.wanted) {
+        keys.blur = await contents.insertCSS('html { filter: blur(14px) saturate(1.15) !important; }', { cssOrigin: 'user' })
+      }
+    }
+    // released (before, or while, the rules went in): the blur comes off
+    if (!keys.wanted && keys.blur) {
+      const blur = keys.blur
+      keys.blur = null
+      await contents.removeInsertedCSS(blur)
+      // the easing rule stays a moment, for the blur to ease off, then goes too
+      setTimeout(function () {
+        if (!keys.wanted && !keys.blur && keys.ease && !contents.isDestroyed()) {
+          contents.removeInsertedCSS(keys.ease).catch(() => {})
+          keys.ease = null
+        }
+      }, 260)
+    }
+  })().catch(function () {
+    // the page went away meanwhile
+  })
+}
+
+ipc.on('setViewBackdrop', function (e, { id, on }) {
+  const keys = backdropCSS.get(id) || { wanted: false, queue: Promise.resolve() }
+  backdropCSS.set(id, keys)
+  keys.wanted = !!on
+  keys.queue = keys.queue.then(() => applyViewBackdrop(id, keys))
+})
+
+ipc.on('saveViewCapture', function (e, data) {
+  var view = viewMap[data.id]
+  if (!view) {
+    // view could have been destroyed
+  }
+
+  view.webContents.capturePage().then(function (image) {
+    view.webContents.downloadURL(image.toDataURL())
+  })
+})
+
+global.getView = getView

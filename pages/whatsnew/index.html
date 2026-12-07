@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'" />
+    <title>What's New</title>
+    <script src="early.js"></script>
+    <link rel="stylesheet" href="../../css/base.css" />
+    <link rel="stylesheet" href="whatsnew.css" />
+  </head>
+
+  <!--
+  What's New, as Search has it in a tab of its own: every version's notes, newest first, each with what's
+  new, better and fixed. Read from the changelog (scripts/buildWhatsNew.js makes dist/whatsnew.json).
+  -->
+
+  <body>
+    <main id="whatsnew">
+      <h1 class="title" data-string="whatsNewTitle"></h1>
+      <div id="releases"></div>
+    </main>
+
+    <script src="../../js/util/settings/settingsContent.js"></script>
+    <script src="../../js/util/theme.js"></script>
+    <script src="../../dist/localization.build.js"></script>
+    <script src="whatsnew.js"></script>
+  </body>
+</html>

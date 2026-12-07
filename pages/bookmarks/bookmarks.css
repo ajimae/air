@@ -1,0 +1,256 @@
+/* Bookmarks, as Search's tab of them: measured from it, type sizes too (pages/bookmarks/index.html) */
+
+:root {
+  --row: 27px;
+  --indent: 16px;
+}
+html,
+body {
+  height: 100%;
+  background: var(--ground);
+}
+
+#bookmarks,
+.list-page {
+  height: 100%;
+  /* the width every page of Mini's own has (css/base.css) */
+  width: var(--page-width);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  padding: 56px 0 0;
+}
+
+.title {
+  margin: 0 0 18px;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  opacity: 1;
+  text-align: left;
+}
+
+/* the field, filled, with the magnifier inside */
+.find {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 9px;
+  background: var(--card);
+  color: var(--muted);
+}
+.find svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+}
+.find input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: none;
+  background: none;
+  color: var(--ink);
+  font-size: 13.5px;
+  -webkit-user-select: auto;
+}
+.find input::placeholder {
+  color: var(--muted);
+}
+.find input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+}
+html.dark-mode .find input,
+html.dark-mode .row input {
+  background: none;
+  color: var(--ink);
+}
+
+/* the list: a card outlined, scrolling inside, down to the foot */
+.list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  margin: 16px 0 0;
+  padding: 6px;
+  border: 1px solid var(--hairline);
+  border-radius: 12px;
+}
+.list::-webkit-scrollbar {
+  width: 6px;
+}
+.list::-webkit-scrollbar-thumb {
+  background: transparent;
+  border-radius: 3px;
+}
+.list:hover::-webkit-scrollbar-thumb {
+  background: var(--faint);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: var(--row);
+  padding: 0 14px 0 calc(26px + var(--depth, 0) * var(--indent));
+  border-radius: 8px;
+  font-size: 13px;
+  cursor: default;
+}
+.row:hover {
+  background: var(--hover);
+}
+.row.selected {
+  background: var(--wash);
+}
+.row.drop-target {
+  background: var(--wash);
+  box-shadow: inset 0 0 0 1px var(--faint);
+}
+.row .name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.row .where {
+  flex: none;
+  max-width: 40%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--muted);
+  font-size: 12px;
+}
+.row .tally {
+  flex: none;
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* a site's icon, or its first letter on a small tile */
+.mark {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  object-fit: contain;
+}
+.mark.letter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--tile);
+  color: var(--muted);
+  font-size: 9.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+/* a folder: the chevron before it, its icon, its name and how many it holds */
+.row.folder {
+  padding-left: calc(8px + var(--depth, 0) * var(--indent));
+}
+.chevron {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  margin-right: -2px;
+  color: var(--muted);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.15s ease;
+}
+.row.folder.closed .chevron {
+  transform: rotate(-90deg);
+}
+.folder-mark {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--muted);
+}
+.folder-mark path {
+  fill: currentColor;
+  opacity: 0.55;
+}
+
+/* renaming in place */
+.row input {
+  flex: 1;
+  min-width: 0;
+  height: 21px;
+  margin: 0 -5px;
+  padding: 0 5px;
+  border: 1px solid var(--faint);
+  border-radius: 5px;
+  background: var(--ground);
+  color: var(--ink);
+  font-size: 13px;
+  -webkit-user-select: auto;
+}
+
+.empty {
+  padding: 48px 24px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.empty strong {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* the foot: ways in at the left, a new folder and the count at the right */
+.foot {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  padding: 16px 0 22px;
+  border-top: 1px solid var(--hairline);
+  font-size: 13px;
+}
+.foot .spacer {
+  flex: 1;
+}
+.quiet {
+  color: var(--muted);
+  font-size: 13px;
+}
+#count {
+  margin-left: 4px;
+  white-space: nowrap;
+}
+.pill {
+  height: 24px;
+  padding: 0 10px;
+  border: 1px solid var(--hairline);
+  border-radius: 999px;
+  color: var(--ink);
+  font-size: 13px;
+  white-space: nowrap;
+}
+.pill:hover {
+  background: var(--hover);
+}
+.pill:active {
+  background: var(--wash);
+}

@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; form-action 'none'" />
+    <link rel="stylesheet" href="paneControls.css" />
+  </head>
+  <!-- the controls over a page of a split (main/miniPaneControls.js), as Search's SplitPaneControls -->
+  <body>
+    <div id="capsule" role="toolbar">
+      <button data-action="left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6C15 6 9 10.42 9 12C9 13.58 15 18 15 18"/></svg></button>
+      <button data-action="right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6C9 6 15 10.42 15 12C15 13.58 9 18 9 18"/></svg></button>
+      <button data-action="remove"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 8.04C15.46 6.88 15.32 6.15 14.86 5.59C14.21 4.78 13.09 4.52 10.86 4.01L9.86 3.78C6.46 3.01 4.77 2.62 3.63 3.51C2.5 4.4 2.5 6.13 2.5 9.57V14.43C2.5 17.87 2.5 19.6 3.63 20.49C4.77 21.38 6.46 20.99 9.86 20.22L10.86 19.99C13.09 19.48 14.21 19.22 14.86 18.41C15.32 17.85 15.46 17.12 15.5 15.96"/><path d="M18.5 9.01C18.5 9.01 21.5 11.22 21.5 12.01C21.5 12.8 18.5 15.01 18.5 15.01M21 12.01H8.5"/></svg></button>
+      <button data-action="close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 19L5 5"/><path d="M19 5L5 19"/></svg></button>
+    </div>
+    <script src="paneControls.js"></script>
+  </body>
+</html>

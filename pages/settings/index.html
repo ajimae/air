@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'" />
+
+    <!-- title is set in JS -->
+
+    <script src="early.js"></script>
+    <link rel="stylesheet" href="../../css/base.css" />
+    <link rel="stylesheet" href="settings.css" />
+    <link rel="stylesheet" href="../../ext/icons/iconfont.css" />
+  </head>
+
+  <!--
+  Laid out after Search's settings: sections down the left under a field that finds any setting,
+  one section at a time on the right, in titled groups, each a card of rows.
+  A row is an icon, a line of plain words (and a quieter line under it), and its control at the end.
+  Element ids are the ones settings.js binds to.
+  -->
+
+  <body>
+    <aside id="settings-rail">
+      <div class="rail-title" data-string="ssSettings"></div>
+      <label class="find-field">
+        <span class="i carbon:search"></span>
+        <input id="settings-find" type="search" spellcheck="false" />
+        <kbd>⌘F</kbd>
+      </label>
+      <nav id="settings-nav" aria-label="Settings sections"></nav>
+    </aside>
+
+    <main id="settings-content">
+      <header class="page-header">
+        <span class="page-icon i"></span>
+        <h1 class="page-title"></h1>
+      </header>
+
+      <!-- General -->
+      <section class="settings-page" data-page="general" data-icon="carbon:settings" data-title="ssGeneral" data-block="0">
+        <div class="group">
+          <div class="group-title"><span class="i carbon:application-web"></span><span data-string="ssYourBrowserGroup"></span></div>
+          <div class="card">
+            <div class="row">
+              <span class="row-icon i carbon:language"></span>
+              <div class="row-text">
+                <label class="row-title" for="setting-language-picker" data-string="ssLanguage"></label>
+                <div class="row-sub" data-string="ssLanguageSub"></div>
+              </div>
+              <div class="row-control"><select id="setting-language-picker"></select></div>
+            </div>
+            <!-- Mini has no update server yet; the switch stays for settings.js, out of sight -->
+            <div class="row" hidden>
+              <span class="row-icon i carbon:renew"></span>
+              <div class="row-text">
+                <label class="row-title" for="checkbox-update-notifications" data-string="ssUpdates"></label>
+                <div class="row-sub" data-string="ssUpdatesSub"></div>
+              </div>
+              <div class="row-control"><input type="checkbox" class="switch" id="checkbox-update-notifications" /></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="group">
+          <div class="group-title"><span class="i carbon:power"></span><span data-string="ssStartupGroup"></span></div>
+          <div class="card">
+            <div class="row">
+              <span class="row-icon i carbon:restart"></span>
+              <div class="row-text">
+                <label class="row-title" for="startup-options" data-string="ssStartup"></label>
+                <div class="row-sub" data-string="ssStartupSub"></div>
+              </div>
+              <div class="row-control">
+                <select id="startup-options" name="startupOptions">
+                  <option value="1" data-string="settingsStartupCreateTask"></option>
+                  <option value="2" data-string="settingsStartupNewTaskandBackground"></option>
+                  <option value="3" data-string="settingsStartupNewTaskOnly"></option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Appearance -->
+      <section class="settings-page" data-page="appearance" data-icon="carbon:paint-brush" data-title="ssAppearance" data-block="0">
+        <div class="group">
+          <div class="group-title"><span class="i carbon:contrast"></span><span data-string="ssLookGroup"></span></div>
+          <div class="card">
+            <div class="row">
+              <span class="row-icon i carbon:contrast"></span>
+              <div class="row-text">
+                <div class="row-title" data-string="ssTheme"></div>
+                <div class="row-sub" data-string="ssThemeSub"></div>
+              </div>
+              <div class="row-extra">
+                <div class="picker" role="radiogroup" id="dark-mode-container">
+                  <input type="radio" name="darkMode" id="dark-mode-never" /><label for="dark-mode-never"><span class="schematic theme-light side" aria-hidden="true"><span class="s-bar"><i></i><i></i><i></i></span><span class="s-page"><i></i><i></i><i></i></span></span><span class="picker-name" data-string="ssThemeLight"></span></label>
+                  <input type="radio" name="darkMode" id="dark-mode-always" /><label for="dark-mode-always"><span class="schematic theme-dark side" aria-hidden="true"><span class="s-bar"><i></i><i></i><i></i></span><span class="s-page"><i></i><i></i><i></i></span></span><span class="picker-name" data-string="ssThemeDark"></span></label>
+                  <input type="radio" name="darkMode" id="dark-mode-night" /><label for="dark-mode-night"><span class="schematic theme-night side" aria-hidden="true"><span class="s-bar"><i></i><i></i><i></i></span><span class="s-page"><i></i><i></i><i></i></span></span><span class="picker-name" data-string="ssThemeNight"></span></label>
+                  <input type="radio" name="darkMode" id="dark-mode-system" /><label for="dark-mode-system"><span class="schematic theme-auto side" aria-hidden="true"><span class="s-bar"><i></i><i></i><i></i></span><span class="s-page"><i></i><i></i><i></i></span></span><span class="picker-name" data-string="ssThemeSystem"></span></label>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="group">
+          <div class="group-title"><span class="i carbon:application"></span><span data-string="ssWindowGroup"></span></div>
+          <div class="card">
+            <div class="row">
+              <span class="row-icon i carbon:open-panel-left"></span>
+              <div class="row-text">
+                <div class="row-title"><span data-string="ssTabLayout"></span><span class="row-info i carbon:information" data-label="ssTabLayoutInfo"></span></div>
+                <div class="row-sub" data-string="ssTabLayoutSub"></div>
+              </div>
+              <div class="row-extra">
+                <div class="picker" role="radiogroup" id="tab-layout-container">
+                  <input type="radio" name="tabLayout" id="tab-layout-top" value="top" /><label for="tab-layout-top"><span class="schematic theme-follow top" aria-hidden="true"><span class="s-bar"><i></i><i></i><i></i></span><span class="s-page"><i></i><i></i><i></i></span></span><span class="picker-name" data-string="ssTabLayoutTop"></span></label>
+                  <input type="radio" name="tabLayout" id="tab-layout-side" value="side" /><label for="tab-layout-side"><span class="schematic theme-follow side" aria-hidden="true"><span class="s-bar"><i></i><i></i><i></i></span><span class="s-page"><i></i><i></i><i></i></span></span><span class="picker-name" data-string="ssTabLayoutSide"></span></label>
+                  <input type="radio" name="tabLayout" id="tab-layout-right" value="right" /><label for="tab-layout-right"><span class="schematic theme-follow right" aria-hidden="true"><span class="s-bar"><i></i><i></i><i></i></span><span class="s-page"><i></i><i></i><i></i></span></span><span class="picker-name" data-string="ssTabLayoutRight"></span></label>
+                  <input type="radio" name="tabLayout" id="tab-layout-icons" value="icons" /><label for="tab-layout-icons"><span class="schematic theme-follow icons" aria-hidden="true"><span class="s-bar"><i></i><i></i><i></i></span><span class="s-page"><i></i><i></i><i></i></span></span><span class="picker-name" data-string="ssTabLayoutIcons"></span></label>
+                </div>
+              </div>
+            </div>
+            <div class="row" id="section-hide-tabs">
+              <span class="row-icon i carbon:open-panel-left"></span>
+              <div class="row-text">
+                <label class="row-title" for="checkbox-hide-tabs" id="hide-tabs-title"></label>
+                <div class="row-sub" data-string="ssHideTabsSub"></div>
+              </div>
+              <div class="row-control"><input type="checkbox" class="switch" id="checkbox-hide-tabs" /></div>
+            </div>
+            <div class="row" id="section-loading-line">
+              <span class="row-icon i carbon:open-panel-top"></span>
+              <div class="row-text">
+                <label class="row-title" for="checkbox-loading-line"><span data-string="ssLoadingLine"></span><span class="row-info i carbon:information" data-label="ssLoadingLineInfo"></span></label>
+                <div class="row-sub" data-string="ssLoadingLineSub"></div>
+              </div>
+              <div class="row-control"><input type="checkbox" class="switch" id="checkbox-loading-line" /></div>
+            </div>
+            <div class="row" id="section-page-card">
+              <span class="row-icon i carbon:application"></span>
+              <div class="row-text">
+                <div class="row-title"><span data-string="ssPageCard"></span><span class="row-info i carbon:information" data-label="ssPageCardInfo"></span></div>
+                <div class="row-sub" data-string="ssPageCardSub"></div>
+              </div>
+              <div class="row-extra">
+                <div class="picker" role="radiogroup" id="page-card-container">
+                  <input type="radio" name="pageCard" id="page-card-on" value="card" /><label for="page-card-on"><span class="schematic theme-follow side as-card" aria-hidden="true"><span class="s-bar"><i></i><i></i><i></i></span><span class="s-page"></span></span><span class="picker-name" data-string="ssPageCardOn"></span></label>
+                  <input type="radio" name="pageCard" id="page-card-off" value="edge" /><label for="page-card-off"><span class="schematic theme-follow side as-edge" aria-hidden="true"><span class="s-bar"><i></i><i></i><i></i></span><span class="s-page"></span></span><span class="picker-name" data-string="ssPageCardOff"></span></label>
+                </div>
+              </div>
+            </div>
+            <div class="row" id="section-glass-tabs">
+              <span class="row-icon i carbon:paint-brush"></span>
+              <div class="row-text">
+                <label class="row-title" for="checkbox-glass-tabs" data-string="ssGlassTabs"></label>
+                <div class="row-sub" data-string="ssGlassTabsSub"></div>
+              </div>
+              <div class="row-control"><input type="checkbox" class="switch" id="checkbox-glass-tabs" /></div>
+            </div>
+            <div class="row" id="section-always-show-address-bar">
+              <span class="row-icon i carbon:link"></span>
+              <div class="row-text">
+                <label class="row-title" for="checkbox-always-show-address-bar" data-string="ssAlwaysShowAddressBar"></label>
+                <div class="row-sub" data-string="ssAlwaysShowAddressBarSub"></div>
+              </div>
+              <div class="row-control"><input type="checkbox" class="switch" id="checkbox-always-show-address-bar" /></div>
+            </div>
+            <div class="row" id="section-app-icon">
+              <span class="row-icon i carbon:contrast"></span>
+              <div class="row-text">
+                <label class="row-title" for="checkbox-dark-app-icon" data-string="ssDarkAppIcon"></label>
+                <div class="row-sub" data-string="ssDarkAppIconSub"></div>
+              </div>
+              <div class="row-control"><input type="checkbox" class="switch" id="checkbox-dark-app-icon" /></div>
+            </div>
+          </div>
+        </div>
+
+        <details class="advanced">
+          <summary><span class="i carbon:chevron-right"></span><span data-string="ssAdvanced"></span><span class="advanced-count"></span></summary>
+          <div class="card">
+            <div class="row" id="section-separate-titlebar">
+              <span class="row-icon i carbon:open-panel-top"></span>
+              <div class="row-text">
+                <label class="row-title" for="checkbox-separate-titlebar" data-string="ssSeparateTitlebar"></label>
+                <div class="row-sub" data-string="ssSeparateTitlebarSub"></div>
+              </div>
+              <div class="row-control"><input type="checkbox" class="switch" id="checkbox-separate-titlebar" /></div>
+            </div>
+            <div class="row" id="section-top-tabs-scroll">
+              <span class="row-icon i carbon:arrows-horizontal"></span>
+              <div class="row-text">
+                <label class="row-title" for="checkbox-top-tabs-scroll" data-string="ssTopTabsScroll"></label>
+                <div class="row-sub" data-string="ssTopTabsScrollSub"></div>
+              </div>
+              <div class="row-control"><input type="checkbox" class="switch" id="checkbox-top-tabs-scroll" /></div>
+            </div>
+            <div class="row" id="section-tab-tiles">
+              <span class="row-icon i carbon:copy"></span>
+              <div class="row-text">
+                <label class="row-title" for="checkbox-tab-tiles" data-string="ssTabTiles"></label>
+                <div class="row-sub" data-string="ssTabTilesSub"></div>
+              </div>
+              <div class="row-control"><input type="checkbox" class="switch" id="checkbox-tab-tiles" /></div>
+            </div>
+            <div class="row" id="section-bar-buttons">
+              <span class="row-icon i carbon:open-panel-top"></span>
+              <div class="row-text">
+                <div class="row-title" data-string="ssBarButtons"></div>
+                <div class="row-sub" data-string="ssBarButtonsSub"></div>
+              </div>
+              <div class="row-extra">
+                <div class="check-list" id="bar-buttons">
+                  <label><input type="checkbox" class="check" data-setting="showBackButton" /><span data-string="ssBarBack"></span></label>
+                  <label><input type="checkbox" class="check" data-setting="showForwardButton" /><span data-string="ssBarForward"></span></label>
+                  <label><input type="checkbox" class="check" data-setting="showReloadButton" /><span data-string="ssBarReload"></span></label>
+                  <label><input type="checkbox" class="check" data-setting="showBookmarksButton" /><span data-string="ssBarBookmarks"></span></label>
+                  <label><input type="checkbox" class="check" data-setting="showExtensionsButton" /><span data-string="ssBarExtensions"></span></label>
+                  <label><input type="checkbox" class="check" data-setting="showTasksButton" /><span data-string="ssBarTasks"></span></label>
+                  <label><input type="checkbox" class="check" data-setting="showSettingsButton" /><span data-string="ssBarSettings"></span></label>
+                </div>
+              </div>
+            </div>
+          </div>
+        </details>
+      </section>
+
+      <!-- Tabs -->
+      <section class="settings-page" data-page="tabs" data-icon="carbon:copy" data-title="ssTabs" data-block="0">
+        <div class="group">
+          <div class="group-title"><span class="i carbon:copy"></span><span data-string="ssTabsGroup"></span></div>
+          <div class="card">
+            <div class="row" id="section-empty-tab-search">
+              <span class="row-icon i carbon:search"></span>
+              <div class="row-text">
+                <label class="row-title" for="checkbox-empty-tab-search" data-string="ssEmptyTabSearch"></label>
+                <div class="row-sub" data-string="ssEmptyTabSearchSub"></div>
+              </div>
+              <div class="row-control"><input type="checkbox" class="switch" id="checkbox-empty-tab-search" /></div>
+            </div>
+            <div class="row" id="section-split-view">
+              <span class="row-icon i carbon:open-panel-left"></span>
+              <div class="row-text">
+                <label class="row-title" for="checkbox-split-view" data-string="ssSplitView"></label>
+                <div class="row-sub" data-string="ssSplitViewSub"></div>
+              </div>
+              <div class="row-control"><input type="checkbox" class="switch" id="checkbox-split-view" /></div>
+            </div>
+            <div class="row" id="section-split-controls">
+              <span class="row-icon i carbon:open-panel-top"></span>
+              <div class="row-text">
+                <label class="row-title" for="checkbox-split-controls" data-string="ssSplitControls"></label>
+                <div class="row-sub" data-string="ssSplitControlsSub"></div>
+              </div>
+              <div class="row-control"><input type="checkbox" class="switch" id="checkbox-split-controls" /></div>
+            </div>
+            <div class="row" id="section-open-tabs-in-foreground">
+              <span class="row-icon i carbon:new-tab"></span>
+              <div class="row-text">
+                <label class="row-title" for="checkbox-open-tabs-in-foreground" data-string="ssTabsInFront"></label>
+                <div class="row-sub" data-string="ssTabsInFrontSub"></div>
+              </div>
+              <div class="row-control"><input type="checkbox" class="switch" id="checkbox-open-tabs-in-foreground" /></div>
+            </div>
+            <div class="row" id="section-ask-before-closing">
+              <span class="row-icon i carbon:close"></span>
+              <div class="row-text">
+                <label class="row-title" for="checkbox-ask-before-closing" data-string="ssAskBeforeClosing"></label>
+                <div class="row-sub" data-string="ssAskBeforeClosingSub"></div>
+              </div>
+              <div class="row-control"><input type="checkbox" class="switch" id="checkbox-ask-before-closing" /></div>
+            </div>
+            <div class="row">
+              <span class="row-icon i carbon:image"></span>
+              <div class="row-text">
+                <div class="row-title" data-string="ssTabMark"></div>
+                <div class="row-sub" data-string="ssTabMarkSub"></div>
+              </div>
+              <div class="row-control">
+                <div class="segmented" role="radiogroup" id="tab-mark-container">
+                  <input type="radio" name="tabMark" id="tab-mark-icons" value="icons" /><label for="tab-mark-icons" data-string="ssTabMarkIcons"></label>
+                  <input type="radio" name="tabMark" id="tab-mark-letters" value="letters" /><label for="tab-mark-letters" data-string="ssTabMarkLetters"></label>
+                  <input type="radio" name="tabMark" id="tab-mark-none" value="none" /><label for="tab-mark-none" data-string="ssTabMarkNone"></label>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="group">
+          <div class="group-title"><span class="i carbon:grid"></span><span data-string="ssTasksGroup"></span></div>
+          <div class="card">
+            <div class="row">
+              <span class="row-icon i carbon:application"></span>
+              <div class="row-text">
+                <label class="row-title" for="new-window-options" data-string="ssNewWindows"></label>
+                <div class="row-sub" data-string="ssNewWindowsSub"></div>
+              </div>
+              <div class="row-control">
+                <select id="new-window-options" name="newWindowOptions">
+                  <option value="1" data-string="settingsNewWindowCreateTask"></option>
+                  <option value="2" data-string="settingsNewWindowPickTask"></option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <details class="advanced">
+          <summary><span class="i carbon:chevron-right"></span><span data-string="ssAdvanced"></span><span class="advanced-count"></span></summary>
+          <div class="card">
+            <div class="row" id="section-dim-unloaded">
+              <span class="row-icon i carbon:contrast"></span>
+              <div class="row-text">
+                <label class="row-title" for="checkbox-dim-unloaded" data-string="ssDimUnloaded"></label>
+                <div class="row-sub" data-string="ssDimUnloadedSub"></div>
+              </div>
+              <div class="row-control"><input type="checkbox" class="switch" id="checkbox-dim-unloaded" /></div>
+            </div>
+          </div>
+        </details>
+      </section>
+
+      <!-- Browsing -->
+      <section class="settings-page" data-page="browsing" data-icon="carbon:earth" data-title="ssBrowsing" data-block="0">
+        <div class="group">
+          <div class="group-title"><span class="i carbon:search"></span><span data-string="ssSearchGroup"></span></div>
+          <div class="card">
+            <div class="row">
+              <span class="row-icon i carbon:search"></span>
+              <div class="row-text">
+                <label class="row-title" for="default-search-engine" data-string="ssSearchEngine"></label>
+                <div class="row-sub" data-string="ssSearchEngineSub"></div>
+              </div>
+              <div class="row-control"><select id="default-search-engine" name="defaultSearchEngine"></select></div>
+              <div class="row-extra"><input id="custom-search-engine" type="text" spellcheck="false" hidden /></div>
+            </div>
+            <div class="row" id="section-suggestions-on-start">
+              <span class="row-icon i carbon:recently-viewed"></span>
+              <div class="row-text">
+                <label class="row-title" for="checkbox-suggestions-on-start" data-string="ssSuggestionsOnStart"></label>
+                <div class="row-sub" data-string="ssSuggestionsOnStartSub"></div>
+              </div>
+              <div class="row-control"><input type="checkbox" class="switch" id="checkbox-suggestions-on-start" /></div>
+            </div>
+            <div class="row" id="section-suggestions-while-typing">
+              <span class="row-icon i carbon:list"></span>
+              <div class="row-text">
+                <label class="row-title" for="checkbox-suggestions-while-typing" data-string="ssSuggestionsWhileTyping"></label>
+                <div class="row-sub" data-string="ssSuggestionsWhileTypingSub"></div>
+              </div>
+              <div class="row-control"><input type="checkbox" class="switch" id="checkbox-suggestions-while-typing" /></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="group">
+          <div class="group-title"><span class="i carbon:document"></span><span data-string="ssPagesGroup"></span></div>
+          <div class="card">
+            <div class="row">
+              <span class="row-icon i carbon:play"></span>
+              <div class="row-text">
+                <label class="row-title" for="checkbox-enable-autoplay" data-string="ssAutoplay"></label>
+                <div class="row-sub" data-string="ssAutoplaySub"></div>
+              </div>
+              <div class="row-control"><input type="checkbox" class="switch" id="checkbox-enable-autoplay" /></div>
+            </div>
+          </div>
+        </div>
+
+        <details class="advanced">
+          <summary><span class="i carbon:chevron-right"></span><span data-string="ssAdvanced"></span><span class="advanced-count"></span></summary>
+          <div class="card">
+            <div class="row" id="section-user-agent">
+              <span class="row-icon i carbon:user-identification"></span>
+              <div class="row-text">
+                <label class="row-title" for="checkbox-user-agent" data-string="ssUserAgent"></label>
+                <div class="row-sub" data-string="ssUserAgentSub"></div>
+              </div>
+              <div class="row-control"><input type="checkbox" class="switch" id="checkbox-user-agent" /></div>
+              <div class="row-extra" hidden><input type="text" id="input-user-agent" maxlength="200" spellcheck="false" /></div>
+            </div>
+            <div class="row">
+              <span class="row-icon i carbon:code"></span>
+              <div class="row-text">
+                <label class="row-title" for="checkbox-userscripts" data-string="ssUserscripts"></label>
+                <div class="row-sub" data-string="settingsUserscriptsExplanation" data-allowHTML></div>
+              </div>
+              <div class="row-control"><input type="checkbox" class="switch" id="checkbox-userscripts" /></div>
+              <div class="row-extra" id="userscripts-show-directory" hidden>
+                <a class="pill-button" data-string="settingsUserscriptShowDirectory"></a>
+              </div>
+            </div>
+          </div>
+        </details>
+      </section>
+
+      <!-- Passwords -->
+      <section class="settings-page" data-page="passwords" data-icon="carbon:password" data-title="ssPasswords" data-block="1">
+        <div class="group">
+          <div class="group-title"><span class="i carbon:password"></span><span data-string="ssAutofillGroup"></span></div>
+          <div class="card">
+            <div class="row">
+              <span class="row-icon i carbon:password"></span>
+              <div class="row-text">
+                <label class="row-title" for="selected-password-manager" data-string="ssPasswordManager"></label>
+                <div class="row-sub" data-string="ssPasswordManagerSub"></div>
+              </div>
+              <div class="row-control"><select id="selected-password-manager" name="selectedPasswordManager"></select></div>
+            </div>
+            <div class="row" id="keychain-view-link" hidden>
+              <span class="row-icon i carbon:list"></span>
+              <div class="row-text">
+                <div class="row-title" data-string="ssSavedPasswords"></div>
+                <div class="row-sub" data-string="ssSavedPasswordsSub"></div>
+              </div>
+              <div class="row-control"><button class="pill-button" type="button" data-string="ssView"></button></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Privacy -->
+      <section class="settings-page" data-page="privacy" data-icon="carbon:security" data-title="ssPrivacy" data-block="1">
+        <div class="group">
+          <div class="group-title"><span class="i carbon:manage-protection"></span><span data-string="ssBlockingGroup"></span></div>
+          <div class="card">
+            <div class="row">
+              <span class="row-icon i carbon:manage-protection"></span>
+              <div class="row-text">
+                <div class="row-title" data-string="ssBlocking"></div>
+                <div class="row-sub" id="content-blocking-blocked-requests" data-string="settingsBlockedRequestCount" data-allowHTML></div>
+              </div>
+              <div class="row-control">
+                <div class="segmented" role="radiogroup" id="tracking-level-container">
+                  <input type="radio" name="blockingLevel" id="blocking-allow-all" /><label for="blocking-allow-all" data-string="ssBlockingOff"></label>
+                  <input type="radio" name="blockingLevel" id="blocking-third-party" /><label for="blocking-third-party" data-string="ssBlockingThirdParty"></label>
+                  <input type="radio" name="blockingLevel" id="blocking-block-all" /><label for="blocking-block-all" data-string="ssBlockingAll"></label>
+                </div>
+              </div>
+            </div>
+            <div class="row" id="content-blocking-information" hidden>
+              <span class="row-icon i carbon:checkmark-outline"></span>
+              <div class="row-text">
+                <label class="row-title" for="content-blocking-exceptions" data-string="ssBlockingExceptions"></label>
+                <div class="row-sub" data-string="ssBlockingExceptionsSub"></div>
+              </div>
+              <div class="row-extra">
+                <textarea spellcheck="false" id="content-blocking-exceptions" rows="1"></textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="group" id="proxy-settings-container">
+          <div class="group-title"><span class="i carbon:network-3"></span><span data-string="ssProxyGroup"></span></div>
+          <div class="card">
+            <div class="row">
+              <span class="row-icon i carbon:network-3"></span>
+              <div class="row-text">
+                <label class="row-title" for="selected-proxy-type" data-string="ssProxy"></label>
+                <div class="row-sub" data-string="ssProxySub"></div>
+              </div>
+              <div class="row-control">
+                <select id="selected-proxy-type">
+                  <option data-string="settingsNoProxy"></option>
+                  <option data-string="settingsManualProxy"></option>
+                  <option data-string="settingsAutomaticProxy"></option>
+                </select>
+              </div>
+            </div>
+            <div id="manual-proxy-section" class="row-list">
+              <div class="row row-field">
+                <span class="row-icon i carbon:arrows-horizontal"></span>
+                <div class="row-text"><label class="row-title" for="proxy-rules-input" data-string="ssProxyRules"></label></div>
+                <div class="row-extra"><input id="proxy-rules-input" type="text" name="proxyRules" placeholder="proxy.example.com:8080" spellcheck="false" /></div>
+              </div>
+              <div class="row row-field">
+                <span class="row-icon i carbon:direction-fork"></span>
+                <div class="row-text"><label class="row-title" for="proxy-bypass-rules-input" data-string="ssProxyBypass"></label></div>
+                <div class="row-extra"><input id="proxy-bypass-rules-input" type="text" name="proxyBypassRules" placeholder="localhost, 127.0.0.1/8, ::1" spellcheck="false" /></div>
+              </div>
+            </div>
+            <div class="row row-field" id="pac-option">
+              <span class="row-icon i carbon:link"></span>
+              <div class="row-text"><label class="row-title" for="pac-url-input" data-string="ssProxyPac"></label></div>
+              <div class="row-extra"><input type="text" id="pac-url-input" placeholder="https://example.com/proxy.pac" spellcheck="false" /></div>
+            </div>
+          </div>
+        </div>
+
+        <details class="advanced">
+          <summary><span class="i carbon:chevron-right"></span><span data-string="ssAdvanced"></span><span class="advanced-count"></span></summary>
+          <div class="card">
+            <!-- filled in by settings.js: block scripts, block images -->
+            <div id="content-type-blocking" class="row-list"></div>
+          </div>
+        </details>
+      </section>
+
+      <!-- Keyboard & Mouse -->
+      <!-- Extensions: pages/settings/extensionsSettings.js, main/extensions.js -->
+      <section class="settings-page" data-page="extensions" data-icon="mini:puzzle" data-title="ssExtensions" data-block="1">
+        <div class="ext-card card">
+          <div class="ext-card-head">
+            <div class="ext-card-title" data-string="ssExtStoreTitle"></div>
+            <a class="pill-button" id="ext-open-store" href="https://chromewebstore.google.com/category/extensions" target="_blank" rel="noopener" data-string="ssExtOpenStore"></a>
+          </div>
+          <form class="ext-add" id="ext-add-form">
+            <input type="text" id="ext-add-field" spellcheck="false" autocomplete="off" data-placeholder="ssExtPastePlaceholder" />
+            <button type="submit" class="pill-button ext-add-button" id="ext-add-button" data-string="ssExtAdd" disabled></button>
+          </form>
+          <div class="ext-note" id="ext-add-note" data-string="ssExtStoreNote"></div>
+        </div>
+
+        <div class="ext-card card">
+          <div class="ext-card-row">
+            <div class="ext-card-text">
+              <div class="ext-card-title" data-string="ssExtOtherBrowser"></div>
+              <div class="ext-card-sub" data-string="ssExtOtherBrowserSub"></div>
+            </div>
+            <button type="button" class="pill-button" id="ext-bring-over" data-string="ssExtBringOver"></button>
+          </div>
+        </div>
+
+        <div class="ext-card card" id="ext-list">
+          <div class="ext-empty" data-string="ssExtNone"></div>
+        </div>
+        <div class="ext-private-note" id="ext-private-note" data-string="ssExtPrivateNote" hidden></div>
+
+        <div class="ext-card card">
+          <div class="ext-card-row">
+            <div class="ext-card-text">
+              <div class="ext-card-title" data-string="ssExtUnpacked"></div>
+              <div class="ext-card-sub" data-string="ssExtUnpackedSub"></div>
+            </div>
+            <button type="button" class="pill-button" id="ext-load-unpacked" data-string="ssExtChoose"></button>
+          </div>
+        </div>
+
+        <div class="ext-card card">
+          <div class="ext-card-row">
+            <div class="ext-card-text">
+              <label class="ext-card-title" for="checkbox-safari-extensions" data-string="ssExtSafari"></label>
+              <div class="ext-card-sub" data-string="ssExtSafariSub"></div>
+            </div>
+            <input type="checkbox" class="switch" id="checkbox-safari-extensions" />
+          </div>
+        </div>
+      </section>
+
+      <section class="settings-page" data-page="keyboard" data-icon="carbon:keyboard" data-title="ssKeyboard" data-block="1">
+        <p class="group-note" data-string="ssShortcutsNote"></p>
+        <!-- one group per kind of command, filled in by settings.js -->
+        <div id="key-map-list" class="key-map-groups"></div>
+        <div class="page-actions">
+          <button class="pill-button" type="button" id="key-map-reset" data-string="ssShortcutsReset"></button>
+        </div>
+      </section>
+
+      <!-- About -->
+      <section class="settings-page" data-page="about" data-icon="carbon:information" data-title="ssAbout" data-block="2">
+        <div class="about-header">
+          <img class="about-icon" src="../../icons/icon256.png" alt="" />
+          <div>
+            <div class="about-name">Mini</div>
+            <div class="about-line" id="about-version" data-string="ssAboutPreRelease"></div>
+          </div>
+        </div>
+        <!-- as Search's About: updates (main/miniUpdater.js), feedback and the notes -->
+        <div class="group">
+          <div class="group-title"><span class="i carbon:renew"></span><span data-string="ssAboutUpdatesGroup"></span></div>
+          <div class="card">
+            <div class="row">
+              <span class="row-icon i carbon:download"></span>
+              <div class="row-text">
+                <div class="row-title" data-string="ssAboutUpdates"></div>
+                <div class="row-sub" id="about-update-line" data-string="ssAboutUpdatesSub"></div>
+              </div>
+              <div class="row-control"><button class="pill-button" id="about-update-button" type="button" data-string="ssAboutCheckNow"></button></div>
+            </div>
+            <div class="row">
+              <span class="row-icon i carbon:renew"></span>
+              <div class="row-text">
+                <label class="row-title" for="about-auto-install" data-string="ssAboutAutoInstall"></label>
+                <div class="row-sub" data-string="ssAboutAutoInstallSub"></div>
+              </div>
+              <div class="row-control"><input type="checkbox" class="switch" id="about-auto-install" /></div>
+            </div>
+            <div class="row">
+              <span class="row-icon i carbon:download"></span>
+              <div class="row-text">
+                <label class="row-title" for="about-show-update" data-string="ssShowUpdateReady"></label>
+                <div class="row-sub" data-string="ssShowUpdateReadySub"></div>
+              </div>
+              <div class="row-control"><input type="checkbox" class="switch" id="about-show-update" /></div>
+            </div>
+            <div class="row">
+              <span class="row-icon i carbon:chat"></span>
+              <div class="row-text">
+                <div class="row-title" data-string="ssAboutFeedback"></div>
+                <div class="row-sub" data-string="ssAboutFeedbackSub"></div>
+              </div>
+              <div class="row-control"><a class="pill-button" id="about-feedback" href="https://github.com/ajimae/mini/issues/new" target="_blank" rel="noopener" data-string="ssAboutSendFeedback"></a></div>
+            </div>
+            <div class="row">
+              <span class="row-icon i carbon:star"></span>
+              <div class="row-text">
+                <div class="row-title" data-string="ssAboutWhatsNew"></div>
+                <div class="row-sub" data-string="ssAboutWhatsNewSub"></div>
+              </div>
+              <div class="row-control"><a class="pill-button" id="about-whats-new" href="mini://app/pages/whatsnew/index.html" target="_blank" rel="noopener" data-string="ssAboutWhatsNewButton"></a></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Find a setting: shown while there is something in the field -->
+      <div id="settings-no-results" hidden data-string="ssNoResults"></div>
+    </main>
+
+    <div class="banner" id="restart-required-banner" role="alert" hidden>
+      <span class="i carbon:information"></span>
+      <span data-string="settingsRestartRequired"></span>
+    </div>
+
+    <script src="../../js/util/keyMap.js"></script>
+    <script src="../../js/util/settings/settingsContent.js"></script>
+    <script src="../../js/util/searchEngine.js"></script>
+    <script src="../../js/util/theme.js"></script>
+    <script src="../../js/util/passwordManager.js"></script>
+    <script src="../../dist/localization.build.js"></script>
+    <script src="settings.js"></script>
+    <script src="settingsLayout.js"></script>
+    <script src="settingsMotion.js"></script>
+    <script src="settingsTooltip.js"></script>
+    <script src="extensionsSettings.js"></script>
+    <script src="aboutSettings.js"></script>
+  </body>
+</html>

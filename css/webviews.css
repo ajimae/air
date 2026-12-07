@@ -1,0 +1,19 @@
+/* the page area: right of the sidebar, below the window controls strip on Windows and Linux */
+#webviews {
+  position: fixed;
+  top: var(--page-top);
+  left: var(--page-left);
+  right: 0;
+  bottom: 0;
+  background: var(--ground);
+}
+
+/*
+The page set back (js/webviews.js, requestBackdrop): the browser is raised over it and is see-through
+where the page is, so the page shows, blurred in its own renderer, under the veil (#overlay, css/modal.css).
+*/
+html:has(body.backdrop-live.backdrop-page),
+body.backdrop-live.backdrop-page,
+body.backdrop-live.backdrop-page #webviews {
+  background: transparent !important;
+}

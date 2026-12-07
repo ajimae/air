@@ -1,0 +1,188 @@
+#bookmark-tag-bar {
+  margin-top: 0.5em;
+}
+
+#bookmark-tag-bar:not(.expanded) .tag.overflowing {
+  display: none;
+}
+
+.bookmark-editor {
+  background: transparent !important;
+  margin-bottom: 3px;
+}
+.bookmark-editor:not(.simplified) {
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.2);
+  border-radius: 3px;
+}
+.dark-theme .bookmark-editor:not(.simplified) {
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.2);
+}
+
+.bookmark-editor .tag-edit-area {
+  display: inline-block;
+}
+
+.bookmark-editor .bookmark-delete-button {
+  top: auto;
+  bottom: calc(0.16em + 1px);
+}
+.bookmark-editor.simplified .bookmark-delete-button {
+  position: static;
+  margin-left: 0.75em;
+  transform: translateY(0.1875em);
+}
+
+.bookmark-editor .bookmark-url {
+  opacity: 0.66;
+  font-size: 0.95em;
+  margin-bottom: 0.55em;
+}
+
+#searchbar .tag {
+  display: inline-block;
+  padding: 0.33em 0.5em;
+  border-radius: 3px;
+  background-color: rgba(0, 0, 0, 0.075);
+  border: 2px transparent solid;
+  opacity: 0.66;
+}
+.dark-theme #searchbar .tag {
+  background-color: rgba(255, 255, 255, 0.075);
+}
+
+#searchbar .tag.suggested {
+  background: transparent;
+  border-style: dotted;
+  border-color: rgba(0, 0, 0, 0.125);
+}
+.dark-theme #searchbar .tag.suggested {
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+#searchbar .tag + .tag {
+  margin-left: 0.33em;
+}
+
+#searchbar .tag.selected {
+  opacity: 1;
+}
+
+#searchbar .tag:hover {
+  border-color: transparent;
+  background-color: rgba(0, 0, 0, 0.1);
+}
+.dark-theme #searchbar .tag:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+#searchbar .tag:focus {
+  border-color: transparent;
+  background-color: rgba(0, 0, 0, 0.15);
+}
+.dark-theme #searchbar .tag:focus {
+  background-color: rgba(255, 255, 255, 0.15);
+}
+
+.tag-edit-area .tag-input {
+  -webkit-appearance: none;
+  padding: 0.35em 0.5em;
+  border-radius: 3px;
+  background: transparent;
+  color: inherit;
+  border: 1px rgba(0, 0, 0, 0.125) solid;
+  opacity: 0.8;
+}
+.tag-edit-area .tag + .tag-input {
+  margin-left: 0.5em;
+}
+.dark-theme .tag-edit-area .tag-input {
+  border-color: rgba(255, 255, 255, 0.3);
+}
+.dark-theme .tag-edit-area .tag-input::-webkit-input-placeholder {
+  color: rgba(255, 255, 255, 0.66);
+}
+
+/*
+The bookmark editor (under the address field once a page is bookmarked), in Mini's look: no outline,
+tags as soft pills, a filled field to add one, and the fine icons for save and remove.
+*/
+.bookmark-editor {
+  padding-left: 12px !important;
+  padding-right: 12px !important;
+}
+.bookmark-editor:not(.simplified),
+.dark-theme .bookmark-editor:not(.simplified) {
+  box-shadow: none;
+  border-radius: 8px;
+}
+.bookmark-editor .tag-edit-area {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+#searchbar .tag,
+.dark-theme #searchbar .tag {
+  padding: 3px 10px;
+  border: none;
+  border-radius: 12px;
+  background: var(--tile);
+  color: var(--muted);
+  opacity: 1;
+  font-size: 12px !important;
+}
+#searchbar .tag.suggested,
+.dark-theme #searchbar .tag.suggested {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--hairline);
+  border: none;
+}
+.bookmark-editor .tag-input,
+.dark-mode .bookmark-editor .tag-input {
+  height: 26px;
+  min-width: 160px;
+  padding: 0 10px;
+  border: none;
+  border-radius: 13px;
+  background: var(--tile);
+  color: var(--ink);
+  font-size: 12px !important;
+  outline: none;
+}
+.bookmark-editor .tag-input::placeholder {
+  color: var(--muted);
+}
+.bookmark-editor .action-button,
+.bookmark-editor.simplified .bookmark-delete-button {
+  position: static;
+  transform: none;
+  width: 26px;
+  height: 26px;
+  margin: 0;
+  border-radius: 7px;
+  color: var(--muted);
+  opacity: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.bookmark-editor .action-button:hover {
+  background: var(--hover);
+  color: var(--ink);
+}
+/* the field to add a tag, and remove at the end of the same line */
+.bookmark-editor.simplified {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.bookmark-editor.simplified:after {
+  display: none;
+}
+.bookmark-editor.simplified .tag-edit-area {
+  flex: 1;
+  min-width: 0;
+}
+.bookmark-editor.simplified .bookmark-delete-button {
+  margin-left: auto;
+}

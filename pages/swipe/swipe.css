@@ -1,0 +1,72 @@
+/* the swipe disc, as Search's (Stage.swift, Disc): white, with a hairline, like everything that floats over a page */
+html,
+body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  overflow: hidden;
+}
+:root {
+  --ground: #ffffff;
+  --ink: #171717;
+  --edge: rgba(0, 0, 0, 0.1);
+}
+:root.dark {
+  --ground: #262626;
+  --ink: #ededed;
+  --edge: rgba(255, 255, 255, 0.12);
+}
+#disc {
+  position: absolute;
+  top: calc(50% - 26px);
+  left: 0;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--ground);
+  box-shadow: inset 0 0 0 1px var(--edge), 0 6px 16px rgba(0, 0, 0, 0.12);
+  opacity: 0;
+  /* follows the fingers directly: no transition on where it is or how far the ring has wound */
+  transition: opacity 0.16s ease-out, scale 0.16s ease-out;
+  scale: 0.85;
+}
+:root.forward #disc {
+  left: auto;
+  right: 0;
+}
+#disc.shown {
+  opacity: 1;
+  scale: 1;
+}
+/* let go while armed: it leaves with the page, a little larger and a step further on */
+#disc.going {
+  opacity: 0;
+  transition: opacity 0.22s ease-out, translate 0.22s ease-out, transform 0.22s ease-out;
+}
+svg {
+  display: block;
+  width: 52px;
+  height: 52px;
+  overflow: visible;
+}
+.ring {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-dasharray: 0 100;
+  transform: rotate(-90deg);
+  transform-origin: 26px 26px;
+}
+.arrow {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transform-origin: 26px 26px;
+}
+:root.forward .arrow {
+  transform: scaleX(-1);
+}

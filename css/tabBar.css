@@ -1,0 +1,1811 @@
+/*
+The sidebar: window controls at the top, the tabs, "New tab", and a footer.
+Its width is --sidebar-width, set by js/sidebar.js.
+*/
+
+#navbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: var(--sidebar-width);
+  display: flex;
+  flex-direction: column;
+  background: var(--frame);
+  color: var(--ink);
+  border-right: 1px solid var(--hairline);
+  outline: none;
+  z-index: 2;
+  -webkit-user-select: none;
+  /* the sidebar's layout and painting never affect anything outside it */
+  contain: strict;
+}
+
+#navbar * {
+  font-size: 13px;
+}
+
+body.sidebar-folded #navbar {
+  display: none;
+}
+
+/* top row: room for the traffic lights, then back and forward */
+
+#sidebar-top {
+  flex: none;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+  padding: 0 10px;
+  -webkit-app-region: drag;
+}
+
+body.mac:not(.separate-titlebar):not(.fullscreen) #sidebar-top {
+  padding-left: 80px;
+}
+
+#toolbar-navigation-buttons {
+  display: flex;
+  gap: 2px;
+}
+
+.sidebar-button {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  color: var(--muted);
+  font-size: 15px !important;
+  -webkit-app-region: no-drag;
+}
+.sidebar-button:not(:disabled):hover {
+  background: var(--hover);
+  color: var(--ink);
+}
+.sidebar-button:not(:disabled):active {
+  background: var(--wash);
+  transform: scale(0.92);
+}
+.sidebar-button {
+  transition: background-color 0.15s, color 0.15s, opacity 0.15s, transform 0.1s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sidebar-button:not(:disabled):active {
+    transform: none;
+  }
+}
+.sidebar-button:disabled {
+  opacity: 0.35;
+}
+
+/* Windows and Linux have no menu bar, so the menu button sits at the start of the top row */
+#menu-button {
+  display: none;
+  margin-right: auto;
+}
+body.windows #menu-button,
+body.linux #menu-button {
+  display: inline-flex;
+}
+
+/* the tab list */
+
+#tabs {
+  flex: 1;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 2px 10px 10px 10px;
+  -webkit-app-region: no-drag;
+}
+
+#tabs-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+/* down the side (left or right, titles or icons only), a little air between one tab and the next */
+body:not(.tabs-top) #tabs-inner {
+  gap: 5px;
+}
+
+.tab-item,
+.sidebar-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 28px;
+  padding: 0 4px 0 7px;
+  border-radius: 7px;
+  color: var(--muted);
+  text-align: left;
+  cursor: default;
+  /* each row lays out and paints on its own */
+  contain: layout paint style;
+}
+
+.sidebar-row:hover {
+  background: var(--hover);
+}
+
+/*
+A tab's background is drawn on a layer of its own (::before), so that when tabs slide to new places
+the layer and the contents move while the tab's box stays put (tabBar.slideFrom).
+*/
+.tab-item {
+  isolation: isolate;
+}
+.tab-item::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: transparent;
+  pointer-events: none;
+}
+.tab-item:not(.active):hover::before {
+  background: var(--hover);
+}
+.tab-item.active {
+  color: var(--ink);
+}
+.tab-item.active::before {
+  background: var(--wash);
+}
+/* picked with ⌘- or ⇧-click (js/tabSelection.js): the live grey too, as Search's */
+.tab-item.picked::before,
+.tab-item.picked:not(.active):hover::before {
+  background: var(--wash);
+}
+.tab-item.picked {
+  color: var(--ink);
+}
+/* while a tab is dragged, a neighbour's contents sliding past never count as what's under the pointer */
+body.tabs-reordering .tab-item > * {
+  pointer-events: none;
+}
+
+/* favicon, or the site's first letter */
+
+.tab-mark {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  background: var(--tile);
+  color: var(--muted);
+  font-size: 9px !important;
+  font-weight: 600;
+  line-height: 1;
+  overflow: hidden;
+}
+.tab-mark.has-favicon,
+.tab-mark.is-empty,
+.sidebar-new-tab .tab-mark {
+  background: none;
+}
+.tab-mark img {
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+}
+
+.tab-item .title-container {
+  flex: 1;
+  min-width: 0;
+}
+.tab-item .title,
+.sidebar-row .title {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 28px;
+}
+
+/* "New tab", after the last tab */
+
+.sidebar-new-tab {
+  margin-top: 2px;
+  color: var(--faint);
+}
+.sidebar-new-tab:hover {
+  color: var(--muted);
+}
+.sidebar-new-tab .tab-mark {
+  font-size: 13px !important;
+  color: inherit;
+}
+
+/* icons after the title: reader, audio, permissions, privacy, close */
+
+.tab-item .tab-icon-area {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.tab-item .tab-icon {
+  position: relative;
+  width: 20px;
+  height: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 5px;
+  font-size: 12px !important;
+  color: var(--muted);
+}
+.tab-item .tab-icon:not(.permission-request-icon):hover {
+  background: var(--wash);
+  color: var(--ink);
+}
+
+/* the close button shows on hover, in place of the info icons */
+body:not(.touch) .tab-item .tab-close-button {
+  display: none;
+}
+body:not(.touch) .tab-item:hover .tab-close-button {
+  display: inline-flex;
+}
+body:not(.touch) .tab-item:hover .tab-info-icon {
+  display: none;
+}
+
+/* only the current tab says it isn't secure */
+.tab-item:not(.active) .icon-tab-not-secure {
+  display: none;
+}
+
+.tab-item .reader-button {
+  display: none;
+}
+.tab-item.active .reader-button.can-reader,
+.tab-item.active .reader-button.is-reader {
+  display: inline-flex;
+}
+
+/* permission requests */
+
+.tab-item .tab-icon.permission-request-icon {
+  width: auto;
+  padding: 0 4px;
+  gap: 2px;
+  border: 1px solid var(--hairline);
+}
+.tab-item .tab-icon.permission-request-icon:hover {
+  background: var(--hover);
+}
+.tab-item .tab-icon.permission-request-icon.active {
+  background: var(--accent);
+  border-color: transparent;
+  color: var(--ground);
+}
+.tab-item:not(.active) .permission-request-icon:not(.active) {
+  display: none;
+}
+
+/* loading: a hairline under the row */
+
+.tab-item .progress-bar-container {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 0;
+  height: 1.5px;
+  border-radius: 1px;
+  overflow: hidden;
+  pointer-events: none;
+}
+.progress-bar {
+  height: 100%;
+  width: 100%;
+  background-color: var(--muted);
+  opacity: 0.6;
+  /* animate on the compositor only */
+  will-change: transform;
+}
+.p0 {
+  transform: translateX(-100%);
+}
+.p25 {
+  transform: translateX(-75%);
+  transition: transform 4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+.p100 {
+  transform: translateX(0%);
+  transition: transform 500ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+/* dragging a tab */
+
+/* footer: settings, task tiles, task overview */
+
+/*
+The column's foot, kept quiet: the task you're in on the left (a click lists them all), settings on the
+right. All three alike: plain icons, grey until pointed at.
+*/
+#sidebar-footer {
+  flex: none;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 10px;
+  -webkit-app-region: no-drag;
+}
+/* the task on the left, settings at the right end */
+body:not(.tabs-top) #sidebar-tasks {
+  margin-right: auto;
+}
+
+#sidebar-tasks {
+  flex: none;
+  min-width: 0;
+  display: flex;
+  gap: 2px;
+  overflow: hidden;
+}
+
+.sidebar-task {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 7px;
+  color: var(--task-icon);
+  transition: background-color 0.15s, color 0.15s;
+}
+/* each task is its icon (js/util/taskIcons.js); the one you're in is in ink, on a tile */
+.sidebar-task .fine-icon {
+  width: 18px;
+  height: 18px;
+  stroke-width: 1.6;
+}
+.sidebar-task:hover {
+  color: var(--ink);
+}
+.sidebar-task.active {
+  color: var(--ink);
+  background: var(--wash);
+}
+
+/* the task you're in, as plain as the buttons beside it */
+.sidebar-task.task-menu-button {
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+}
+.sidebar-task.task-menu-button .fine-icon {
+  width: 16px;
+  height: 16px;
+  stroke-width: 1.75;
+}
+.sidebar-task.task-menu-button:hover {
+  background: var(--hover);
+  color: var(--ink);
+}
+.sidebar-task.task-menu-button:active {
+  background: var(--wash);
+}
+
+/* the right edge: drag to resize, double-click for the default width */
+
+#sidebar-edge {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 5px; /* inside the sidebar: contain: strict clips anything outside it */
+  cursor: col-resize;
+  -webkit-app-region: no-drag;
+  z-index: 1;
+}
+
+body.is-resizing-sidebar,
+body.is-resizing-sidebar * {
+  cursor: col-resize !important;
+}
+
+/*
+Tabs across the top (Settings > Appearance > Window > Tabs: Top).
+One 36px row: the traffic lights, the tabs, "+", then back, forward, settings and tasks at the end.
+*/
+
+body.tabs-top {
+  --page-top: 36px !important;
+}
+
+body.tabs-top #navbar {
+  right: 0;
+  bottom: auto;
+  width: auto;
+  height: 36px;
+  flex-direction: row;
+  align-items: center;
+  border-right: none;
+  border-bottom: 1px solid var(--hairline);
+  -webkit-app-region: drag;
+}
+/* room for the window's buttons, with a clear gap after them before the task's icon */
+body.mac.tabs-top:not(.separate-titlebar):not(.fullscreen) #navbar {
+  padding-left: 90px;
+}
+/* room for the Windows and Linux window buttons at the end */
+body.windows.tabs-top:not(.separate-titlebar) #navbar {
+  padding-right: 138px;
+}
+body.linux.tabs-top:not(.separate-titlebar) #navbar {
+  padding-right: 96px;
+}
+body.tabs-top:not(.sidebar-folded) .window-drag-area {
+  display: none !important;
+}
+/* the bar folded away: the page runs to the top edge (on Windows and Linux, to their window buttons' strip) */
+body.tabs-top.sidebar-folded {
+  --page-top: 0px !important;
+}
+body.windows.tabs-top.sidebar-folded:not(.separate-titlebar):not(.fullscreen),
+body.linux.tabs-top.sidebar-folded:not(.separate-titlebar):not(.fullscreen) {
+  --page-top: 36px !important;
+}
+
+/* the tabs, then "+" */
+body.tabs-top #tabs {
+  order: 1;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 6px;
+  overflow: hidden;
+  -webkit-app-region: drag;
+}
+body.tabs-top #tabs::-webkit-scrollbar {
+  height: 0;
+}
+body.tabs-top #tabs-inner {
+  flex-direction: row;
+  align-items: center;
+  flex: 0 1 auto;
+  min-width: 0;
+  /* the tabs shrink to their least (96px each), and past that it's this row that scrolls, with the "+"
+     outside it, after it, always in sight: they ran on under the "+" before, the last tab's cross and the
+     "+" on top of each other */
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+  /* the row is one stable hole in the title bar's drag area, and nothing inside it declares a region of
+     its own: each tab used to, so every frame of a scroll moved them all and the window's drag regions
+     were rebuilt in the main process, frame after frame, which made the scroll stutter */
+  -webkit-app-region: no-drag;
+}
+body.tabs-top #tabs-inner * {
+  -webkit-app-region: initial !important;
+}
+body.tabs-top #tabs-inner::-webkit-scrollbar {
+  display: none;
+}
+body.tabs-top .tab-item {
+  flex: 0 1 220px;
+  width: 220px;
+  min-width: 96px;
+  height: 26px;
+  -webkit-app-region: no-drag;
+}
+body.tabs-top .sidebar-new-tab {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  margin-top: 0;
+  padding: 0;
+  justify-content: center;
+  -webkit-app-region: no-drag;
+}
+body.tabs-top .sidebar-new-tab .title {
+  display: none;
+}
+
+/* back and forward, then settings and tasks, at the end of the row */
+body.tabs-top #sidebar-top {
+  order: 2;
+  height: 100%;
+  padding: 0 4px 0 8px !important;
+}
+body.tabs-top #menu-button {
+  margin-right: 0;
+}
+body.tabs-top #sidebar-footer {
+  order: 3;
+  height: 100%;
+  padding: 0 10px 0 2px;
+  gap: 2px;
+}
+body.tabs-top #sidebar-edge {
+  display: none;
+}
+/* the tasks' icons, at the start of the row before the tabs (js/sidebar.js, setLayout), set off from them
+   by a hairline; not there with a single task */
+body.tabs-top #sidebar-tasks {
+  order: 0;
+  flex: none;
+  align-items: center;
+  height: 100%;
+  gap: 2px;
+  margin-right: 8px;
+  padding-right: 9px;
+  /* a short hairline between them and the tabs */
+  background: linear-gradient(var(--hairline), var(--hairline)) right center / 1px 18px no-repeat;
+  -webkit-app-region: no-drag;
+}
+body.tabs-top #sidebar-tasks:empty {
+  display: none;
+}
+body.tabs-top #sidebar-tasks .sidebar-task {
+  -webkit-app-region: no-drag;
+}
+
+/*
+Folded away (mod+S): a thin edge of the window stays the browser's, and the pointer pushed against it
+brings the tabs back over the page (js/sidebar.js, peek). The column or the strip then holds the
+traffic lights and the drag area again, so the window can be moved.
+*/
+
+/* peeking: the tabs over the page, sliding in from their edge (and out again), transform only */
+body.sidebar-folded.sidebar-peek #navbar {
+  display: flex;
+  z-index: 12;
+  box-shadow: none;
+  animation: peek-side-in 0.2s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  will-change: transform;
+}
+body.tabs-top.sidebar-folded.sidebar-peek #navbar {
+  animation-name: peek-top-in;
+}
+body.sidebar-folded.sidebar-peek.sidebar-peek-out #navbar {
+  animation: peek-side-out 0.15s cubic-bezier(0.4, 0, 1, 1) both;
+}
+body.tabs-top.sidebar-folded.sidebar-peek.sidebar-peek-out #navbar {
+  animation-name: peek-top-out;
+}
+@keyframes peek-side-in {
+  from { transform: translateX(-100%); }
+  to { transform: none; }
+}
+@keyframes peek-side-out {
+  from { transform: none; }
+  to { transform: translateX(-100%); }
+}
+@keyframes peek-top-in {
+  from { transform: translateY(-100%); }
+  to { transform: none; }
+}
+@keyframes peek-top-out {
+  from { transform: none; }
+  to { transform: translateY(-100%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.sidebar-folded.sidebar-peek #navbar {
+    animation: none !important;
+  }
+}
+
+/*
+The tabs out over the live page (js/sidebar.js, peek): the browser UI is above the page then,
+so it's see-through everywhere but the tabs. Typing an address from them, it's the usual UI again.
+*/
+html:has(body.peek-live:not(.is-edit-mode)),
+body.peek-live:not(.is-edit-mode) {
+  background: transparent !important;
+}
+/* the task list, opened from the tabs while they're out, shows too, and the extensions' popover */
+body.peek-live:not(.is-edit-mode) > *:not(#navbar):not(#new-task-dialog):not(#overlay):not(#task-icon-picker):not(#extensions-popover):not(#bookmarks-popover):not(#downloads-popover) {
+  visibility: hidden !important;
+}
+
+/* Settings > Tabs > Tabs show: None, the title alone */
+body.tab-mark-none .tab-item .tab-mark {
+  display: none;
+}
+body.tab-mark-none .tab-item {
+  padding-left: 10px;
+}
+
+/*
+The controls' icons (back, forward, reload, settings, tasks, new tab, close): drawn with fine strokes,
+in the manner of SF Symbols, rather than the icon font's heavier glyphs.
+*/
+.sidebar-button svg,
+.sidebar-new-tab .tab-mark svg,
+.tab-item .tab-close-button svg {
+  display: block;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.sidebar-button svg {
+  width: 14px;
+  height: 14px;
+}
+.sidebar-button svg.filled {
+  fill: currentColor;
+  stroke: none;
+}
+.sidebar-new-tab .tab-mark svg {
+  width: 13px;
+  height: 13px;
+}
+.tab-item .tab-close-button svg {
+  width: 12px;
+  height: 12px;
+  stroke-width: 1.9;
+}
+
+/*
+mod+S (js/sidebar.js, setFolded): the tabs slide away over the live page, or in over it.
+They stay drawn while they move, whatever the fold says.
+*/
+body.sidebar-animating #navbar {
+  display: flex !important;
+  z-index: 12;
+  will-change: transform;
+}
+body.fold-out #navbar {
+  animation: peek-side-out 0.2s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+body.tabs-top.fold-out #navbar {
+  animation-name: peek-top-out;
+}
+body.fold-in #navbar {
+  animation: peek-side-in 0.2s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+body.tabs-top.fold-in #navbar {
+  animation-name: peek-top-in;
+}
+
+/* a tab being dragged: the others slide (tabBar.slideFrom); the one in hand stays light */
+
+/* the tab being dragged: above the others, following the pointer (tabBar.initializeTabDragging) */
+.tab-item.is-dragging {
+  z-index: 3;
+  color: var(--ink);
+  cursor: default;
+}
+.tab-item.is-dragging::before {
+  background: var(--wash);
+}
+body.tabs-reordering,
+body.tabs-reordering * {
+  cursor: default !important;
+}
+
+/* reload, or stop (an ×) while the page loads: the two icons trade places with a quick crossfade */
+#reload-button {
+  position: relative;
+}
+#reload-button svg {
+  transition: opacity 0.15s, transform 0.15s;
+}
+#reload-button .icon-stop {
+  position: absolute;
+  opacity: 0;
+  transform: scale(0.7);
+}
+#reload-button.is-loading .icon-reload {
+  opacity: 0;
+  transform: rotate(-90deg) scale(0.7);
+}
+#reload-button.is-loading .icon-stop {
+  opacity: 1;
+  transform: none;
+}
+
+/*
+A new task, made where the tabs are (js/tasks/newTaskInline.js), as Search makes a new space.
+Down the left: the column's tabs give way to a small card, centred. Across the top: the row of tabs gives
+way to the same things in a line.
+*/
+.new-task-inline[hidden] {
+  display: none !important;
+}
+body.creating-task #tabs {
+  display: none !important;
+}
+.new-task-inline {
+  -webkit-app-region: no-drag;
+}
+.new-task-inline-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--ink);
+  outline: none;
+}
+.new-task-inline-icon:hover,
+.new-task-inline-icon.picking {
+  background: var(--hover);
+}
+.new-task-inline-field {
+  box-sizing: border-box;
+  border: none;
+  border-radius: 8px;
+  background: var(--tile);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  outline: none;
+  transition: box-shadow 0.15s;
+}
+.new-task-inline-field:focus {
+  box-shadow: inset 0 0 0 1px var(--hairline);
+}
+.new-task-inline-field::placeholder {
+  color: var(--muted);
+}
+.new-task-inline-buttons {
+  display: flex;
+  gap: 8px;
+}
+.new-task-inline-button {
+  height: 28px;
+  padding: 0 14px;
+  border: none;
+  border-radius: 14px;
+  background: var(--ground);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  box-shadow: inset 0 0 0 1px var(--hairline);
+  outline: none;
+  transition: background-color 0.15s, opacity 0.15s;
+}
+.new-task-inline-button:hover {
+  background: var(--hover);
+}
+.new-task-inline-button.primary {
+  background: var(--ink);
+  color: var(--ground);
+  box-shadow: none;
+  font-weight: 500;
+}
+.new-task-inline-button.primary:hover {
+  opacity: 0.88;
+}
+.new-task-inline .name-sheet-segments {
+  margin: 0;
+}
+
+/* down the left: a card in the middle of the column */
+body:not(.tabs-top) .new-task-inline {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 0 18px 40px;
+  text-align: center;
+  animation: new-task-in 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+body:not(.tabs-top) .new-task-inline-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  margin-bottom: 2px;
+}
+body:not(.tabs-top) .new-task-inline-icon .fine-icon {
+  width: 26px;
+  height: 26px;
+  stroke-width: 1.6;
+}
+.new-task-inline-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.new-task-inline-sub {
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--muted);
+}
+body:not(.tabs-top) .new-task-inline-heading {
+  margin-bottom: 6px;
+}
+body:not(.tabs-top) .new-task-inline-field {
+  width: 100%;
+  height: 34px;
+  padding: 0 12px;
+}
+body:not(.tabs-top) .new-task-inline .name-sheet-segments {
+  width: 100%;
+  box-sizing: border-box;
+}
+.new-task-inline-detail {
+  max-width: 220px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+body:not(.tabs-top) .new-task-inline-buttons {
+  margin-top: 4px;
+}
+@keyframes new-task-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* across the top: one line, where the tabs were (their own task icon steps aside meanwhile) */
+body.tabs-top .new-task-inline {
+  order: 1;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+body.tabs-top.creating-task #sidebar-tasks {
+  display: none !important;
+}
+body.tabs-top .new-task-inline-heading,
+body.tabs-top .new-task-inline-detail {
+  display: none;
+}
+body.tabs-top .new-task-inline-icon {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+}
+body.tabs-top .new-task-inline-icon .fine-icon {
+  width: 18px;
+  height: 18px;
+  stroke-width: 1.6;
+}
+body.tabs-top .new-task-inline-field {
+  flex: none;
+  width: 240px;
+  height: 28px;
+  padding: 0 10px;
+}
+body.tabs-top .new-task-inline .name-sheet-segments {
+  flex: none;
+  width: 220px;
+  padding: 2px;
+}
+body.tabs-top .new-task-inline .name-sheet-segment {
+  height: 24px;
+}
+body.tabs-top .new-task-inline-button {
+  height: 26px;
+  padding: 0 13px;
+  border-radius: 13px;
+}
+body.tabs-top .new-task-inline-buttons {
+  flex: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .new-task-inline {
+    animation: none !important;
+  }
+}
+
+/*
+Text in the tab strip, optically centred: the system font's line box has more room above its letters
+than below, which leaves a title half a pixel low (one device pixel on a Retina screen) beside its
+centred icon. Measured from the drawn letters, both layouts: +0.5px before, centred after.
+*/
+.tab-item .title,
+.sidebar-new-tab .title,
+.address-bar-text {
+  position: relative;
+  top: -0.5px;
+}
+
+/*
+Motion in the tab strip (js/navbar/tabBar.js): a new tab grows in and the others slide aside; a closed
+one fades where it was while the rest close the gap; another task's tabs come in together. Here: the
+highlight under a tab eases on hover and selection, and a site's icon fades in when it arrives.
+*/
+#tabs-inner {
+  position: relative;
+}
+.tab-item::before {
+  transition: background-color 0.16s;
+}
+.tab-item.tab-leaving {
+  pointer-events: none;
+  z-index: 0;
+}
+.tab-mark img {
+  animation: tab-icon-in 0.22s ease-out;
+}
+@keyframes tab-icon-in {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tab-item::before {
+    transition: none;
+  }
+  .tab-mark img {
+    animation: none;
+  }
+}
+
+/*
+In the tab strip: a site's camera and microphone (and the speaker) are just their icons, drawn fine as
+Mini's others (js/util/icons.js), a little darker while in use. The close button keeps its place at the end
+of the tab, unseen, and only fades and grows in under the pointer: nothing beside it moves, where before it
+arrived taking room and pushed the icons along in one frame.
+*/
+.tab-item .tab-icon .fine-icon {
+  width: 14px;
+  height: 14px;
+  stroke-width: 1.75;
+}
+.tab-item .tab-icon.permission-request-icon,
+.tab-item .tab-icon.permission-request-icon:hover,
+.tab-item .tab-icon.permission-request-icon.active {
+  width: auto;
+  padding: 0 2px;
+  gap: 3px;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+}
+.tab-item .tab-icon.permission-request-icon.active,
+.tab-item .tab-icon.permission-request-icon:hover {
+  color: var(--ink);
+}
+
+/*
+Under the pointer the close button opens up at the end of the tab: its width grows from nothing, so the
+icons before it glide along to make room, while it fades and grows in. Away, it closes again and the title
+has the room back.
+*/
+body:not(.touch) .tab-item .tab-close-button {
+  display: inline-flex;
+  flex: none;
+  width: 0;
+  min-width: 0;
+  margin-left: -2px; /* the row's gap, taken back while it's closed */
+  overflow: hidden;
+  opacity: 0;
+  transform: scale(0.6);
+  pointer-events: none;
+  border-radius: 50%;
+  transition:
+    width 0.2s cubic-bezier(0.2, 0.8, 0.2, 1),
+    margin-left 0.2s cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 0.16s cubic-bezier(0.2, 0.8, 0.2, 1) 0.03s,
+    transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1),
+    background-color 0.15s,
+    color 0.15s;
+}
+body:not(.touch) .tab-item:hover .tab-close-button {
+  width: 20px;
+  margin-left: 0;
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+/* the icons stay as they are under the pointer */
+body:not(.touch) .tab-item:hover .tab-info-icon {
+  display: inline-flex;
+}
+.tab-item .tab-close-button {
+  border-radius: 50%;
+}
+@media (prefers-reduced-motion: reduce) {
+  body:not(.touch) .tab-item .tab-close-button {
+    transition: none;
+  }
+}
+
+/*
+Extensions in the tab bar (js/navbar/extensionActions.js): pinned extensions' own buttons, the puzzle piece,
+and its popover, as Search has them.
+*/
+#extension-pins {
+  flex: none;
+  display: flex;
+  gap: 2px;
+}
+#extension-pins:empty {
+  display: none;
+}
+.extension-pin {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background-color: transparent;
+  background-position: center;
+  background-repeat: no-repeat;
+  /* a little under the 14px of the line icons beside it: a full-colour icon looks larger at the same size */
+  background-size: 13px;
+  -webkit-app-region: no-drag;
+  transition: background-color 0.15s, transform 0.1s;
+}
+.extension-pin:hover {
+  background-color: var(--hover);
+}
+.extension-pin:active {
+  transform: scale(0.92);
+}
+.extension-pin .badge {
+  position: absolute;
+  right: -1px;
+  bottom: 0;
+  height: 11px;
+  padding: 0 2px;
+  border-radius: 3px;
+  font-size: 8px !important;
+  line-height: 11px;
+  pointer-events: none;
+}
+#extensions-button.open {
+  background: var(--wash);
+  color: var(--ink);
+}
+body.tabs-icons #extension-pins {
+  flex-direction: column;
+}
+
+#extensions-popover {
+  position: fixed;
+  z-index: 40;
+  min-width: 250px;
+  max-width: 320px;
+  padding: 6px;
+  border-radius: 14px;
+  corner-shape: superellipse(1.4);
+  background: var(--ground);
+  color: var(--ink);
+  box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.12), 0 12px 36px rgba(0, 0, 0, 0.18), 0 2px 6px rgba(0, 0, 0, 0.06);
+  transform-origin: left var(--arrow-y, 50%);
+}
+#extensions-popover.left {
+  transform-origin: right var(--arrow-y, 50%);
+}
+#extensions-popover.below {
+  transform-origin: var(--arrow-x, 50%) top;
+}
+#extensions-popover[hidden] {
+  display: none;
+}
+.dark-mode #extensions-popover {
+  background: #262626;
+  box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.12), 0 12px 36px rgba(0, 0, 0, 0.5);
+}
+/* its arrow, pointing at the button */
+#extensions-popover::after {
+  content: "";
+  position: absolute;
+  top: calc(var(--arrow-y, 50%) - 7px);
+  left: -6px;
+  width: 14px;
+  height: 14px;
+  background: inherit;
+  transform: rotate(45deg);
+  border-radius: 2px;
+  box-shadow: -0.5px 0.5px 0 0 rgba(0, 0, 0, 0.1);
+}
+#extensions-popover.left::after {
+  left: auto;
+  right: -6px;
+  box-shadow: 0.5px -0.5px 0 0 rgba(0, 0, 0, 0.1);
+}
+#extensions-popover.below::after {
+  top: -6px;
+  left: calc(var(--arrow-x, 50%) - 7px);
+  box-shadow: -0.5px -0.5px 0 0 rgba(0, 0, 0, 0.1);
+}
+.extensions-popover-list {
+  display: flex;
+  flex-direction: column;
+}
+.extensions-popover-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.extensions-popover-ext,
+.extensions-popover-item {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  /* as close together as the tabs' rows (css/tabBar.css, .tab-item) */
+  height: 28px;
+  padding: 0 10px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px !important;
+  text-align: left;
+  outline: none;
+  transition: background-color 0.12s;
+}
+/* what's inside a row takes the row's size: css/base.css gives every element 16px of its own */
+.extensions-popover-ext *,
+.extensions-popover-item * {
+  font-size: inherit;
+}
+.extensions-popover-ext span,
+.extensions-popover-item span:last-child {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.extensions-popover-ext:hover,
+.extensions-popover-item:hover,
+.extensions-popover-pin:hover {
+  background: var(--hover);
+}
+.extensions-popover-ext-icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  font-size: 10px !important;
+}
+.extensions-popover-pin {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin-right: 2px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  transition: background-color 0.12s, color 0.12s, transform 0.12s;
+}
+.extensions-popover-pin.pinned,
+.extensions-popover-pin:hover {
+  color: var(--ink);
+}
+.extensions-popover-pin:active {
+  transform: scale(0.9);
+}
+.extensions-popover-pin svg,
+.extensions-popover-icon svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* the pin: Search's 10.5pt medium symbol, about 12px tall; an outline, filled once pinned */
+.extensions-popover-pin svg.pin-glyph {
+  width: auto;
+  height: 12px;
+  stroke-width: 40px;
+  stroke-linejoin: round;
+  overflow: visible;
+}
+.extensions-popover-pin svg.pin-glyph .pin-needle {
+  fill: currentColor;
+  stroke: none;
+}
+.extensions-popover-pin.pinned svg {
+  fill: currentColor;
+}
+.extensions-popover-icon {
+  flex: none;
+  width: 18px;
+  display: inline-flex;
+  justify-content: center;
+  color: var(--muted);
+}
+.extensions-popover-rule {
+  height: 1px;
+  margin: 5px 6px;
+  background: var(--hairline);
+}
+/* while it's open over the page: the browser see-through but for the tabs and the popover */
+html:has(body.extensions-live:not(.is-edit-mode):not(.is-modal-mode)),
+body.extensions-live:not(.is-edit-mode):not(.is-modal-mode) {
+  background: transparent !important;
+}
+body.extensions-live:not(.is-edit-mode):not(.is-modal-mode) > *:not(#navbar):not(#extensions-popover) {
+  visibility: hidden !important;
+}
+/*
+The bookmarks button's popover (js/navbar/bookmarksMenu.js), as Search's: 280pt across, a list of every
+bookmark 28pt a row that scrolls past 360pt, then Add This Page and Manage Bookmarks… under a hairline.
+Its frame and arrow are the extensions' popover's.
+*/
+#bookmarks-popover {
+  position: fixed;
+  z-index: 40;
+  width: 280px;
+  padding: 0;
+  border-radius: 14px;
+  corner-shape: superellipse(1.4);
+  background: var(--ground);
+  color: var(--ink);
+  box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.12), 0 12px 36px rgba(0, 0, 0, 0.18), 0 2px 6px rgba(0, 0, 0, 0.06);
+  transform-origin: left var(--arrow-y, 50%);
+}
+#bookmarks-popover.left {
+  transform-origin: right var(--arrow-y, 50%);
+}
+#bookmarks-popover.below {
+  transform-origin: var(--arrow-x, 50%) top;
+}
+#bookmarks-popover[hidden] {
+  display: none;
+}
+.dark-mode #bookmarks-popover {
+  background: #262626;
+  box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.12), 0 12px 36px rgba(0, 0, 0, 0.5);
+}
+#bookmarks-popover::after {
+  content: "";
+  position: absolute;
+  top: calc(var(--arrow-y, 50%) - 7px);
+  left: -6px;
+  width: 14px;
+  height: 14px;
+  background: inherit;
+  transform: rotate(45deg);
+  border-radius: 2px;
+  box-shadow: -0.5px 0.5px 0 0 rgba(0, 0, 0, 0.1);
+}
+#bookmarks-popover.left::after {
+  left: auto;
+  right: -6px;
+  box-shadow: 0.5px -0.5px 0 0 rgba(0, 0, 0, 0.1);
+}
+#bookmarks-popover.below::after {
+  top: -6px;
+  left: calc(var(--arrow-x, 50%) - 7px);
+  box-shadow: -0.5px -0.5px 0 0 rgba(0, 0, 0, 0.1);
+}
+/* above the arrow, so a row lit at the arrow's height covers it */
+.bookmarks-popover-list,
+.bookmarks-popover-actions,
+.bookmarks-popover-rule {
+  position: relative;
+  z-index: 1;
+}
+.bookmarks-popover-list {
+  outline: none;
+  max-height: 360px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  box-sizing: border-box;
+  padding: 5px 6px;
+  border-radius: 14px 14px 0 0;
+}
+.bookmarks-popover-actions {
+  padding: 0 6px 5px;
+}
+.bookmarks-popover-row,
+.bookmarks-popover-action {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  height: 28px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px !important;
+  text-align: left;
+  outline: none;
+  transition: background-color 0.12s;
+}
+.bookmarks-popover-row *,
+.bookmarks-popover-action * {
+  font-size: inherit;
+}
+/* the site's icon 34pt in (room for a folder's chevron before it), the title 8pt after, cut short 34pt
+   before the right edge, where a folder's count is */
+.bookmarks-popover-row {
+  gap: 8px;
+  padding: 0 28px 0 calc(28px + var(--depth, 0) * 16px);
+}
+.bookmarks-popover-row:hover,
+.bookmarks-popover-row:focus-visible,
+.bookmarks-popover-action:not(:disabled):hover,
+.bookmarks-popover-action:focus-visible {
+  background: var(--hover);
+}
+.bookmarks-popover-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.bookmarks-popover-mark {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  border-radius: 3px;
+  object-fit: contain;
+}
+.bookmarks-popover-mark.letter,
+.bookmarks-popover-mark.folder {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--tile);
+  color: var(--muted);
+  font-size: 9.5px !important;
+  font-weight: 500;
+  text-transform: uppercase;
+}
+.bookmarks-popover-mark.folder svg {
+  width: 11px;
+  height: 11px;
+  fill: currentColor;
+  stroke: none;
+}
+.bookmarks-popover-chevron {
+  position: absolute;
+  left: calc(8px + var(--depth, 0) * 16px);
+  width: 12px;
+  height: 12px;
+  display: inline-flex;
+  color: var(--faint);
+  transition: transform 0.15s;
+}
+.bookmarks-popover-row.open .bookmarks-popover-chevron {
+  transform: rotate(90deg);
+}
+.bookmarks-popover-chevron svg,
+.bookmarks-popover-action-icon svg {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.bookmarks-popover-count {
+  position: absolute;
+  right: 10px;
+  color: var(--faint);
+  font-size: 12px !important;
+  font-variant-numeric: tabular-nums;
+}
+.bookmarks-popover-empty {
+  padding: 18px 16px;
+  color: var(--muted);
+  font-size: 13px !important;
+  text-align: center;
+}
+.bookmarks-popover-rule {
+  height: 1px;
+  margin: 0 0 6px;
+  background: var(--hairline);
+}
+.bookmarks-popover-list:empty + .bookmarks-popover-rule {
+  display: none;
+}
+.bookmarks-popover-action {
+  gap: 7px;
+  padding: 0 12px;
+}
+.bookmarks-popover-action-icon {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  display: inline-flex;
+  color: var(--muted);
+}
+.bookmarks-popover-action-icon svg.filled {
+  fill: currentColor;
+}
+.bookmarks-popover-action:disabled {
+  color: var(--faint);
+}
+html:has(body.bookmarks-live:not(.is-edit-mode):not(.is-modal-mode)),
+body.bookmarks-live:not(.is-edit-mode):not(.is-modal-mode) {
+  background: transparent !important;
+}
+body.bookmarks-live:not(.is-edit-mode):not(.is-modal-mode) > *:not(#navbar):not(#bookmarks-popover) {
+  visibility: hidden !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .bookmarks-popover-chevron {
+    transition: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .extension-pin,
+  .extensions-popover-pin {
+    transition: none;
+  }
+}
+
+/*
+Split View (js/splitView.js, js/navbar/tabBar.js markSplits): a split's pages as one thing, as Search's
+SplitTabItem: one under the other in the column, on a faint ground with an outline round them all, and a
+fine line between each two while neither is lit. The page with the keys wears the live grey; two lit
+halves meet square where they touch.
+*/
+.tab-item.split-member {
+  border-radius: 0;
+  background: var(--tile);
+  box-shadow: inset 1px 0 0 var(--hairline), inset -1px 0 0 var(--hairline);
+}
+.tab-item.split-member.split-first {
+  border-radius: 9px 9px 0 0;
+  box-shadow: inset 1px 0 0 var(--hairline), inset -1px 0 0 var(--hairline), inset 0 1px 0 var(--hairline);
+}
+.tab-item.split-member.split-last {
+  border-radius: 0 0 9px 9px;
+  box-shadow: inset 1px 0 0 var(--hairline), inset -1px 0 0 var(--hairline), inset 0 -1px 0 var(--hairline);
+}
+.tab-item.split-member.split-first.split-last {
+  border-radius: 9px;
+  box-shadow: inset 0 0 0 1px var(--hairline);
+}
+/* no gap inside it */
+#tabs-inner > .tab-item.split-member:not(.split-first) {
+  margin-top: -5px;
+}
+body.tabs-top #tabs-inner > .tab-item.split-member:not(.split-first) {
+  margin-top: 0;
+  margin-left: -2px;
+}
+/* the line between each two */
+.tab-item.split-member:not(.split-first)::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 10px;
+  right: 10px;
+  height: 1px;
+  background: var(--hairline);
+  pointer-events: none;
+  transition: opacity 0.16s;
+}
+.tab-item.split-member:is(.active, :hover)::after,
+.tab-item.split-member:is(.active, :hover) + .tab-item.split-member::after {
+  opacity: 0;
+}
+/* across the top: side by side */
+body.tabs-top .tab-item.split-member {
+  box-shadow: inset 0 1px 0 var(--hairline), inset 0 -1px 0 var(--hairline);
+}
+body.tabs-top .tab-item.split-member.split-first {
+  border-radius: 9px 0 0 9px;
+  box-shadow: inset 0 1px 0 var(--hairline), inset 0 -1px 0 var(--hairline), inset 1px 0 0 var(--hairline);
+}
+body.tabs-top .tab-item.split-member.split-last {
+  border-radius: 0 9px 9px 0;
+  box-shadow: inset 0 1px 0 var(--hairline), inset 0 -1px 0 var(--hairline), inset -1px 0 0 var(--hairline);
+}
+body.tabs-top .tab-item.split-member:not(.split-first)::after {
+  top: 6px;
+  bottom: 6px;
+  left: 0;
+  right: auto;
+  width: 1px;
+  height: auto;
+}
+
+/*
+The stage's dividers (js/splitView.js): in the gutter between two pages, a small pill in its middle,
+faint at rest, longer and darker under the pointer and while held, as Search's PaneDivider. Edge to edge
+a hairline runs down the gutter; as cards, the gap itself parts the pages.
+*/
+#split-dividers {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+}
+.split-divider {
+  position: fixed;
+  pointer-events: auto;
+  cursor: col-resize;
+  -webkit-app-region: no-drag;
+}
+.split-divider[hidden] {
+  display: none;
+}
+.split-divider::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 3px;
+  width: 1px;
+  background: var(--hairline);
+}
+body.page-card .split-divider::before {
+  display: none;
+}
+.split-grip {
+  position: absolute;
+  left: 1.5px;
+  top: 50%;
+  width: 4px;
+  height: 28px;
+  margin-top: -14px;
+  border-radius: 2px;
+  background: var(--faint);
+  transition: height 0.14s ease-out, margin-top 0.14s ease-out, background-color 0.14s ease-out;
+}
+.split-divider.lit .split-grip {
+  height: 40px;
+  margin-top: -20px;
+  background: var(--muted);
+}
+.split-ground {
+  position: fixed;
+  background: var(--ground);
+}
+.split-ground[hidden] {
+  display: none;
+}
+body.split-dragging #split-dividers .split-ground {
+  visibility: visible;
+}
+/* a divider held: the browser over the pages, see-through but for the column and the dividers */
+html:has(body.split-dragging),
+body.split-dragging {
+  background: transparent !important;
+  cursor: col-resize;
+}
+body.split-dragging > *:not(#navbar):not(#split-dividers) {
+  visibility: hidden !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .split-grip {
+    transition: none;
+  }
+}
+
+/*
+A tab carried out over the pages (js/splitDrop.js), as Search's SplitDropHint and SplitDropPreview: the
+browser over the pages, see-through but for the column and what's drawn there. The places that split a
+page are tinted and outlined in the accent, with a thin dark and light rim, so they show on any page.
+*/
+html:has(body.tab-carrying),
+body.tab-carrying {
+  background: transparent !important;
+}
+body.tab-carrying > *:not(#navbar):not(#split-dividers):not(#split-drop) {
+  visibility: hidden !important;
+}
+body.tab-carrying #split-dividers {
+  pointer-events: none;
+}
+body.tab-carrying #split-dividers .split-divider {
+  pointer-events: none;
+}
+.tab-item.carried-out {
+  opacity: 0.55;
+}
+#split-drop {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  pointer-events: none;
+  --drop-accent: #0a84ff;
+}
+#split-drop[hidden] {
+  display: none;
+}
+.split-drop-hint,
+.split-drop-preview {
+  position: fixed;
+  display: flex;
+  animation: split-drop-in 0.16s ease-out;
+}
+.split-drop-hint {
+  justify-content: space-between;
+}
+.split-drop-edge {
+  height: 100%;
+  padding: 6px;
+  box-sizing: border-box;
+}
+.split-drop-mark {
+  position: relative;
+  height: 100%;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in srgb, var(--drop-accent) 14%, transparent);
+  box-shadow:
+    inset 0 0 0 1.5px color-mix(in srgb, var(--drop-accent) 85%, transparent),
+    inset 0 0 0 2.5px rgba(255, 255, 255, 0.7),
+    inset 0 0 0 3.5px rgba(0, 0, 0, 0.28);
+}
+.split-drop-mark.emphasis {
+  background: color-mix(in srgb, var(--drop-accent) 22%, transparent);
+  box-shadow:
+    inset 0 0 0 2.5px var(--drop-accent),
+    inset 0 0 0 3.5px rgba(255, 255, 255, 0.7),
+    inset 0 0 0 4.5px rgba(0, 0, 0, 0.28);
+}
+.split-drop-label {
+  display: inline-flex;
+  align-items: center;
+  max-width: calc(100% - 32px);
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ground) 85%, transparent);
+  color: var(--drop-accent);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.split-drop-label svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+}
+.split-drop-preview {
+  gap: 2px;
+  padding: 10px;
+  box-sizing: border-box;
+  background: color-mix(in srgb, var(--ground) 12%, transparent);
+}
+.split-drop-half {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.split-drop-half.carried {
+  padding: 6px;
+}
+.split-drop-half.carried .split-drop-mark {
+  width: 100%;
+}
+/* the page that stays: veiled, so the carried one stands out */
+.split-drop-half:not(.carried) {
+  background: color-mix(in srgb, var(--ground) 55%, transparent);
+}
+.split-drop-half:not(.carried)::before {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 14%, transparent);
+}
+.split-drop-name {
+  max-width: calc(100% - 40px);
+  padding: 0 20px;
+  color: color-mix(in srgb, var(--ink) 55%, transparent);
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@keyframes split-drop-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .split-drop-hint,
+  .split-drop-preview {
+    animation: none;
+  }
+}
+
+/*
+The tab you're on gliding to the next (js/navbar/tabLens.js), as Search's: a lens laid under the rows
+carries the ground from one tab to the other; landed, the tab draws its own again. Both rooms are held to
+where the rows scroll, so the lens never shows over the buttons round them.
+*/
+.tab-lens-room {
+  position: absolute;
+  overflow: hidden;
+  pointer-events: none;
+}
+.tab-lens-room[hidden] {
+  display: none;
+}
+.tab-lens,
+.tab-lens-bend {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 7px;
+  transform-origin: center;
+  will-change: transform;
+}
+.tab-lens {
+  background: var(--wash);
+}
+/* the tab it's going to waits with no ground of its own, and no tab's ground fades while it moves */
+.tab-item.lens-landing::before {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+body.tab-lens-moving .tab-item::before {
+  transition: none !important;
+}
+
+/*
+Settings › Appearance › Glass tab: the tab you're on under a pane of clear glass, as Search's Liquid
+Glass tab (LiquidTab.swift). In dark mode the glass reads by its own light, a bright rim and a breath of
+white; on a light bar, clear glass all but vanished, so it takes a faint grey and a hairline edge (Search's
+idea 843). Split pages and the icons-only column keep their grey.
+*/
+body {
+  --glass-fill: rgba(0, 0, 0, 0.07);
+  --glass-rim: inset 0 0 0 0.5px rgba(0, 0, 0, 0.12), inset 0 1px 0.5px rgba(255, 255, 255, 0.7), 0 0.5px 1.5px rgba(0, 0, 0, 0.06);
+}
+body.dark-mode {
+  --glass-fill: rgba(255, 255, 255, 0.07);
+  --glass-rim: inset 0 0 0 0.5px rgba(255, 255, 255, 0.13), inset 0 1px 0.5px rgba(255, 255, 255, 0.16), inset 0 -1px 0.5px rgba(0, 0, 0, 0.25), 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+body.glass-tabs:not(.tabs-icons) .tab-item.active:not(.split-member)::before,
+.tab-lens.glass {
+  background: var(--glass-fill);
+  box-shadow: var(--glass-rim);
+}
+/* over the rows, only while it moves: bends what it passes, as glass bends what's behind it */
+.tab-lens-bend {
+  backdrop-filter: url(#tab-lens-filter) saturate(1.3) brightness(1.04);
+  will-change: transform, opacity;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tab-lens-room {
+    display: none !important;
+  }
+}

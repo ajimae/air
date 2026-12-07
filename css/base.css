@@ -1,0 +1,161 @@
+/*
+The one width of Mini's own pages (Settings, Bookmarks, What's New, the error pages: pages/pagebase.css
+has the same): a little over half the whole page (vw, so a column beside something else, Settings'
+beside its sections, is as wide as the others), no narrower than 440px, and at least 32px clear of
+either side of the space it's in.
+*/
+:root {
+  --page-width: max(min(56vw, 100% - 64px), min(440px, 100% - 64px));
+}
+
+/* Neutral greys, after Search's palette: the frame is the sidebar, the ground is the page and panels */
+body {
+  --ground: #ffffff;
+  --frame: #f4f4f4;
+  --ink: #171717;
+  --muted: #737373;
+  --task-icon: rgba(0, 0, 0, 0.5); /* task icons, in macOS's secondary label grey as Search has them */
+  --faint: #b5b5b5;
+  --hairline: #e5e5e5;
+  --wash: rgba(0, 0, 0, 0.063); /* the selected row */
+  --hover: rgba(0, 0, 0, 0.042); /* the row under the pointer */
+  --tile: rgba(0, 0, 0, 0.055); /* letter marks and task tiles */
+  --shadow: 0 0 0 1px rgba(0, 0, 0, 0.06), 0 16px 48px rgba(0, 0, 0, 0.14), 0 2px 6px rgba(0, 0, 0, 0.06);
+  --accent: #171717;
+  --focus-ring: rgba(0, 0, 0, 0.28);
+  --card: #f6f6f6; /* a group of rows: filled, not outlined */
+  --sidebar-width: 232px;
+  --page-left: var(--sidebar-width);
+  --page-top: 0px;
+}
+body.dark-mode,
+html.dark-mode body {
+  --ground: #1c1c1c;
+  --frame: #131313;
+  --ink: #ededed;
+  --muted: #949494;
+  --task-icon: rgba(255, 255, 255, 0.55);
+  --faint: #5c5c5c;
+  --hairline: #2e2e2e;
+  --wash: rgba(255, 255, 255, 0.0865);
+  --hover: rgba(255, 255, 255, 0.0595);
+  --tile: rgba(255, 255, 255, 0.08);
+  --shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 16px 48px rgba(0, 0, 0, 0.5);
+  --accent: #ededed;
+  --focus-ring: rgba(255, 255, 255, 0.35);
+  --card: #242424;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-size: 16px;
+  font-family: -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+}
+/*
+Focus rings: none on the browser's containers, rows and fields (rows and fields show focus their own
+way: a highlighted background, a darker border), and none from the mouse. A real control reached with
+the keyboard gets a quiet, neutral ring, so it can still be found.
+*/
+:focus,
+:focus-visible {
+  outline: none;
+}
+button:focus-visible,
+a:focus-visible,
+select:focus-visible,
+summary:focus-visible,
+input[type="checkbox"]:focus-visible,
+input[type="radio"]:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+[hidden] {
+  display: none !important;
+}
+
+/* buttons are styled like normal text by default */
+button {
+  -webkit-appearance: none;
+  background: none;
+  border: none;
+  color: inherit;
+  outline: none;
+}
+body,
+html {
+  background-color: var(--ground);
+  color: var(--ink);
+  height: 100%;
+  overflow: hidden;
+  -webkit-user-select: none;
+}
+
+body.dark-mode,
+html.dark-mode body {
+  background-color: var(--ground);
+  color: var(--ink);
+}
+
+h1,
+h2,
+h3 {
+  font-size: 5em;
+  font-weight: 300;
+  opacity: 0.8;
+  margin: 0.5em 0;
+  color: inherit;
+  text-align: center;
+}
+h2 {
+  text-align: left;
+  font-size: 2.75em;
+}
+h3 {
+  text-align: left;
+  font-size: 2em;
+}
+h1 + h2 {
+  margin-top: -1em;
+}
+.spacer {
+  height: 1em;
+}
+
+.light-fade {
+  opacity: 0.666;
+}
+
+a {
+  color: royalblue;
+  text-decoration: none;
+}
+
+.dark-mode a {
+  color: dodgerblue;
+}
+
+.dark-mode input,
+.dark-mode textarea {
+  background-color: rgb(52, 58, 68);
+  color: white;
+  border-color: transparent;
+}
+
+/* styled scrollbars: thin and only visible as a thumb */
+
+.has-thin-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.has-thin-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.has-thin-scrollbar::-webkit-scrollbar-thumb {
+  background-color: transparent;
+  border-radius: 3px;
+}
+.has-thin-scrollbar:hover::-webkit-scrollbar-thumb {
+  background-color: var(--faint);
+}

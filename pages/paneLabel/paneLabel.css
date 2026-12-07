@@ -1,0 +1,51 @@
+/* the site's name, quiet, on the page's ground with a hairline: Search's capsule (SplitView.swift, whose) */
+html,
+body {
+  margin: 0;
+  background: transparent;
+  overflow: hidden;
+  font: 11.5px -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  -webkit-user-select: none;
+  user-select: none;
+  pointer-events: none;
+}
+:root {
+  --ground: #ffffff;
+  --muted: #737373;
+  --hairline: #e5e5e5;
+}
+:root.dark {
+  --ground: #1c1c1c;
+  --muted: #949494;
+  --hairline: #2e2e2e;
+}
+/* its own width (it's measured before the view is fitted to it) */
+body {
+  display: block;
+  width: max-content;
+}
+#label {
+  box-sizing: border-box;
+  width: max-content;
+  max-width: 240px;
+  height: 22px;
+  line-height: 22px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: var(--ground);
+  color: var(--muted);
+  box-shadow: inset 0 0 0 1px var(--hairline);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0;
+  transition: opacity 0.15s ease-out;
+}
+#label.shown {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  #label {
+    transition: none;
+  }
+}
