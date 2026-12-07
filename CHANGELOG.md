@@ -8,14 +8,48 @@ gets its line when it's merged. When a version ships, the section takes its numb
 Mini is built on [Min](https://github.com/minbrowser/min); much of its design and behaviour follows
 Search's. What Mini had at its first version is listed by area under **Mini 1.0** below.
 
+## Unreleased
+
+History and Downloads as Search has them, Reset All Settings, and Bun.
+
+### Added
+
+- Settings > General > Reset All Settings: every preference back to how Mini comes, after asking, and Mini
+  restarts. Bookmarks, history, passwords, extensions, the downloads list and site permissions stay.
+- The guide's User scripts section: turning them on, a first script run with !run, one that runs by itself
+  with @match, the header lines Mini reads, and what isn't there.
+
+### Changed
+
+- The History page, as Search's: a filled field to search everywhere you've been, each day a card of
+  rows with the site's icon, the title over its address and the time, Remove in the time's place under the
+  pointer, and at the foot how many pages and Clear…. Its tab shows a clock.
+- The Downloads page, as Search's: Current downloads, each with its progress, Pause (or Resume) and Cancel,
+  and Completed, each with its site and how long ago (31 sec ago, 19 min ago), a moved file faded with a
+  badge on its icon; cards with smooth squircle corners, and Clear list at the foot, which leaves the files
+  where they are. Its tab shows the downloads arrow. Downloads can now be paused.
+- Downloads rows are Search's 42px; a finished one shows Show in Finder and Remove under the pointer.
+- History, Bookmarks and Downloads pages at Search's type sizes: 13px rows, 12px beside them, a 20px title.
+  A row's title (History's and Bookmarks') had come out at 16px.
+- A ! command's result (from !bookmarks, !history…) and Mini's own pages typed as mini:// addresses open in a
+  new tab, leaving the page you were on as it was; from an empty new tab, in that tab. An address or search
+  still opens where you are, and a page already open (Settings, History…) is gone to rather than opened twice.
+- !run with nothing to run says why: User scripts are off (Return opens Settings at Browsing) or No user
+  scripts yet (Return opens the scripts folder).
+- A dialog button whose label doesn't fit (Reset and Rest…) shows the whole of it in a tooltip.
+- Bun in place of npm: bun install, bun run start and bun run build…, in the release workflow too
+  (bun.lock pins the packages; the build scripts still run on Node 22).
+
+### Fixed
+
+- Settings' Extensions icon is drawn again; since the rename to Mini it had been a solid square.
+
 ## Mini 0.1.0-rc.0 (7 December 2026)
 
 Bookmarks of their own, a quieter console, and the audit's fixes.
 
 ### Added
 
-- Settings > General > Reset All Settings: every preference back to how Mini comes, after asking, and Mini
-  restarts. Bookmarks, history, passwords, extensions, the downloads list and site permissions stay.
 - A build number beside the version, as 0.1.0-rc.0 (3453): the count of commits it's built from, so it
   only goes up. In Settings › About, the About panel, feedback reports, and as the Mac app's own build
   number. The release workflow fetches the whole history for it.
@@ -69,24 +103,6 @@ Bookmarks of their own, a quieter console, and the audit's fixes.
 
 ### Changed
 
-- A dialog button whose label doesn't fit (Reset and Rest…) shows the whole of it in a tooltip.
-- !run with nothing to run says why: User scripts are off (Return opens Settings at Browsing) or No user
-  scripts yet (Return opens the scripts folder).
-- Bun in place of npm: bun install, bun run start and bun run build…, in the release workflow too
-  (bun.lock pins the packages; the build scripts still run on Node 22).
-- The History page, as Search's: a filled field to search everywhere you've been, each day a card of
-  rows with the site's icon, the title over its address and the time, Remove in the time's place under the
-  pointer, and at the foot how many pages and Clear…. Its tab shows a clock.
-- Downloads rows are Search's 42px; a finished one shows Show in Finder and Remove under the pointer.
-- History, Bookmarks and Downloads pages at Search's type sizes: 13px rows, 12px beside them, a 20px title.
-  A row's title (History's and Bookmarks') had come out at 16px.
-- A ! command's result (from !bookmarks, !history…) and Mini's own pages typed as mini:// addresses open in a
-  new tab, leaving the page you were on as it was; from an empty new tab, in that tab. An address or search
-  still opens where you are, and a page already open (Settings, History…) is gone to rather than opened twice.
-- The Downloads page, as Search's: Current downloads, each with its progress, Pause (or Resume) and Cancel,
-  and Completed, each with its site and how long ago (31 sec ago, 19 min ago), a moved file faded with a
-  badge on its icon; cards with smooth squircle corners, and Clear list at the foot, which leaves the files
-  where they are. Its tab shows the downloads arrow. Downloads can now be paused.
 - Air is now Mini: its name everywhere, its pages at mini:// (air:// is gone; min:// still opens), and
   github.com/minie-labs/mini. On its first launch Mini takes Air's data (settings, history, bookmarks, tabs,
   extensions, passwords) and the keychain key they're locked with, so nothing is lost and no one is

@@ -12,6 +12,7 @@ Everything about Mini in one place: how to install it, how each part of it works
 - [History](#history)
 - [Downloads](#downloads)
 - [Extensions](#extensions)
+- [User scripts](#user-scripts)
 - [Passwords](#passwords)
 - [Privacy and blocking](#privacy-and-blocking)
 - [Reading and translating](#reading-and-translating)
@@ -62,7 +63,7 @@ Mini is the page and your tabs, and little else. The tabs sit in one of four pla
 
 Press **⌘L** (or **⌘K**, or click the tab you're on) and type. The field searches your open tabs, bookmarks and history as you type, and offers search suggestions from your search engine. Return opens the first suggestion, an address, or a search; **⌘Return** opens it in a new tab behind the one you're on.
 
-- Type `!` for commands: `!bookmarks` and `!history` search them, `!task` and `!newtask` go to or make a task, `!settings` opens Settings, `!screenshot` saves the page as an image, `!clearhistory`, `!importbookmarks`, `!exportbookmarks` and more.
+- Type `!` for commands: `!bookmarks` and `!history` search them, `!task` and `!newtask` go to or make a task, `!settings` opens Settings, `!screenshot` saves the page as an image, `!clearhistory`, `!importbookmarks`, `!exportbookmarks` and more. `!run` runs one of your [user scripts](#user-scripts).
 - `mini://settings`, `mini://bookmarks`, `mini://history` and `mini://downloads` open Mini's own pages (always one tab each).
 - **⌘T** opens the field for a new tab; the tab is made only once you choose somewhere to go, at the end of your tabs.
 
@@ -139,6 +140,84 @@ Mini runs Chrome extensions.
 - **The extensions button** (**⌥⌘X**) opens a popover of your extensions; click one to use it, and pin the ones you use often next to the button.
 - **Settings › Extensions** lists them all: turn each on or off, allow it in private tabs, reload or remove it, bring over extensions from Chrome and other browsers on this Mac, load one unpacked from a folder, or use extensions that came inside Safari apps.
 
+## User scripts
+
+User scripts are small JavaScript files of your own that Mini runs inside web pages, to change a site the way you want it: hide a banner, widen a layout, fill in a field, or add a tool you run when you need it. They're for people who write a little JavaScript; for everything else there are [extensions](#extensions).
+
+### Turning them on
+
+1. Open **Settings › Browsing**, then **Advanced**, and turn on **User scripts**.
+2. Click **Show script directory**. The folder opens; it's in Mini's profile:
+   - Mac: `~/Library/Application Support/Mini/userscripts`
+   - Windows: `%APPDATA%\Mini\userscripts`
+   - Linux: `~/.config/Mini/userscripts`
+
+Every `.js` file in that folder is a script. Mini watches the folder, so a script you add, change or delete takes effect without restarting (reload the page for one that runs by itself).
+
+### A first script, run when you choose
+
+Save this in the folder as `hello.js`:
+
+```js
+// ==UserScript==
+// @name      Hello
+// @run-at    context-menu
+// ==/UserScript==
+alert('Hello from ' + location.hostname)
+```
+
+Open any website, press **⌘L** and type `!run`. **Hello** is in the list; choose it (or type more of its name and press Return), and the page says hello. Because of `@run-at context-menu`, it only runs when you ask: from `!run`, or from **Run userscript** in the page's right-click menu.
+
+With nothing to run, `!run` says why: **User scripts are off** (Return opens Settings where the switch is) or **No user scripts yet** (Return opens the folder).
+
+### A script that runs by itself
+
+Leave out `@run-at` and give it `@match`, and it runs each time a matching page loads. Save this as `example-banner.js`, then open `example.com`:
+
+```js
+// ==UserScript==
+// @name      Example banner
+// @match     *://example.com/*
+// @match     *://www.example.com/*
+// ==/UserScript==
+
+const banner = document.createElement('div')
+banner.textContent = 'Hello from a user script, running on ' + location.hostname
+banner.style.cssText = 'position:fixed;top:0;left:0;right:0;padding:8px;background:#2563eb;color:white;font:13px system-ui;text-align:center;z-index:99999'
+document.body.appendChild(banner)
+
+const heading = document.querySelector('h1')
+if (heading) heading.style.color = '#2563eb'
+```
+
+A blue bar appears at the top and the heading turns blue. It runs once the page's content is there, so `document.body` and the page's elements are ready to use.
+
+### The header
+
+The lines between `// ==UserScript==` and `// ==/UserScript==` say what the script is and where it runs. Mini reads these:
+
+| Line | What it does |
+| --- | --- |
+| `@name Dark mode` | The name `!run` and the right-click menu show. `@name:fr Mode sombre` gives it a name in another language, used when Mini is in that language. Without a name, the file's name is shown. |
+| `@match *://example.com/*` | A page it runs on by itself. Repeat the line for more. |
+| `@include …` | The same as `@match`. |
+| `@exclude *://example.com/admin*` | A page it never runs on by itself, even if it matches. |
+| `@run-at context-menu` | Only when you choose it, never by itself. Any other `@run-at` (`document-start`, `document-end`, `document-idle`) runs it as the page loads, at the same moment. |
+
+In a pattern, `*` stands for any text, anywhere in the address: `*://*.wikipedia.org/*` is every Wikipedia page, and `*` alone is every page. A script with no `@match` or `@include` runs on every page.
+
+### Without a header
+
+A file with no header is named for where it runs: `example.com.js` runs on pages at `example.com` (not `www.example.com`; give it a header with a `@match` for each to cover both), and `global.js` runs on every page. `!run` lists it by its file name.
+
+### Good to know
+
+- `!run` lists every script, whatever its `@match`, so any of them can be run on the page you're on.
+- Scripts run in the page itself, as if typed into its console: they can read and change the page, and use what the page has. They don't run on Mini's own pages (Settings, History, `mini://…`).
+- Tampermonkey's special functions (`GM_getValue`, `GM_xmlhttpRequest` and the rest) aren't there; a script that needs them stops with an error. `@require`, `@resource` and `@grant` are ignored.
+- Mini only ever runs files you put in the folder yourself. Read a script before you add one someone else wrote: it can do anything the page can, on every site it matches.
+- `bun run start` (development mode) uses its own profile, so its scripts are in `Mini-development/userscripts` instead.
+
 ## Passwords
 
 **Settings › Passwords › Password manager** chooses where Mini fills sign-ins from:
@@ -167,7 +246,7 @@ Open Settings with **⌘,** or the settings button. Sections run down the left; 
 
 | Section | What's there |
 | --- | --- |
-| **General** | Language; check for updates; what happens to your tabs when Mini starts |
+| **General** | Language; check for updates; what happens to your tabs when Mini starts; reset all settings (bookmarks, history, passwords, extensions and site permissions stay) |
 | **Appearance** | Theme (light, dark, at night, or like the system); where the tabs go (left, right, icons only, top); hide the tabs; the page as a card; glass tab; always show the address bar; dark app icon. *Advanced:* separate title bar; scroll the tabs across the top; tab backgrounds; buttons in the bar |
 | **Tabs** | Search field on an empty tab; Split View and its controls; open new tabs in front; ask before closing a window; what a tab shows beside its title (icon, letter, or nothing); tasks in new windows. *Advanced:* dim tabs that aren't loaded |
 | **Browsing** | Search engine; suggestions when the field opens and while typing; autoplay. *Advanced:* custom user agent; user scripts |
