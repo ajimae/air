@@ -94,7 +94,18 @@ ipcRenderer.on('miniDialogShow', function (e, data) {
   })
 
   card.hidden = false
-  // a button whose words don't all fit (Reset and Rest…): the whole of them in a tooltip
+  // the buttons stay equal and each wide enough for its words: the card widens past its 300px for a long one
+  // (Reset and Restart), as far as the window allows
+  card.style.width = ''
+  const labels = Array.from(buttons.querySelectorAll('.button'))
+  if (labels.length) {
+    const widest = Math.max.apply(null, labels.map(b => b.scrollWidth))
+    const pad = card.offsetWidth - buttons.clientWidth
+    const gap = parseFloat(getComputedStyle(buttons).columnGap) || 0
+    const wanted = Math.ceil(widest * labels.length + gap * (labels.length - 1) + pad)
+    if (wanted > card.offsetWidth) card.style.width = Math.min(wanted, window.innerWidth - 32) + 'px'
+  }
+  // one that still doesn't fit, in a narrow window: the whole of its words in a tooltip
   buttons.querySelectorAll('.button').forEach(function (button) {
     if (button.scrollWidth > button.clientWidth) button.title = button.textContent
   })
