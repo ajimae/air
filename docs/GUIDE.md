@@ -5,6 +5,7 @@ Everything about Mini in one place: how to install it, how each part of it works
 - [Installing](#installing)
 - [The window](#the-window)
 - [The address field](#the-address-field)
+- [mini:// addresses](#mini-addresses)
 - [Tabs](#tabs)
 - [Split View](#split-view)
 - [Tasks](#tasks)
@@ -64,8 +65,37 @@ Mini is the page and your tabs, and little else. The tabs sit in one of four pla
 Press **⌘L** (or **⌘K**, or click the tab you're on) and type. The field searches your open tabs, bookmarks and history as you type, and offers search suggestions from your search engine. Return opens the first suggestion, an address, or a search; **⌘Return** opens it in a new tab behind the one you're on.
 
 - Type `!` for commands: `!bookmarks` and `!history` search them, `!task` and `!newtask` go to or make a task, `!settings` opens Settings, `!screenshot` saves the page as an image, `!clearhistory`, `!importbookmarks`, `!exportbookmarks` and more. `!run` runs one of your [user scripts](#user-scripts).
-- `mini://settings`, `mini://bookmarks`, `mini://history` and `mini://downloads` open Mini's own pages (always one tab each).
+- `mini://settings`, `mini://bookmarks`, `mini://history`, `mini://downloads` and `mini://whatsnew` open Mini's own pages, one tab each. Every `mini://` address is listed under [mini:// addresses](#mini-addresses).
 - **⌘T** opens the field for a new tab; the tab is made only once you choose somewhere to go, at the end of your tabs.
+
+## mini:// addresses
+
+Mini's own pages have `mini://` addresses. Type the short form, `mini://name`, and Mini opens `mini://app/pages/name/index.html`, keeping anything after `?` or `#`. Old `min://` addresses still work and become `mini://`.
+
+**Pages to open yourself.** Each is kept to one tab: asking for it again, however you ask (its address, its shortcut, a link, reopening a closed tab), goes to the open tab. Duplicate Tab is greyed out on them.
+
+| Address | Opens |
+|---|---|
+| `mini://settings` | Settings, at the section you last had open |
+| `mini://settings#section` | Settings at that section: `general`, `appearance`, `tabs`, `browsing`, `passwords`, `privacy`, `extensions`, `keyboard` (Keyboard & Mouse) or `about`. With Settings already open, its tab goes to the section. |
+| `mini://bookmarks` | The [Bookmarks](#bookmarks) page (**⇧⌘B**) |
+| `mini://history` | The [History](#history) page (**⇧⌘H**) |
+| `mini://downloads` | The [Downloads](#downloads) page (**⇧⌘J**) |
+| `mini://whatsnew` | What's New: the changelog for this version |
+
+**Pages Mini opens itself.** You'll see these in the address field. They also work typed, given what they need after `?` (URL-encoded):
+
+| Address | What it is |
+|---|---|
+| `mini://error?ec=code&url=address` | The page shown when a site can't be loaded. `ec` is Chromium's network error code (`-105` is "Server not found"), `url` the address that failed, which **Try again** reloads. |
+| `mini://pdfViewer?url=address` | The PDF viewer, showing the PDF at `url`. The capital V matters. |
+| `mini://app/reader/index.html?url=address` | [Reader View](#reading-and-translating) of the article at `url`. It has no short form. |
+| `mini://sessionRestoreError?backupLoc=path` | Shown when your saved tabs couldn't be restored. `backupLoc` is where a copy of them was kept. |
+| `mini://newtab` | An empty new tab: a blank page, behind the new tab page and address field |
+
+**Parts of Mini's window.** These are drawn as pages but aren't meant to be opened in a tab, where they show nothing useful: `mini://dialog` (Mini's dialogs), `mini://tooltip` (its tooltips), `mini://permissionToast` (a site asking for the camera, microphone, location or notifications), `mini://paneControls` and `mini://paneLabel` (a split's controls and label), `mini://paneQuestion` (a page's `alert()`, `confirm()` and `prompt()`), `mini://swipe` (the back and forward swipe) and `mini://translateService` (page translation, run out of sight).
+
+Only `mini://app/…` is served. Any other host is refused, and so is any path that leads outside Mini's own files.
 
 ## Tabs
 

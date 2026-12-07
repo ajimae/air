@@ -567,7 +567,9 @@ searchbar.events.on('url-selected', function (data) {
   // Settings typed in (or picked): the open one, if there is one
   if (isSettingsURL(urlParser.parse(data.url))) {
     tabEditor.hide()
-    openSettings(data.background || forNewTab ? {} : { inTab: tabs.getSelected() })
+    // its section too, if one's given (mini://settings#privacy)
+    var section = urlParser.parse(data.url).split('#')[1]
+    openSettings(Object.assign(data.background || forNewTab ? {} : { inTab: tabs.getSelected() }, section ? { section } : {}))
     return
   }
   // the rest of Mini's own pages (Bookmarks, History, Downloads, What's New): the open one, if there is one

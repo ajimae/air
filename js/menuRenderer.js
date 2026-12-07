@@ -87,7 +87,7 @@ module.exports = {
 
       // Settings (mod+comma): the open one, if there is one
       if (browserUI.isSettingsURL(data.url)) {
-        browserUI.openSettings()
+        browserUI.openSettings(data.url.split('#')[1] || {})
         return
       }
 
