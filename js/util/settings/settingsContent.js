@@ -41,6 +41,10 @@ var settings = {
     postMessage({ message: 'setSetting', key, value })
     settings.runChangeCallbacks(key)
   },
+  // every preference back to how Mini comes, once agreed to; Mini starts again (js/webviews.js)
+  reset: function () {
+    postMessage({ message: 'resetSettings' })
+  },
   load: function () {
     postMessage({ message: 'getSettingsData' })
   },

@@ -503,6 +503,24 @@ webviews.bindIPC('getSettingsData', function (tabId, args) {
   }
   webviews.callAsync(tabId, 'send', ['receiveSettingsData', settings.list])
 })
+// Settings > General > Reset All Settings: asked first, then done in the main process, which starts Mini again
+webviews.bindIPC('resetSettings', async function (tabId) {
+  if (!urlParser.isInternalURL(settingsTabURL(tabId))) {
+    throw new Error()
+  }
+  const answer = await ipc.invoke('miniDialog', {
+    kind: 'warning',
+    title: l('resetSettingsConfirm'),
+    detail: l('resetSettingsDetail'),
+    buttons: [l('dialogSkipButton'), l('resetSettingsButton')],
+    defaultId: 1,
+    cancelId: 0,
+    danger: true
+  }).catch(() => ({ response: 0 }))
+  if (answer.response === 1) {
+    ipc.invoke('resetSettings')
+  }
+})
 webviews.bindIPC('setSetting', function (tabId, args) {
   if (!urlParser.isInternalURL(settingsTabURL(tabId))) {
     throw new Error()
