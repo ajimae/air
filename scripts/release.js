@@ -10,6 +10,10 @@ What's New is built again, and that's committed as "Mini 0.1.0-rc.3" and tagged 
 the commit and the tag go up, and the tag sets off .github/workflows/release.yml: every package
 built and published as that release (a pre-release, for a candidate), which Mini's updater
 (main/miniUpdater.js) then finds.
+
+--github-release is the release workflow's, for a release made on GitHub's Releases page (a new tag on
+main's newest commit): the same commit is made on main, the tag is moved onto it, and both go up. The
+workflow then builds that commit and attaches the packages to the release.
 */
 const fs = require('fs')
 const path = require('path')
@@ -20,7 +24,8 @@ const run = (cmd) => execSync(cmd, { cwd: root, stdio: ['ignore', 'pipe', 'inher
 const fail = (message) => { console.error('release: ' + message); process.exit(1) }
 
 const version = process.argv.slice(2).find(a => !a.startsWith('--'))
-const push = process.argv.includes('--push')
+const fromGitHub = process.argv.includes('--github-release')
+const push = process.argv.includes('--push') || fromGitHub
 if (!version || !/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(-rc\.(0|[1-9]\d*))?$/.test(version)) {
   fail('give the version as semantic versioning: 0.1.0-rc.0, 0.1.0-rc.1… or 0.1.0')
 }
@@ -34,7 +39,15 @@ try {
 } catch (e) {
   fail('main is behind GitHub\'s: pull first')
 }
-if (run('git tag -l v' + version)) fail('v' + version + ' is already tagged')
+if (fromGitHub) {
+  // the tag made with the release on GitHub: on main's newest commit, which this version's commit follows
+  if (!run('git tag -l v' + version)) fail('v' + version + ' is not tagged')
+  if (run('git rev-parse v' + version + '^{commit}') !== run('git rev-parse HEAD')) {
+    fail('v' + version + ' must be on main\'s newest commit: make the release with its tag on main')
+  }
+} else if (run('git tag -l v' + version)) {
+  fail('v' + version + ' is already tagged')
+}
 
 const packageFile = path.join(root, 'package.json')
 const pkg = JSON.parse(fs.readFileSync(packageFile, 'utf8'))
@@ -48,7 +61,7 @@ function newer (a, b) {
   return !!x.pre && x.pre.localeCompare(y.pre, undefined, { numeric: true }) > 0
 }
 // after every version tagged so far
-const tagged = run('git tag -l "v*"').split('\n').filter(Boolean)
+const tagged = run('git tag -l "v*"').split('\n').filter(Boolean).filter(t => t !== 'v' + version)
 const last = tagged.sort((a, b) => newer(a, b) ? -1 : 1)[0]
 if (last && !newer(version, last)) fail(version + ' is not after ' + last)
 
@@ -61,13 +74,18 @@ fs.writeFileSync(changelogFile, changelog.replace(/^## Unreleased$/m, '## Mini '
 pkg.version = version
 fs.writeFileSync(packageFile, JSON.stringify(pkg, null, 2) + '\n')
 
-execSync('bun run build', { cwd: root, stdio: 'inherit' })
+// What's New (dist/) is built here to be sure it reads; on GitHub the packages' builds make it
+if (!fromGitHub) execSync('bun run build', { cwd: root, stdio: 'inherit' })
 run('git add package.json CHANGELOG.md')
 run('git commit -m "Mini ' + version + '"')
-run('git tag -a v' + version + ' -m "Mini ' + version + '"')
+run('git tag ' + (fromGitHub ? '-f ' : '') + '-a v' + version + ' -m "Mini ' + version + '"')
 console.log('\nMini ' + version + ' committed and tagged v' + version + '.')
 
-if (push) {
+if (fromGitHub) {
+  execSync('git push origin main', { cwd: root, stdio: 'inherit' })
+  execSync('git push --force origin v' + version, { cwd: root, stdio: 'inherit' })
+  console.log('Pushed, and v' + version + ' moved onto it.')
+} else if (push) {
   execSync('git push origin main v' + version, { cwd: root, stdio: 'inherit' })
   console.log('Pushed: the release workflow builds and publishes it.')
 } else {
