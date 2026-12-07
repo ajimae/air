@@ -67,8 +67,21 @@ Bookmarks of their own, a quieter console, and the audit's fixes.
 
 ### Changed
 
+- The History page, as Search's: a filled field to search everywhere you've been, each day a card of
+  rows with the site's icon, the title over its address and the time, Remove in the time's place under the
+  pointer, and at the foot how many pages and Clear…. Its tab shows a clock.
+- Downloads rows are Search's 42px; a finished one shows Show in Finder and Remove under the pointer.
+- History, Bookmarks and Downloads pages at Search's type sizes: 13px rows, 12px beside them, a 20px title.
+  A row's title (History's and Bookmarks') had come out at 16px.
+- A ! command's result (from !bookmarks, !history…) and Mini's own pages typed as mini:// addresses open in a
+  new tab, leaving the page you were on as it was; from an empty new tab, in that tab. An address or search
+  still opens where you are, and a page already open (Settings, History…) is gone to rather than opened twice.
+- The Downloads page, as Search's: Current downloads, each with its progress, Pause (or Resume) and Cancel,
+  and Completed, each with its site and how long ago (31 sec ago, 19 min ago), a moved file faded with a
+  badge on its icon; cards with smooth squircle corners, and Clear list at the foot, which leaves the files
+  where they are. Its tab shows the downloads arrow. Downloads can now be paused.
 - Air is now Mini: its name everywhere, its pages at mini:// (air:// is gone; min:// still opens), and
-  github.com/ajimae/mini. On its first launch Mini takes Air's data (settings, history, bookmarks, tabs,
+  github.com/minie-labs/mini. On its first launch Mini takes Air's data (settings, history, bookmarks, tabs,
   extensions, passwords) and the keychain key they're locked with, so nothing is lost and no one is
   signed out; macOS may ask once to let it read that key.
 - The Windows installer's animation is Mini's own: its icon on Mini's light grey, "Installing Mini" and three

@@ -23,7 +23,7 @@ Everything about Mini in one place: how to install it, how each part of it works
 
 ## Installing
 
-Download Mini from the [Releases page](https://github.com/ajimae/mini/releases). Each release has:
+Download Mini from the [Releases page](https://github.com/minie-labs/mini/releases). Each release has:
 
 | File | For |
 | --- | --- |
@@ -124,7 +124,12 @@ A task is a set of tabs of its own, for a project or a part of your day, like a 
 - Right-click for **Open**, **Show in Finder**, **Copy Address** and **Remove From List**.
 - **Clear** takes away the finished ones. **Show All Downloads** opens the Downloads page.
 
-**The Downloads page** (**⇧⌘J**, or `mini://downloads`) keeps every download across launches until you clear it, by day, with the site each came from. A file that's since been moved or deleted is marked so. **Clear List** empties it, except downloads still in progress.
+**The Downloads page** (**⇧⌘J**, or `mini://downloads`) keeps every download across launches until you clear it, in two lists:
+
+- **Current downloads**: each with its progress ("Downloading · 76.2 MB of 276.6 MB"), **Pause** (then **Resume**) and **Cancel**.
+- **Completed**: each with the site it came from and how long ago. Click to open the file, drag it out, or use the magnifier at its end to show it in Finder; right-click for Open, Show in Finder, Copy Address and Remove From List. A file that's since been moved or deleted is faded.
+
+**Clear list**, at the foot, empties the list (except downloads still in progress) and leaves the files where they are.
 
 ## Extensions
 
@@ -217,7 +222,7 @@ Every shortcut below can be changed in **Settings › Keyboard & Mouse**.
 
 ## Updates
 
-On a Mac, Mini looks for a new version at every launch and then every hour, from this repository's [releases](https://github.com/ajimae/mini/releases). (On Windows and Linux, download each new version from the Releases page for now.)
+On a Mac, Mini looks for a new version at every launch and then every hour, from this repository's [releases](https://github.com/minie-labs/mini/releases). (On Windows and Linux, download each new version from the Releases page for now.)
 
 - With **Install updates on its own** (**Settings › About**, on unless you turn it off), Mini downloads and checks the new version quietly. **Update ready** then appears: a card at the foot of the tab column, or a pill at the end of the tabs across the top. Click **Restart**, and Mini quits, puts the new version in place and opens again with your tabs as they were. Quitting also installs it, for next time.
 - With it off, Mini says **Update available**, and downloads it only when you click **Install**.
@@ -233,7 +238,7 @@ On a Mac, Mini looks for a new version at every launch and then every hour, from
 You need [Node.js](https://nodejs.org) 22 (`nvm use` picks it up from `.nvmrc`; 22.12 or later) or [Bun](https://bun.sh) and, for the Mac app, Xcode's command-line tools.
 
 ```bash
-git clone https://github.com/ajimae/mini.git
+git clone https://github.com/minie-labs/mini.git
 cd mini
 npm install
 npm start

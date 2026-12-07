@@ -113,7 +113,7 @@
     "sessionRestoreErrorExplanation": "Tallennettuja välilehtiä ei saatu palautettua.",
     "sessionRestoreErrorBackupInfo": "Varmuuskopio tiedoistasi tallennettiin sijaintiin: %l.", //%l will be replaced with a path to a file
     "sessionRestoreErrorLinkInfo": {
-      "unsafeHTML": "Jos tämä virhe tapahtuu uudelleen, ilmoita ongelmasta: <a href=\"https://github.com/ajimae/mini/issues/new\" target=\"_blank\">here</a>."
+      "unsafeHTML": "Jos tämä virhe tapahtuu uudelleen, ilmoita ongelmasta: <a href=\"https://github.com/minie-labs/mini/issues/new\" target=\"_blank\">here</a>."
     },
     /* pages/settings/index.html */
     "settingsRestartRequired": "Käynnistä uudelleen, jotta muutokset tulevat voimaan.",

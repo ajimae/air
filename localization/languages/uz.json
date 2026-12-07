@@ -113,7 +113,7 @@
     "sessionRestoreErrorExplanation": "Sizning saqlangan varaqlaringizni to'g'ri tiklab bo'lmadi",
     "sessionRestoreErrorBackupInfo": "Biz sizning ma'lumotlaringizni ushbu manzilga saqlab qo'yganmiz: %l.", //%l will be replaced with a path to a file
     "sessionRestoreErrorLinkInfo": {
-      "unsafeHTML": "Agar bu muammo yuz berishni davom etsa, iltimos yangi masala oching <a href=\"https://github.com/ajimae/mini/issues/new\" target=\"_blank\">here</a>."
+      "unsafeHTML": "Agar bu muammo yuz berishni davom etsa, iltimos yangi masala oching <a href=\"https://github.com/minie-labs/mini/issues/new\" target=\"_blank\">here</a>."
     },
     /* pages/settings/index.html */
     "settingsRestartRequired": "Ozgarishlar qo'llanishi uchun qayta ishga tushirishingiz kerak.",

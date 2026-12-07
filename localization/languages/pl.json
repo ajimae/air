@@ -113,7 +113,7 @@
     "sessionRestoreErrorExplanation": "Nie można przywrócić poprawnie zapisanych kart.",
     "sessionRestoreErrorBackupInfo": "W tej lokalizacji zapisaliśmy kopię zapasową danych: %l.", //%l will be replaced with a path to a file
     "sessionRestoreErrorLinkInfo": {
-      "unsafeHTML": "Jeśli błąd nadal występuje, otwórz nowy problem <a href=\"https://github.com/ajimae/mini/issues/new\" target=\"_blank\">tutaj</a>."
+      "unsafeHTML": "Jeśli błąd nadal występuje, otwórz nowy problem <a href=\"https://github.com/minie-labs/mini/issues/new\" target=\"_blank\">tutaj</a>."
     },
     /* pages/settings/index.html */
     "settingsRestartRequired": "Musisz ponownie uruchomić, aby zastosować te zmiany.",

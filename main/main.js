@@ -24,7 +24,7 @@ const {
 } = electron
 
 crashReporter.start({
-  submitURL: 'https://github.com/ajimae/mini',
+  submitURL: 'https://github.com/minie-labs/mini',
   uploadToServer: false,
   compress: true
 })

@@ -14,7 +14,7 @@ zip for this Mac's chip. Nothing is installed that doesn't match the SHA-256 Git
 version it says, or fails codesign's check. Macs only for now; elsewhere nothing is looked for.
 */
 
-const updaterRepo = 'ajimae/mini'
+const updaterRepo = 'minie-labs/mini'
 const updaterFirstCheckDelay = 15 * 1000
 const updaterCheckInterval = 60 * 60 * 1000
 

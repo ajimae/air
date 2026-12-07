@@ -1,27 +1,98 @@
-/* a download: its file's icon, its name over a line (how much, how long, its site), and at its end a stop
-   in its own ring while it comes in, a magnifier once it's done (as the downloads popover's,
-   css/downloadManager.css) */
-.download {
-  height: 48px;
-  gap: 12px;
+/*
+The Downloads page, as Search's: a title, Current downloads and Completed each a card of rows outlined in a
+hairline, and the foot pinned to the bottom with Clear list.
+*/
+html,
+body {
+  height: 100%;
+  margin: 0;
+  background: var(--ground);
+  color: var(--ink);
 }
-.file {
-  flex: none;
-  width: 32px;
-  height: 32px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+/* text takes its size from what holds it (css/base.css gives every element 16px of its own); each part's
+   own size below, as Search's */
+:where(.downloads-page) * {
+  font-size: inherit;
+}
+.downloads-page {
+  font-size: 13px;
+}
+.downloads-page {
+  box-sizing: border-box;
+  min-height: 100%;
+  width: var(--page-width);
+  max-width: calc(100% - 48px);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  padding: 56px 0 0;
+}
+.title {
+  margin: 0 0 20px;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  /* not the centred, light heading of css/base.css */
+  text-align: left;
+  opacity: 1;
+}
+.heading {
+  opacity: 1;
+  text-align: left;
+}
+section[hidden] {
+  display: none;
+}
+.heading {
+  margin: 0 0 8px 2px;
+  font-size: 12px;
+  font-weight: 500;
   color: var(--muted);
 }
-.file img {
-  width: 32px;
-  height: 32px;
-  object-fit: contain;
+/* apart from Current downloads only when that's there */
+section:not([hidden]) + section {
+  margin-top: 18px;
 }
-.file svg {
-  width: 26px;
-  height: 26px;
+.card {
+  border: 1px solid var(--hairline);
+  /* Apple's continuous curve, smooth and generous as Search's cards: 14pt, drawn as Mini draws every squircle
+     (css/squircle.css: 1.25 times the radius at superellipse(1.4)) */
+  border-radius: 17.5px;
+  corner-shape: superellipse(1.4);
+  background: var(--ground);
+  overflow: hidden;
+}
+
+/* a download: its icon, its name over its line, and (coming in) its progress and buttons */
+.row {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  /* Search's: 42px a row for a name over its line */
+  padding: 6px 16px 6px 14px;
+  min-height: 42px;
+  box-sizing: border-box;
+  cursor: default;
+  outline: none;
+}
+.row + .row {
+  border-top: 1px solid var(--hairline);
+}
+#completed-list .row:hover,
+#completed-list .row:focus-visible {
+  background: var(--hover);
+}
+.icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 6px;
+  color: var(--muted);
+}
+.icon svg {
+  width: 18px;
+  height: 18px;
   fill: none;
   stroke: currentColor;
   stroke-width: 1.4;
@@ -35,87 +106,199 @@
   flex-direction: column;
   gap: 1px;
 }
-.words .name {
-  font-weight: 500;
-}
-.words .line {
+.name {
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
+  font-size: 13px;
+}
+.line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
   color: var(--muted);
   font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
-.download.failed .line,
-.download.missing .line {
-  color: #e5484d;
+.line span {
+  font-size: inherit;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
-.download.missing .name,
-.download.missing .file {
+/* the short bar of how much has come */
+.bar {
+  flex: none;
+  width: 72px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--hairline);
+  overflow: hidden;
+}
+.bar i {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: 2px;
+  background: var(--muted);
+  transition: width 0.45s linear;
+}
+.bar.indeterminate i {
+  width: 30%;
+  animation: slide 1.2s ease-in-out infinite;
+}
+@keyframes slide {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(340%); }
+}
+.buttons {
+  display: flex;
+  gap: 6px;
+  margin: 6px 0 4px;
+}
+.buttons button {
+  height: 24px;
+  padding: 0 11px;
+  border: none;
+  border-radius: 999px;
+  background: var(--wash);
+  color: var(--ink);
+  font: inherit;
+  font-size: 12px;
+  cursor: default;
+}
+.buttons button:hover {
+  background: var(--hover);
+  box-shadow: inset 0 0 0 1px var(--hairline);
+}
+/* a file no longer where it was saved, or a download that failed: faded */
+.row.missing .name,
+.row.failed .name {
+  color: var(--faint, var(--muted));
+}
+.row.missing .icon,
+.row.failed .icon {
   opacity: 0.55;
 }
-.action {
+.row.failed .line {
+  color: #e5484d;
+}
+/* pointed at, a finished one shows Show in Finder and Remove at its end, as History's rows do */
+#completed-list .row {
+  align-items: center;
+}
+#completed-list .icon {
+  margin-top: 0;
+}
+.actions {
   flex: none;
-  width: 28px;
-  height: 28px;
-  padding: 0;
+  display: none;
+  align-items: center;
+  gap: 4px;
+}
+.row:hover .actions,
+.row:focus-visible .actions {
+  display: flex;
+}
+.reveal {
+  width: 26px;
+  height: 26px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  padding: 0;
   border: none;
   border-radius: 50%;
   background: transparent;
   color: var(--muted);
-  outline: none;
+  cursor: default;
 }
-.action:empty {
-  visibility: hidden;
-}
-.action:hover {
+.reveal:hover {
   background: var(--wash);
   color: var(--ink);
 }
-.action svg {
-  width: 20px;
-  height: 20px;
-  overflow: visible;
+.reveal svg {
+  width: 15px;
+  height: 15px;
   fill: none;
   stroke: currentColor;
   stroke-width: 1.75;
   stroke-linecap: round;
-  stroke-linejoin: round;
 }
-.download.done .action svg {
-  width: 15px;
-  height: 15px;
+.remove {
+  height: 24px;
+  padding: 0 11px;
+  border: none;
+  border-radius: 999px;
+  background: rgba(229, 72, 77, 0.1);
+  color: #e5484d;
+  font-size: 12px;
+  cursor: default;
 }
-.ring-track {
-  opacity: 0.22;
+.remove:hover {
+  background: rgba(229, 72, 77, 0.18);
 }
-.ring-fill {
-  stroke: #0a84ff;
-  stroke-width: 2;
-  transform: rotate(-90deg);
-  transform-origin: 12px 12px;
-  transition: stroke-dashoffset 0.45s linear;
+
+.empty[hidden] {
+  display: none;
 }
-.action.indeterminate .ring-fill {
-  stroke-dashoffset: 43.6 !important;
-  animation: spin 1s linear infinite;
+.empty {
+  padding: 60px 24px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
 }
-@keyframes spin {
-  from { transform: rotate(-90deg); }
-  to { transform: rotate(270deg); }
+.empty strong {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--ink);
+  font-weight: 600;
 }
-.stop-mark {
-  fill: currentColor;
-  stroke: none;
+
+/* the foot, at the bottom of the window: what Clear list does, and Clear list */
+.foot {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 0 22px;
+  border-top: 1px solid var(--hairline);
+  position: sticky;
+  bottom: 0;
+  background: var(--ground);
+}
+section:last-of-type {
+  margin-bottom: 40px;
+}
+.note {
+  color: var(--muted);
+  font-size: 13px;
+}
+.pill {
+  height: 26px;
+  padding: 0 12px;
+  border: 1px solid var(--hairline);
+  border-radius: 999px;
+  background: var(--ground);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  cursor: default;
+}
+.pill:hover {
+  background: var(--hover);
+}
+.pill:disabled {
+  opacity: 0.45;
 }
 @media (prefers-reduced-motion: reduce) {
-  .ring-fill {
+  .bar i {
     transition: none;
   }
-  .action.indeterminate .ring-fill {
+  .bar.indeterminate i {
     animation: none;
   }
 }

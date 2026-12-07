@@ -6,6 +6,36 @@ ipc.on('cancelDownload', function (e, path) {
   }
 })
 
+// Pause and Resume, from the Downloads page (pages/downloads): said back at once, as Electron's own update
+// for a paused download may not come until it moves again
+function tellPaused (path) {
+  const item = currrentDownloadItems[path]
+  if (!item) return
+  windows.getAll().forEach(function (win) {
+    sendIPCToWindow(win, 'download-info', {
+      path: item.getSavePath(),
+      name: path.split(/[\\/]/).pop(),
+      status: 'progressing',
+      paused: item.isPaused(),
+      url: item.getURL(),
+      size: { received: item.getReceivedBytes(), total: item.getTotalBytes() }
+    })
+  })
+}
+ipc.on('pauseDownload', function (e, path) {
+  if (currrentDownloadItems[path] && !currrentDownloadItems[path].isPaused()) {
+    currrentDownloadItems[path].pause()
+    tellPaused(path)
+  }
+})
+ipc.on('resumeDownload', function (e, path) {
+  const item = currrentDownloadItems[path]
+  if (item && item.isPaused() && item.canResume()) {
+    item.resume()
+    tellPaused(path)
+  }
+})
+
 function isAttachment (header) {
   return /^\s*attache*?ment/i.test(header)
 }
@@ -40,6 +70,7 @@ function downloadHandler (event, item, webContents) {
       path: item.getSavePath(),
       name: savePathFilename,
       status: state,
+      paused: item.isPaused(),
       url: item.getURL(),
       size: { received: item.getReceivedBytes(), total: item.getTotalBytes() }
     })

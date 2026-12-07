@@ -1,18 +1,22 @@
 /*
-The History page: every page visited, newest first, under the day it was last visited (Today, Yesterday,
-then the date), each with its site's icon, its title, its site and the time. Typing in the field finds
-pages by title or address. A click opens one in this tab (⌘-click, or the middle button, in a new one
-behind it); a right-click gives Open in New Tab, Copy Link and Remove From History. Clear History… asks
-first. ↑ and ↓ go from row to row, Return opens, ⌘F finds. What it shows is asked of the browser UI
+The History page, as Search's: every page visited, newest first, by the day it was last visited (Today,
+Yesterday, then the date), each day a card of rows: the site's icon, the page's title over its address, and the
+time; pointed at, Remove takes the time's place. Typing in the field searches everywhere you've been, by title
+or address. A click opens a page in this tab (⌘-click, or the middle button, in a new one behind it); a
+right-click gives Open in New Tab, Copy Link and Remove From History. Clear… asks first. ↑ and ↓ go from row
+to row, Return opens, ⌘F searches. More rows come as you scroll. What it shows is asked of the browser UI
 (js/miniPages.js), and drawn again when the history changes.
 */
 
-const list = document.getElementById('list')
+const days = document.getElementById('days')
 const find = document.getElementById('find')
 const count = document.getElementById('count')
+const empty = document.getElementById('empty')
+const clear = document.getElementById('clear')
 
 let all = []
-let shown = 400 // drawn at first; Show more draws more
+let found = []
+let shown = 200 // drawn so far; more as the page scrolls toward the end
 const icons = {} // url -> data URL, or null (asked, none)
 
 function letterFor (url) {
@@ -32,16 +36,56 @@ function markFor (url) {
   return img
 }
 
-function matches (item, words) {
-  const text = (item.title + ' ' + item.url).toLowerCase()
-  return words.every(w => text.includes(w))
+// the address as Search shows it: the site and its path, without the scheme, www., the query or a lone slash
+function addressOf (url) {
+  try {
+    const u = new URL(url)
+    if (u.protocol === 'file:') return decodeURIComponent(u.pathname)
+    const path = u.pathname === '/' ? '' : u.pathname.replace(/\/$/, '')
+    return u.hostname.replace(/^www\./, '') + path
+  } catch (e) {
+    return url
+  }
+}
+
+// the time, in two figures each: 07:16
+function timeOf (time) {
+  return new Date(time).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })
+}
+
+function makeRow (item) {
+  const row = document.createElement('div')
+  row.className = 'row'
+  row.tabIndex = -1
+  row.setAttribute('role', 'listitem')
+  row.dataset.url = item.url
+  row.title = item.url
+  const words = document.createElement('span')
+  words.className = 'words'
+  const name = document.createElement('span')
+  name.className = 'name'
+  name.textContent = item.title.trim() || addressOf(item.url)
+  const address = document.createElement('span')
+  address.className = 'address'
+  address.textContent = addressOf(item.url)
+  words.append(name, address)
+  const when = document.createElement('span')
+  when.className = 'when'
+  when.textContent = timeOf(item.lastVisit)
+  const remove = document.createElement('button')
+  remove.className = 'remove'
+  remove.tabIndex = -1
+  remove.textContent = l('historyRemoveShort')
+  row.append(markFor(item.url), words, when, remove)
+  return row
 }
 
 function draw () {
   const words = find.value.trim().toLowerCase().split(/\s+/).filter(Boolean)
-  const found = words.length ? all.filter(i => matches(i, words)) : all
+  found = words.length ? all.filter(i => words.every(w => (i.title + ' ' + i.url).toLowerCase().includes(w))) : all
   const frag = document.createDocumentFragment()
   let day = null
+  let card = null
   found.slice(0, shown).forEach(function (item) {
     const label = dayLabel(item.lastVisit)
     if (label !== day) {
@@ -49,58 +93,41 @@ function draw () {
       const head = document.createElement('div')
       head.className = 'day'
       head.textContent = label
-      frag.appendChild(head)
+      card = document.createElement('div')
+      card.className = 'card'
+      frag.append(head, card)
     }
-    const row = document.createElement('div')
-    row.className = 'row'
-    row.tabIndex = -1
-    row.setAttribute('role', 'listitem')
-    row.dataset.url = item.url
-    row.title = item.url
-    const name = document.createElement('span')
-    name.className = 'name'
-    name.textContent = item.title.trim() || item.url
-    const where = document.createElement('span')
-    where.className = 'where'
-    where.textContent = hostOf(item.url)
-    const when = document.createElement('span')
-    when.className = 'when'
-    when.textContent = timeLabel(item.lastVisit)
-    row.append(markFor(item.url), name, where, when)
-    frag.appendChild(row)
+    card.appendChild(makeRow(item))
   })
-  if (found.length > shown) {
-    const more = document.createElement('button')
-    more.className = 'pill more'
-    more.textContent = l('historyMore')
-    more.addEventListener('click', () => { shown += 400; draw() })
-    frag.appendChild(more)
-  }
-  if (!found.length) {
-    const empty = document.createElement('div')
-    empty.className = 'empty'
-    const strong = document.createElement('strong')
-    strong.textContent = words.length ? l('historyNothingFound') : l('historyEmpty')
-    empty.appendChild(strong)
-    if (!words.length) empty.append(l('historyEmptySub'))
-    frag.appendChild(empty)
-  }
-  list.replaceChildren(frag)
+  days.replaceChildren(frag)
+  empty.hidden = found.length > 0
+  empty.querySelector('strong').textContent = words.length ? l('historyNothingFound') : l('historyEmpty')
+  empty.querySelector('span').textContent = words.length ? '' : l('historyEmptySub')
   count.textContent = all.length === 1 ? l('historyCountOne') : l('historyCount').replace('%n', all.length.toLocaleString())
-  document.getElementById('clear').disabled = !all.length
+  clear.disabled = !all.length
   fetchIcons()
 }
 
-// the sites' icons for the rows on screen, a few at a time
+// more rows as the end comes near
+window.addEventListener('scroll', function () {
+  fetchIcons()
+  if (shown < found.length && window.innerHeight + window.scrollY > document.body.scrollHeight - 800) {
+    shown += 200
+    draw()
+  }
+}, { passive: true })
+
+// the sites' icons for the rows drawn, a few at a time
 function fetchIcons () {
-  const wanted = Array.from(list.querySelectorAll('.row')).map(r => r.dataset.url).filter(u => !(u in icons)).slice(0, 60)
+  const wanted = Array.from(days.querySelectorAll('.row')).map(r => r.dataset.url).filter(u => !(u in icons)).slice(0, 60)
   if (!wanted.length) return
   wanted.forEach(u => { icons[u] = null })
-  ask('icons', { urls: wanted }).then(function (found) {
-    wanted.forEach((u, i) => { icons[u] = found[i] || null })
-    list.querySelectorAll('.row').forEach(function (row) {
+  ask('icons', { urls: wanted }).then(function (got) {
+    wanted.forEach((u, i) => { icons[u] = got[i] || null })
+    days.querySelectorAll('.row').forEach(function (row) {
       if (wanted.includes(row.dataset.url) && icons[row.dataset.url]) row.firstChild.replaceWith(markFor(row.dataset.url))
     })
+    fetchIcons()
   }).catch(() => {})
 }
 
@@ -109,35 +136,39 @@ async function load () {
   draw()
 }
 
-list.addEventListener('click', function (e) {
+days.addEventListener('click', function (e) {
   const row = e.target.closest('.row')
-  if (row) ask('open', { url: row.dataset.url, how: e.metaKey || e.ctrlKey ? 'background' : 'here' })
+  if (!row) return
+  if (e.target.closest('.remove')) {
+    ask('remove', { url: row.dataset.url })
+    return
+  }
+  ask('open', { url: row.dataset.url, how: e.metaKey || e.ctrlKey ? 'background' : 'here' })
 })
-list.addEventListener('auxclick', function (e) {
+days.addEventListener('auxclick', function (e) {
   const row = e.target.closest('.row')
   if (row && e.button === 1) ask('open', { url: row.dataset.url, how: 'background' })
 })
-list.addEventListener('contextmenu', function (e) {
+days.addEventListener('contextmenu', function (e) {
   const row = e.target.closest('.row')
   if (!row) return
   e.preventDefault()
   ask('menu', { url: row.dataset.url })
 })
-list.addEventListener('scroll', fetchIcons, { passive: true })
 find.addEventListener('input', function () {
-  shown = 400
+  shown = 200
   draw()
 })
-document.getElementById('clear').addEventListener('click', () => ask('clear'))
+clear.addEventListener('click', () => ask('clear'))
 
-// the keys: ⌘F finds; ↑ and ↓ from row to row; Return opens
+// the keys: ⌘F searches; ↑ and ↓ from row to row; Return opens
 document.addEventListener('keydown', function (e) {
   if ((e.metaKey || e.ctrlKey) && e.key === 'f') {
     e.preventDefault()
     find.focus()
     find.select()
   } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-    const rows = Array.from(list.querySelectorAll('.row'))
+    const rows = Array.from(days.querySelectorAll('.row'))
     if (!rows.length) return
     e.preventDefault()
     const at = rows.indexOf(document.activeElement)

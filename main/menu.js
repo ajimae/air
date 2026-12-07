@@ -452,13 +452,13 @@ function buildAppMenu (options = {}) {
         {
           label: l('appMenuReportBug'),
           click: function () {
-            openTabInWindow('https://github.com/ajimae/mini/issues/new')
+            openTabInWindow('https://github.com/minie-labs/mini/issues/new')
           }
         },
         {
           label: l('appMenuViewGithub'),
           click: function () {
-            openTabInWindow('https://github.com/ajimae/mini')
+            openTabInWindow('https://github.com/minie-labs/mini')
           }
         },
         ...(process.platform !== 'darwin' ? [{ type: 'separator' }] : []),

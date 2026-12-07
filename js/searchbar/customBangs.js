@@ -105,8 +105,10 @@ function initialize () {
     icon: 'carbon:settings',
     isAction: true,
     fn: function (text) {
-      // the open Settings tab, if there is one; otherwise here
-      browserUI.openSettings({ inTab: tabs.getSelected() })
+      // the open Settings tab, if there is one
+      // in a tab of its own (or the open one), not over the page you're on; an empty new tab is used for it
+      const here = tabs.get(tabs.getSelected())
+      browserUI.openSettings(here && !here.url ? { inTab: here.id } : {})
     }
   })
 

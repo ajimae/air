@@ -113,7 +113,7 @@
     "sessionRestoreErrorExplanation": "Vaše uložené karty nelze správně obnovit.",
     "sessionRestoreErrorBackupInfo": "Zálohu vašich dat jsme uložili na tomto místě: %l.", //%l will be replaced with a path to a file
     "sessionRestoreErrorLinkInfo": {
-      "unsafeHTML": "Pokud se tato chyba opakuje, založte prosím nový problém <a href=\"https://github.com/ajimae/mini/issues/new\" target=\"_blank\">zde</a>."
+      "unsafeHTML": "Pokud se tato chyba opakuje, založte prosím nový problém <a href=\"https://github.com/minie-labs/mini/issues/new\" target=\"_blank\">zde</a>."
     },
     /* pages/settings/index.html */
     "settingsRestartRequired": "Pro použití změn musíte restartovat aplikaci.",
