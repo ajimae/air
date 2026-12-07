@@ -1,5 +1,5 @@
 /*
-A site's menu, as Search has it: a click on a tab's icon (or letter), or a right-click on the tab.
+A site's menu, as Search has it: a right-click on the tab (with the tab's own items in it).
 The site and whether the connection is secure; Copy Address; Print; Zoom; Block Ads and Trackers; Site
 Permissions (Camera, Microphone, Location, Notifications: Ask, Allow or Deny, for the site, kept in
 settings and used by main/permissionManager.js); Developer Tools.

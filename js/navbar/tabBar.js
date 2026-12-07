@@ -63,20 +63,7 @@ const tabBar = {
 
     var mark = document.createElement('span')
     mark.className = 'tab-mark'
-    // the site's icon (or letter): its menu, as Search opens a site's menu from it (js/navbar/siteMenu.js)
-    mark.addEventListener('click', function (e) {
-      const tab = tabs.get(data.id)
-      if (!tab || !tab.url) {
-        return
-      }
-      e.stopPropagation()
-      e.preventDefault()
-      if (tabs.getSelected() !== data.id) {
-        tabBar.events.emit('tab-selected', data.id)
-      }
-      const r = mark.getBoundingClientRect()
-      require('navbar/siteMenu.js').open(data.id, r.left, r.bottom + 6)
-    })
+    // a click on it is a click on the tab; the site's menu is the right-click's (below)
     tabEl.appendChild(mark)
 
     // title

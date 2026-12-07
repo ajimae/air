@@ -10,8 +10,17 @@ Search's. What Mini had at its first version is listed by area under **Mini 1.0*
 
 ## Unreleased
 
+### Added
+
+- Netflix, Spotify and other DRM-protected video and music play: Mini is built on castLabs' Electron, which
+  fetches Widevine at startup as Chrome does. Netflix also needs the Mac and Windows builds VMP-signed by
+  castLabs' EVS, done when the EVS_ACCOUNT_NAME and EVS_PASSWD secrets are set.
+
 ### Changed
 
+- A click on a tab's icon is a click on the tab (switches to it, or edits its address); the site's menu,
+  with the tab's own items in it, is the right-click's alone. In the top bar with many tabs, icons only, a
+  click went to the menu instead of the tab.
 - Dialog buttons are wide enough for their labels: the card widens a little for a long one (Reset and
   Restart), and the buttons stay equal. Only in a window too narrow for that does a label get cut short,
   with the whole of it in a tooltip.

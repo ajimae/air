@@ -139,6 +139,23 @@ jobs:
       run: |
         gem install fpm --no-document
         echo "USE_SYSTEM_FPM=true" >> "$GITHUB_ENV"
+    # Netflix plays only in a VMP-signed app (scripts/createPackage.js): castLabs' EVS signs it, with the
+    # account in the EVS_ACCOUNT_NAME and EVS_PASSWD secrets. Without them, built unsigned (Spotify still plays)
+    - uses: actions/setup-python@v6
+      if: runner.os != 'Linux'
+      with:
+        python-version: '3.12'
+    - name: castLabs EVS sign-in
+      if: runner.os != 'Linux'
+      shell: bash
+      env:
+        EVS_ACCOUNT_NAME: ${{ secrets.EVS_ACCOUNT_NAME }}
+        EVS_PASSWD: ${{ secrets.EVS_PASSWD }}
+      run: |
+        if [ -z "$EVS_ACCOUNT_NAME" ]; then echo "::warning::no EVS account: not VMP-signed, Netflix won't play"; exit 0; fi
+        python -m pip install --upgrade castlabs-evs
+        python -m castlabs_evs.account reauth -A "$EVS_ACCOUNT_NAME" -P "$EVS_PASSWD"
+        echo "EVS_ACCOUNT_NAME=$EVS_ACCOUNT_NAME" >> "$GITHUB_ENV"
     - name: build package
       run: ${{ matrix.cmd }}
     - name: upload package

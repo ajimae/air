@@ -488,7 +488,17 @@ function createWindowWithBounds (bounds, customArgs) {
 
 // This method will be called when Electron has finished
 // initialization and is ready to create browser windows.
-app.whenReady().then(function () {
+/*
+Widevine (Netflix, Spotify): castLabs' Electron (package.json) fetches it at startup, as Chrome does. The first
+window waits for it, so a DRM page in its first tab can play; at most a few seconds, so an offline or failed
+fetch doesn't hold Mini up (DRM pages then fail until the next launch).
+*/
+const widevineReady = (electron.components
+  ? app.whenReady().then(() => Promise.race([electron.components.whenReady(), new Promise(resolve => setTimeout(resolve, 5000))]))
+  : app.whenReady()
+).catch(e => console.warn('Widevine unavailable:', e))
+
+widevineReady.then(function () {
   settings.set('restartNow', false)
   appIsReady = true
 
