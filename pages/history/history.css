@@ -9,6 +9,11 @@ body {
   background: var(--ground);
   color: var(--ink);
 }
+/* the page scrolls, the foot pinned at the bottom as it does (css/base.css holds every page still, for
+   Mini's own UI) */
+body {
+  overflow-y: auto;
+}
 /* text takes its size from what holds it (css/base.css gives every element 16px of its own); each part's own
    size below, as Search's */
 :where(.history-page) * {

@@ -11,6 +11,8 @@ const tabContextMenu = {
       [
         {
           label: l('appMenuDuplicateTab'),
+          // one of Mini's own pages is kept to one tab (js/browserUI.js)
+          enabled: !browserUI.isSinglePage(tabs.get(tabId).url),
           click: function () {
             const sourceTab = tabs.get(tabId)
             // strip tab id so that a new one is generated

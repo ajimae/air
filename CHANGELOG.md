@@ -8,6 +8,21 @@ gets its line when it's merged. When a version ships, the section takes its numb
 Mini is built on [Min](https://github.com/minbrowser/min); much of its design and behaviour follows
 Search's. What Mini had at its first version is listed by area under **Mini 1.0** below.
 
+## Unreleased
+
+### Changed
+
+- Mini's own pages (Settings, Bookmarks, History, Downloads, What's New) are kept to one tab each: however
+  one is asked for again (its button or key, its address typed in, a link, a closed tab reopened), the open
+  tab is gone to. Duplicate Tab is greyed out on them, and a second one saved from before isn't restored.
+
+### Fixed
+
+- The History and Downloads pages scroll: a long list ran off the bottom of the window with no way down
+  to it. The foot (how many pages, Clear…) stays at the bottom as they scroll.
+- `mini://settings#privacy` (any section) opens Settings at that section: typed, or from a link, the section
+  was dropped and Settings opened where it was last left.
+
 ## Mini 0.1.0-rc.3 (7 December 2026)
 
 ### Changed
