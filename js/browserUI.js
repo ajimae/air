@@ -32,6 +32,14 @@ options
   options.openInBackground - whether to open the tab without switching to it. Defaults to false.
 */
 function addTab (tabId = tabs.add(), options = {}) {
+  // one of Mini's own pages already open (isSinglePage): gone to, not opened again
+  var isPage = singlePageMatcher(tabs.get(tabId).url)
+  if (isPage && findPageTab(isPage, tabId)) {
+    tabs.destroy(tabId, true, false)
+    openPageOnce(isPage, null)
+    return
+  }
+
   /*
   adding a new tab should destroy the current one if either:
   * The current tab is an empty, non-private tab, and the new tab is private
@@ -437,14 +445,39 @@ function isDownloadsURL (url) {
   return !!url && (url.startsWith('mini://downloads') || url.startsWith('mini://app/pages/downloads/'))
 }
 
-function findPageTab (isPage) {
+/*
+Mini's own pages kept to one tab each, in a window: Settings, Bookmarks, History, Downloads, What's New. However
+a tab is asked for one that's open (its button or key, its address typed in, a link, Duplicate Tab, a closed
+tab reopened), the open one is gone to instead (addTab, openPageOnce). Not the new tab page, the error page,
+the PDF viewer or Reader View: each of those is one per page it shows.
+*/
+const singlePages = ['settings', 'bookmarks', 'history', 'downloads', 'whatsnew']
+
+// which of them a URL is ('history'), or null
+function singlePageName (url) {
+  return singlePages.find(n => !!url && (url.startsWith('mini://' + n) || url.startsWith('mini://app/pages/' + n + '/'))) || null
+}
+
+// the same, as a test for tabs' URLs (findPageTab, openPageOnce); null if none
+function singlePageMatcher (url) {
+  var name = singlePageName(url)
+  return name ? u => singlePageName(u) === name : null
+}
+
+function isSinglePage (url) {
+  return !!singlePageName(url)
+}
+
+// exceptId: a tab just made for it, not counted as the open one
+function findPageTab (isPage, exceptId) {
+  var matches = tab => tab.id !== exceptId && isPage(tab.url)
   // in this task first, then in any other
-  var here = tabs.get().find(tab => isPage(tab.url))
+  var here = tabs.get().find(matches)
   if (here) {
     return { task: tasks.getSelected(), tab: here }
   }
-  var task = tasks.find(task => task.tabs.get().some(tab => isPage(tab.url)))
-  return task ? { task: task, tab: task.tabs.get().find(tab => isPage(tab.url)) } : null
+  var task = tasks.find(task => task.tabs.get().some(matches))
+  return task ? { task: task, tab: task.tabs.get().find(matches) } : null
 }
 
 /*
@@ -537,19 +570,11 @@ searchbar.events.on('url-selected', function (data) {
     openSettings(data.background || forNewTab ? {} : { inTab: tabs.getSelected() })
     return
   }
-  if (isBookmarksURL(urlParser.parse(data.url))) {
+  // the rest of Mini's own pages (Bookmarks, History, Downloads, What's New): the open one, if there is one
+  var isPage = singlePageMatcher(urlParser.parse(data.url))
+  if (isPage) {
     tabEditor.hide()
-    openBookmarks(data.background || forNewTab ? {} : { inTab: tabs.getSelected() })
-    return
-  }
-  if (isHistoryURL(urlParser.parse(data.url))) {
-    tabEditor.hide()
-    openHistory(data.background || forNewTab ? {} : { inTab: tabs.getSelected() })
-    return
-  }
-  if (isDownloadsURL(urlParser.parse(data.url))) {
-    tabEditor.hide()
-    openDownloads(data.background || forNewTab ? {} : { inTab: tabs.getSelected() })
+    openPageOnce(isPage, urlParser.parse(data.url), data.background || forNewTab ? {} : { inTab: tabs.getSelected() })
     return
   }
 
@@ -589,6 +614,8 @@ module.exports = {
   ensureHomeTask,
   openSettings,
   isSettingsURL,
+  isSinglePage,
+  singlePageName,
   openBookmarks,
   isBookmarksURL,
   openHistory,
