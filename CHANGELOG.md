@@ -8,6 +8,15 @@ gets its line when it's merged. When a version ships, the section takes its numb
 Mini is built on [Min](https://github.com/minbrowser/min); much of its design and behaviour follows
 Search's. What Mini had at its first version is listed by area under **Mini 1.0** below.
 
+## Unreleased
+
+### Fixed
+
+- Every page of Mini's own has its icon in the tab: Settings, Bookmarks and What's New (new), and the
+  error pages, the PDF viewer, Reader View and the new tab page, beside History and Downloads, which had
+  theirs. All are Hugeicons' Stroke Rounded drawings, as the rest of Mini's icons. Before, they showed
+  their first letter.
+
 ## Mini 0.1.0-rc.4 (7 December 2026)
 
 ### Changed
@@ -74,7 +83,7 @@ History and Downloads as Search has them, Reset All Settings, and Bun.
 - Settings > General > Reset All Settings: every preference back to how Mini comes, after asking, and Mini
   restarts. Bookmarks, history, passwords, extensions, the downloads list and site permissions stay.
 - The guide's User scripts section: turning them on, a first script run with !run, one that runs by itself
-  with @match, the header lines Mini reads, and what isn't there.
+  with `@match`, the header lines Mini reads, and what isn't there.
 
 ### Changed
 
