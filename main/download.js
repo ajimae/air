@@ -124,6 +124,8 @@ function listenForDownloadHeaders (ses) {
       if (typeHeader instanceof Array && typeHeader.filter(t => t.includes('application/pdf')).length > 0 && !attachment) {
       // open in PDF viewer instead
         callback({ cancel: false })
+        // Settings > Browsing > PDF viewer: the browser's own, left to show it
+        if (settings.get('pdfViewer') === 'builtin') return
         sendIPCToWindow(sourceWindow, 'openPDF', {
           url: details.url,
           tabId: null

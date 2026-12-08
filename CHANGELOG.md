@@ -10,6 +10,13 @@ Search's. What Mini had at its first version is listed by area under **Mini 1.0*
 
 ## Unreleased
 
+### Added
+
+- Settings > Browsing > PDF viewer: Mini's own viewer (the default), or the browser's built-in one, with
+  its Print and other tools. PDFs on this computer (file://) open in Mini's viewer too, as web ones do;
+  before, they showed the built-in one.
+  Changing it switches the PDFs already open, at once.
+
 ### Changed
 
 - The PDF viewer is redesigned to match Reader View: the page counter and the look sit in quiet pills at
