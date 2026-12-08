@@ -438,7 +438,10 @@ body.tabs-top #navbar {
   flex-direction: row;
   align-items: center;
   border-right: none;
-  border-bottom: 1px solid var(--hairline);
+  /* as Search's strip: the page's white, and a solid hairline under it (Palette.hairline, 0.91 · 0.20);
+     Settings › Line under the tab bar hides it (css/barOptions.css) */
+  background: var(--ground);
+  border-bottom: 0.8px solid var(--strip-edge);
   -webkit-app-region: drag;
 }
 /* room for the window's buttons, with a clear gap after them before the task's icon */
@@ -1774,6 +1777,7 @@ where the rows scroll, so the lens never shows over the buttons round them.
 /* the tab it's going to waits with no ground of its own, and no tab's ground fades while it moves */
 .tab-item.lens-landing::before {
   background: transparent !important;
+  border-color: transparent !important;
   box-shadow: none !important;
 }
 body.tab-lens-moving .tab-item::before {

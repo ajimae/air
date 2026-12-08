@@ -1117,6 +1117,7 @@ function bindSwitch (id, key, onByDefault) {
 }
 bindSwitch('checkbox-top-tabs-scroll', 'topTabsScroll', true)
 bindSwitch('checkbox-tab-tiles', 'tabTiles', true)
+bindSwitch('checkbox-tab-bar-line', 'tabBarLine', false)
 bindSwitch('checkbox-dim-unloaded', 'dimUnloadedTabs', true)
 document.querySelectorAll('#bar-buttons input[data-setting]').forEach(function (box) {
   const key = box.dataset.setting

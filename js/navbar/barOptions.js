@@ -40,6 +40,8 @@ module.exports = {
       fitSoon()
     })
     settings.listen('tabTiles', value => document.body.classList.toggle('tab-tiles', value !== false))
+    // the line under the tabs across the top (off unless turned on)
+    settings.listen('tabBarLine', value => document.body.classList.toggle('no-tab-bar-line', value !== true))
     settings.listen('dimUnloadedTabs', value => document.body.classList.toggle('no-dim-unloaded', value === false))
     barButtons.forEach(function (name) {
       const key = 'show' + name.charAt(0).toUpperCase() + name.slice(1) + 'Button'

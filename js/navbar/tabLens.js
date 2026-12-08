@@ -168,8 +168,8 @@ const tabLens = {
     const navbar = document.getElementById('navbar').getBoundingClientRect()
     // the rooms: where the rows are, in the bar
     ;[tabLens.under, tabLens.over].forEach(function (el) {
-      el.style.left = (room.left - navbar.left) + 'px'
-      el.style.top = (room.top - navbar.top) + 'px'
+      el.style.left = Math.round((room.left - navbar.left) * (window.devicePixelRatio || 1)) / (window.devicePixelRatio || 1) + 'px'
+      el.style.top = Math.round((room.top - navbar.top) * (window.devicePixelRatio || 1)) / (window.devicePixelRatio || 1) + 'px'
       el.style.width = room.width + 'px'
       el.style.height = room.height + 'px'
     })
@@ -188,10 +188,14 @@ const tabLens = {
         sy = 1 - s * 0.6
       }
     }
+    // on whole device pixels, so its 1px edge stays as sharp as the landed tab's: a fractional translate
+    // smeared the edge over two pixel rows, and it travelled thicker and greyer than the tab's own
+    const dpr = window.devicePixelRatio || 1
+    const snap = function (v) { return Math.round(v * dpr) / dpr }
     const place = function (el) {
-      el.style.width = Math.max(0, w) + 'px'
-      el.style.height = Math.max(0, h) + 'px'
-      el.style.transform = 'translate(' + (x - w / 2 - room.left) + 'px,' + (y - h / 2 - room.top) + 'px) scale(' + sx + ',' + sy + ')'
+      el.style.width = snap(Math.max(0, w)) + 'px'
+      el.style.height = snap(Math.max(0, h)) + 'px'
+      el.style.transform = 'translate(' + snap(x - w / 2 - room.left) + 'px,' + snap(y - h / 2 - room.top) + 'px) scale(' + sx + ',' + sy + ')'
     }
     place(tabLens.lens)
     if (tabLens.glass) {

@@ -680,6 +680,8 @@
     "ssTopTabsScrollSub": "Off, the tabs narrow to fit, a narrow one showing its icon alone",
     "ssTabTiles": "Tab backgrounds",
     "ssTabTilesSub": "Across the top, each tab on a faint grey tile, the one you’re on with a thin edge",
+    "ssTabBarLine": "Line under the tab bar",
+    "ssTabBarLineSub": "Across the top, a hairline between the tabs and the page",
     "ssBarButtons": "Buttons in the bar",
     "ssBarButtonsSub": "Their keys work either way: ⌘← ⌘→ ⌘R, ⌥⌘B bookmarks, ⌥⌘X extensions, ⇧⌘E tasks, ⌘, settings",
     "ssBarBack": "Back",

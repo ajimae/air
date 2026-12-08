@@ -2,6 +2,8 @@
 
 Everything about Mini in one place: how to install it, how each part of it works, every setting and shortcut, and how to build it and find your way around the code. For the short version, see the [README](../README.md).
 
+![Mini with its tabs across the top](../screenshots/minii.png)
+
 - [Installing](#installing)
 - [The window](#the-window)
 - [The address field](#the-address-field)
@@ -182,7 +184,7 @@ User scripts are small JavaScript files of your own that Mini runs inside web pa
    - Windows: `%APPDATA%\Mini\userscripts`
    - Linux: `~/.config/Mini/userscripts`
 
-Every `.js` file in that folder is a script. Mini watches the folder, so a script you add, change or delete takes effect without restarting (reload the page for one that runs by itself).
+Every `.js` (must be saved as `.js`) file in that folder is a script. Mini watches the folder, so a script you add, change or delete takes effect without restarting (reload the page for one that runs by itself).
 
 ### A first script, run when you choose
 
@@ -247,6 +249,8 @@ A file with no header is named for where it runs: `example.com.js` runs on pages
 - Tampermonkey's special functions (`GM_getValue`, `GM_xmlhttpRequest` and the rest) aren't there; a script that needs them stops with an error. `@require`, `@resource` and `@grant` are ignored.
 - Mini only ever runs files you put in the folder yourself. Read a script before you add one someone else wrote: it can do anything the page can, on every site it matches.
 - `bun run start` (development mode) uses its own profile, so its scripts are in `Mini-development/userscripts` instead.
+
+See Min's wiki <a href="https://github.com/minbrowser/min/wiki/userscripts" target="_blank">page</a> for more on `userscripts` and various other community <a href="https://github.com/minbrowser/min/wiki/userscripts#examples" target="_blank">scripts</a> you might find useful.
 
 ## Passwords
 
