@@ -1,5 +1,10 @@
 var invertButton = document.getElementById('invert-pdf-button')
 
+// Settings > Browsing > PDF viewer controls: dimmed (the default), or hidden until the pointer is near them
+settings.listen('pdfControls', function (value) {
+  document.body.setAttribute('data-controls', value === 'hidden' ? 'hidden' : 'dimmed')
+})
+
 // Most of this is similar to readerThemeSelector
 
 var metaThemeElement = document.getElementById('meta-theme')

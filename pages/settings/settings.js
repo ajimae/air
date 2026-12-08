@@ -329,6 +329,24 @@ tabMarkRadios.forEach(function (radio) {
   })
 })
 
+/* the PDF viewer's page counter and look: dimmed beside the page, or hidden until the pointer is near */
+
+var pdfControlsRadios = Array.from(document.querySelectorAll('input[name=pdfControls]'))
+
+settings.get('pdfControls', function (value) {
+  pdfControlsRadios.forEach(function (radio) {
+    radio.checked = radio.value === (value === 'hidden' ? 'hidden' : 'dimmed')
+  })
+})
+
+pdfControlsRadios.forEach(function (radio) {
+  radio.addEventListener('change', function () {
+    if (this.checked) {
+      settings.set('pdfControls', this.value)
+    }
+  })
+})
+
 /* dark mode setting */
 var darkModeNever = document.getElementById('dark-mode-never')
 var darkModeNight = document.getElementById('dark-mode-night')

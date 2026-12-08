@@ -102,7 +102,6 @@ sepia and dark (the page inverted too, if asked).
     font-size: 12px;
     font-weight: 500;
     white-space: nowrap;
-    transition: background-color 0.2s, color 0.2s;
   }
   .chip > * {
     opacity: 0.55;
@@ -112,6 +111,14 @@ sepia and dark (the page inverted too, if asked).
   .chip:focus-within > *,
   .chip:not(.hidden) > * {
     opacity: 1;
+  }
+  /* Settings > Browsing > PDF viewer controls: hidden, the whole pill, until the pointer is near (or Tab reaches it) */
+  .chip {
+    transition: opacity 0.15s ease-out, background-color 0.2s, color 0.2s;
+  }
+  body[data-controls="hidden"] .chip.hidden:not(:hover):not(:focus-within) {
+    opacity: 0;
+    pointer-events: none;
   }
 
   /* the page counter: page [ 1 ] of N, the number in a soft field of its own */
