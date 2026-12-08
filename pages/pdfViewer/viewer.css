@@ -1,12 +1,60 @@
+/*
+The PDF viewer, as Reader View (reader/readerUI.css): Mini's own greys, a quiet pill at each top corner (the page
+counter; the look and Download), the page on a soft ground. Three looks, set in pdfThemeSelector.js: light,
+sepia and dark (the page inverted too, if asked).
+*/
 @media screen {
   html {
     padding: 0;
     margin: 0;
-    font-family: ".SFNSText-Regular", "BlinkMacSystemFont", "Helvetica Neue",
-      "Segoe UI", "Arial", sans-serif;
+    font: 13px -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
   }
+
+  /* each look's colours: the ground behind the pages, and the pills in front of it */
   body {
-    background-color: rgb(200, 200, 200);
+    --ground: #f1f1f1;
+    --chip: #ffffff;
+    --ink: #171717;
+    --muted: #737373;
+    --hairline: #e5e5e5;
+    --wash: rgba(0, 0, 0, 0.063);
+    --hover: rgba(0, 0, 0, 0.042);
+    --card: #f6f6f6;
+    --focus: rgba(0, 0, 0, 0.3);
+    --page-edge: rgba(0, 0, 0, 0.1);
+    --page-shadow: rgba(0, 0, 0, 0.1);
+  }
+  body[theme="dark"] {
+    --ground: #1c1c1c;
+    --chip: #242424;
+    --ink: #ededed;
+    --muted: #949494;
+    --hairline: #333333;
+    --wash: rgba(255, 255, 255, 0.0865);
+    --hover: rgba(255, 255, 255, 0.0595);
+    --card: #2e2e2e;
+    --focus: rgba(255, 255, 255, 0.4);
+    --page-edge: rgba(255, 255, 255, 0.1);
+    --page-shadow: rgba(0, 0, 0, 0.5);
+  }
+  body[theme="sepia"] {
+    --ground: #f7e7c7;
+    --chip: #fdf4e0;
+    --ink: #3b3226;
+    --muted: #8a7757;
+    --hairline: rgba(90, 62, 20, 0.2);
+    --wash: rgba(90, 62, 20, 0.12);
+    --hover: rgba(90, 62, 20, 0.07);
+    --card: rgba(90, 62, 20, 0.08);
+    --focus: rgba(90, 62, 20, 0.45);
+    --page-edge: rgba(90, 62, 20, 0.2);
+    --page-shadow: rgba(90, 62, 20, 0.16);
+  }
+
+  body {
+    background-color: var(--ground);
+    color: var(--ink);
     margin-top: 25px;
     padding: 0;
     /* disables scroll anchoring, which makes the view jump while pages are rendered */
@@ -15,20 +63,9 @@
   body.theme-loaded {
     transition: 0.2s background-color;
   }
-  body[theme="dark"] {
-    background-color: rgb(33, 37, 43);
-  }
-
-  body[theme="sepia"] {
-    background-color: rgb(247, 231, 199);
-  }
 
   * {
     box-sizing: border-box;
-  }
-
-  button {
-    font-size: 1em;
   }
 
   .viewer-ui {
@@ -36,104 +73,158 @@
     z-index: 9999;
   }
 
+  /* the line across the top while the PDF loads */
   #progress-bar {
     position: fixed;
     top: 0;
     left: 0;
-    height: 4px;
-    background-color: #555;
+    height: 2px;
+    background-color: var(--ink);
+    opacity: 0.5;
     transition: 0.2s transform;
     width: 100%;
     transform: translateX(-100%);
   }
 
-  [theme="dark"] #progress-bar {
-    background-color: #999;
-  }
-
-  #page-counter {
+  /* the pills: their contents quiet, forward when the pointer is near (the gutters, viewer.js) or on them; the
+     pill itself stays solid, so the page's edge doesn't show through it */
+  .chip {
     position: fixed;
-    top: 20px;
-    left: 30px;
-    padding: 0.5em 0.75em;
-    background-color: white;
-    border-radius: 5px;
-    transition: 0.2s opacity;
-    box-shadow: 1px 2px 5px 0 rgba(0, 0, 0, 0.15);
+    top: 14px;
+    display: inline-flex;
+    align-items: center;
+    height: 28px;
+    padding: 3px;
+    border-radius: 999px;
+    background: var(--chip);
+    color: var(--muted);
+    box-shadow: inset 0 0 0 1px var(--hairline);
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+    transition: background-color 0.2s, color 0.2s;
+  }
+  .chip > * {
+    opacity: 0.55;
+    transition: opacity 0.15s ease-out;
+  }
+  .chip:hover > *,
+  .chip:focus-within > *,
+  .chip:not(.hidden) > * {
+    opacity: 1;
   }
 
-  [theme="dark"] #page-counter {
-    background-color: rgb(85, 85, 85);
-    color: white;
+  /* the page counter: page [ 1 ] of N, the number in a soft field of its own */
+  #page-counter {
+    left: 14px;
+    padding: 3px 12px;
+    cursor: default;
   }
-
+  #page-counter > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  /* until the first page is known: nothing to count */
+  #page-counter:not(.ready) {
+    visibility: hidden;
+  }
   #page-counter input {
     -webkit-appearance: none;
     appearance: none;
-    background: transparent;
-    margin: 0;
-    padding: 2px 1px;
-    margin: -2px 0;
+    width: 38px;
+    height: 22px;
+    margin: 0 -2px;
+    padding: 0;
     border: none;
-    font: inherit;
-    color: inherit;
-    width: 2.75em;
-    text-align: center;
-    border: 1px #ddd solid;
-  }
-
-  #page-counter.hidden {
-    opacity: 0;
-  }
-
-  #download-button {
-    -webkit-appearance: none;
-    appearance: none;
-    border: none;
-    font-size: 1.5em;
-    height: 2.5em;
-    width: 2.5em;
-    line-height: 2.5em;
-    text-align: center;
-    position: fixed;
-    bottom: 20px;
-    right: 30px;
-    background-color: white;
-    border-radius: 50%;
-    transition: 0.2s opacity;
-    box-shadow: 1px 2px 5px 0 rgba(0, 0, 0, 0.25);
-  }
-
-  [theme="dark"] #download-button {
-    background-color: rgb(85, 85, 85);
-    color: white;
-  }
-
-  #download-button.hidden {
-    opacity: 0;
-  }
-
-  #settings-button {
-    appearance: none;
-    border: none;
+    border-radius: 999px;
     outline: none;
-    background: none;
-    top: 1em !important;
-    right: 1em !important;
+    background: var(--card);
+    color: var(--ink);
+    font: inherit;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    -webkit-user-select: auto;
+    user-select: auto;
+    transition: box-shadow 0.15s, background-color 0.2s;
+  }
+  #page-counter input:focus {
+    box-shadow: inset 0 0 0 1px var(--focus);
+  }
+  #total {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* the look and Download */
+  #pdf-tools {
+    right: 14px;
+    gap: 2px;
+  }
+  #pdf-look {
+    display: inline-flex;
+    gap: 2px;
+  }
+  #pdf-tools button {
+    width: 24px;
+    height: 22px;
+    padding: 0;
+    border: none;
+    border-radius: 999px;
+    outline: none;
+    background: transparent;
+    color: var(--muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: default;
+    transition: background-color 0.15s, color 0.15s;
+  }
+  #pdf-tools button[hidden] {
+    display: none;
+  }
+  #pdf-tools button:hover {
+    background: var(--hover);
+    color: var(--ink);
+  }
+  #pdf-tools button[aria-checked="true"] {
+    background: var(--wash);
+    color: var(--ink);
+  }
+  #pdf-tools button:focus-visible {
+    box-shadow: 0 0 0 2px var(--focus);
+  }
+  #pdf-tools svg {
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    pointer-events: none;
+  }
+  /* a look: its page colour as a dot */
+  #pdf-look button::before {
+    content: "";
+    width: 12px;
+    height: 12px;
     border-radius: 50%;
+    box-shadow: inset 0 0 0 1px rgba(128, 128, 128, 0.5);
   }
-
-  #settings-dropdown {
-    top: 3.75em !important;
+  #pdf-look [data-theme="light"]::before {
+    background: #ffffff;
   }
-
-  [theme="dark"] #settings-button {
-    color: #ddd;
-    text-shadow: 0 0 2px black;
+  #pdf-look [data-theme="sepia"]::before {
+    background: #f7e7c7;
   }
-
-  #settings-button.hidden:not(.force-visible) {
-    opacity: 0;
+  #pdf-look [data-theme="dark"]::before {
+    background: #1c1c1c;
+  }
+  .chip-rule {
+    width: 1px;
+    height: 12px;
+    margin: 0 3px;
+    background: var(--hairline);
   }
 
   .page-container.loading {
@@ -155,18 +246,19 @@
 
   .page {
     position: relative;
-    box-shadow: 0px 0px 15px rgba(50, 50, 50, 0.3);
+    box-shadow: 0 2px 14px var(--page-shadow);
     margin: 15px auto;
-    border: 1px solid #ccc;
+    border: 1px solid var(--page-edge);
     contain: strict;
   }
   body.theme-loaded .page {
     transition: 0.2s filter;
   }
+  /* inverted: the edge and shadow are drawn as they'll be after it, light now for dark then */
   [theme="dark"][data-invert="true"] .page {
     filter: invert(0.9) hue-rotate(180deg);
-    box-shadow: 0px 0px 15px rgba(255, 255, 255, 0.3);
-    border-color: #ddd;
+    box-shadow: none;
+    border-color: #cfcfcf;
   }
   [theme="sepia"] .page {
     filter: sepia(0.8) hue-rotate(-20deg);

@@ -8,6 +8,17 @@ gets its line when it's merged. When a version ships, the section takes its numb
 Mini is built on [Min](https://github.com/minbrowser/min); much of its design and behaviour follows
 Search's. What Mini had at its first version is listed by area under **Mini 1.0** below.
 
+## Unreleased
+
+### Changed
+
+- The PDF viewer is redesigned to match Reader View: the page counter and the look sit in quiet pills at
+  the top corners, solid, their contents coming forward when the pointer is near. The look is three dots
+  (light, sepia, dark), with a toggle beside them to invert the page in dark, and Download beside that; the
+  settings menu and the round Download button, whose icon didn't show, are gone. The page number is a soft
+  field you can click and type in, and it shows from the start rather than only when pointed at. Colours
+  are Mini's own greys, with a warm sepia.
+
 ## Mini 0.1.0-rc.4 (7 December 2026)
 
 ### Changed
