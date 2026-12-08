@@ -10,6 +10,17 @@ Search's. What Mini had at its first version is listed by area under **Mini 1.0*
 
 ## Unreleased
 
+### Changed
+
+- The PDF viewer is redesigned to match Reader View: the page counter and the look sit in quiet pills at
+  the top corners, solid, their contents coming forward when the pointer is near. The look is three dots
+  (light, sepia, dark), with a toggle beside them to invert the page in dark, and Download beside that; the
+  settings menu and the round Download button, whose icon didn't show, are gone. The page number is a soft
+  field you can click and type in, and it shows from the start rather than only when pointed at. Colours
+  are Mini's own greys, with a warm sepia.
+- Settings > Browsing > PDF viewer controls: the pills beside a PDF are dimmed (the default), or hidden
+  entirely until the pointer is near them (or Tab reaches them).
+
 ### Fixed
 
 - Every page of Mini's own has its icon in the tab: Settings, Bookmarks and What's New (new), and the
@@ -195,7 +206,7 @@ Bookmarks of their own, a quieter console, and the audit's fixes.
   menu too), as they do for the bookmarks and extensions popovers.
 - The window opens at the size, and in the place, it was left at last time (maximized, if it was), kept
   as it's resized or moved and as it closes. It always opened at the default size before.
-- Electron 45.6.1 (from 45.3.2), electron-builder 26 and @electron/fuses 2.
+- Electron 45.6.1 (from 45.3.2), electron-builder 26 and `@electron/fuses` 2.
 - The extensions popover lists your extensions at once after starting Mini, before they've all loaded:
   as they were last time, names and icons, then the current list in its place.
 - The bookmarks popover opens at once, the first time too: it no longer waits for every site's icon

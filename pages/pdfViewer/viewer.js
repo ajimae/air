@@ -32,6 +32,8 @@ var pageCounter = {
   update: function () {
     pageCounter.input.value = currentPage + 1
     pageCounter.totalEl.textContent = pageCount
+    // shown from the first page on (viewer.css)
+    pageCounter.container.classList.toggle('ready', currentPage !== null && pageCount > 0)
   }
 }
 
@@ -379,6 +381,8 @@ function updateVisiblePages () {
 
   if (currentPage !== undefined) {
     updateCachedPages(currentPage)
+    // the counter shows it from the start, not only once scrolled or pointed at
+    pageCounter.update()
   }
 }
 
