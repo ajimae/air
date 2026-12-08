@@ -2,6 +2,7 @@
 
 const webviews = require('webviews.js')
 const urlParser = require('util/urlParser.js')
+const settings = require('util/settings/settings.js')
 
 const PDFViewer = {
   url: {
@@ -55,6 +56,30 @@ const PDFViewer = {
   },
   initialize: function () {
     ipc.on('openPDF', PDFViewer.handlePDFOpenEvent)
+
+    // Settings > Browsing > PDF viewer, changed with PDFs already open: they switch to the other viewer
+    let viewer // what it was; listen calls at once with the current value, when no tab is open yet
+    settings.listen('pdfViewer', function (value) {
+      const builtin = value === 'builtin'
+      const changed = viewer !== undefined && viewer !== builtin
+      viewer = builtin
+      if (!changed) return
+      tabs.get().forEach(function (tab) {
+        if (PDFViewer.isPDFViewer(tab.id)) {
+          if (builtin) {
+            const source = urlParser.getSourceURL(tab.url)
+            // a tab not loaded yet (kept from last time) has no view to send: it just gets the address
+            if (webviews.hasViewForTab(tab.id)) webviews.update(tab.id, source)
+            else tabs.update(tab.id, { url: source })
+          }
+        } else if (!builtin && webviews.hasViewForTab(tab.id) && !urlParser.isInternalURL(tab.url) && /^(https?|file):/.test(tab.url)) {
+          // the browser's viewer shows a PDF as a document of that type
+          webviews.callAsync(tab.id, 'executeJavaScript', 'document.contentType', function (err, type) {
+            if (!err && type === 'application/pdf') PDFViewer.handlePDFOpenEvent(null, { url: tab.url, tabId: tab.id })
+          })
+        }
+      })
+    })
 
     // This is a defense-in-depth measure to prevent content inside the viewer page from manipulating the url query parma
     // Without this, if content from origin A escaped the sandbox, it could rewrite the param to origin B, and then fetch cross-origin content from that origin
