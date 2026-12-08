@@ -1,34 +1,20 @@
-var settingsButton = document.getElementById('settings-button')
-var settingsDropdown = document.getElementById('settings-dropdown')
-var invertSection = document.getElementById('invert-pdf-section')
-var invertCheckbox = document.getElementById('invert-pdf-checkbox')
+var invertButton = document.getElementById('invert-pdf-button')
 
-settingsButton.addEventListener('click', function () {
-  settingsDropdown.hidden = !settingsDropdown.hidden
-  if (settingsDropdown.hidden) {
-    settingsButton.classList.remove('force-visible')
-  } else {
-    settingsButton.classList.add('force-visible')
-  }
-})
-
-document.addEventListener('click', function (e) {
-  if (!settingsDropdown.contains(e.target) && e.target !== settingsButton) {
-    settingsDropdown.hidden = true
-    settingsButton.classList.remove('force-visible')
-  }
+// Settings > Browsing > PDF viewer controls: dimmed (the default), or hidden until the pointer is near them
+settings.listen('pdfControls', function (value) {
+  document.body.setAttribute('data-controls', value === 'hidden' ? 'hidden' : 'dimmed')
 })
 
 // Most of this is similar to readerThemeSelector
 
 var metaThemeElement = document.getElementById('meta-theme')
 
-var themeSelectors = document.querySelectorAll('.theme-circle')
+var themeSelectors = document.querySelectorAll('#pdf-look button')
 
 var metaThemeValues = {
-  light: '#fff',
-  dark: 'rgb(36, 41, 47)',
-  sepia: 'rgb(247, 231, 199)'
+  light: '#f1f1f1',
+  dark: '#1c1c1c',
+  sepia: '#f7e7c7'
 }
 
 function isNight () {
@@ -50,18 +36,15 @@ themeSelectors.forEach(function (el) {
 
 function setViewerTheme (theme) {
   themeSelectors.forEach(function (el) {
-    if (el.getAttribute('data-theme') === theme) {
-      el.classList.add('selected')
-    } else {
-      el.classList.remove('selected')
-    }
+    el.setAttribute('aria-checked', el.getAttribute('data-theme') === theme)
   })
 
   metaThemeElement.content = metaThemeValues[theme]
 
   document.body.setAttribute('theme', theme)
 
-  invertSection.hidden = !(theme === 'dark')
+  // inverting the page is for the dark look only
+  invertButton.hidden = theme !== 'dark'
 
   setTimeout(function() {
     document.body.classList.add('theme-loaded')
@@ -89,11 +72,13 @@ function initializeViewerTheme() {
 initializeViewerTheme()
 
 settings.get('PDFInvertColors', function (value) {
-  invertCheckbox.checked = (value === true)
+  invertButton.setAttribute('aria-checked', value === true)
   document.body.setAttribute('data-invert', value || false)
 })
 
-invertCheckbox.addEventListener('click', function (e) {
-  settings.set('PDFInvertColors', this.checked)
-  document.body.setAttribute('data-invert', this.checked)
+invertButton.addEventListener('click', function () {
+  var invert = this.getAttribute('aria-checked') !== 'true'
+  this.setAttribute('aria-checked', invert)
+  settings.set('PDFInvertColors', invert)
+  document.body.setAttribute('data-invert', invert)
 })
