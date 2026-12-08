@@ -1,7 +1,8 @@
 /*
-A site's menu, as Search has it: a right-click on the tab (with the tab's own items in it).
-The site and whether the connection is secure; Copy Address; Print; Zoom; Block Ads and Trackers; Site
-Permissions (Camera, Microphone, Location, Notifications: Ask, Allow or Deny, for the site, kept in
+A site's menu, as Search's site card (SiteCard.swift): opened by the tab's Site Information…
+(js/navbar/tabContextMenu.js), under the tab.
+The site, and whether the connection is secure; Copy Address, Share…; Print; Zoom; Block Ads and Trackers;
+Site Permissions (Camera, Microphone, Location, Notifications: Ask, Allow or Deny, for the site, kept in
 settings and used by main/permissionManager.js); Developer Tools.
 */
 
@@ -69,7 +70,16 @@ async function open (tabId, x, y) {
       click: function () {
         ipc.send('clipboardWriteItem', { 'text/plain': address })
       }
-    },
+    }
+  ]
+  if (window.platformType === 'mac' && web) {
+    actions.push({
+      label: l('tabMenuShare'),
+      click: () => setTimeout(() => ipc.send('shareURL', { url: address, x: x, y: y }), 0)
+    })
+  }
+
+  const printing = [
     {
       label: l('siteMenuPrint'),
       accelerator: 'CmdOrCtrl+P',
@@ -135,13 +145,8 @@ async function open (tabId, x, y) {
     }
   ]
 
-  // Open in Split View, Remove from Split View (js/splitView.js)
-  const split = require('splitView.js').menuItems(tabId)
-
-  // the tab's own: duplicate, a window of its own, Reader View, reload (js/navbar/tabContextMenu.js)
-  const tabItems = require('navbar/tabContextMenu.js').items(tabId)
-
-  remoteMenu.open([header, actions].concat(split.length ? [split] : []).concat([tabItems, site, tools]), Math.round(x), Math.round(y))
+  // as Search's card: the site, its connection, Copy Address and Share… together; then the rest
+  remoteMenu.open([header.concat(actions), printing.concat(site, tools)], Math.round(x), Math.round(y))
 }
 
 module.exports = { open }

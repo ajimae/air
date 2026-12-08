@@ -489,7 +489,20 @@
     "appMenuQuit": "Quit %n",
     "appMenuBringToFront": "Bring All to Front",
     /* Tab menu */
-    "tabMenuNewWindow": "Move Tab to New Window",
+    "tabMenuNewWindow": "Move to New Window",
+    /* the tab's menu, as Search's (js/navbar/tabContextMenu.js) */
+    "tabMenuMoveToTask": "Move to Task",
+    "tabMenuNewTask": "New Task…",
+    "tabMenuSiteInformation": "Site Information…",
+    "tabMenuShare": "Share…",
+    "tabMenuMute": "Mute Tab",
+    "tabMenuUnmute": "Unmute Tab",
+    "tabMenuSleep": "Put to Sleep",
+    "tabMenuClose": "Close Tab",
+    "tabMenuCloseOthers": "Close Other Tabs",
+    "tabMenuCloseLeft": "Close Tabs to the Left",
+    "tabMenuCloseRight": "Close Tabs to the Right",
+    "tabMenuReopenClosed": "Reopen Closed Tab",
     "tabMenuReload": "Reload",
     /* PDF Viewer */
     "PDFInvertPage": "Invert page colors",
@@ -750,6 +763,11 @@
     "generatePassword": "Generate Password",
     /* Password viewer */
     "savedPasswordsHeading": "Saved passwords",
+    "savedPasswordsAdd": "Add password",
+    "savedPasswordsSitePlaceholder": "Site, e.g. example.com",
+    "savedPasswordsUsernamePlaceholder": "Username",
+    "savedPasswordsPasswordPlaceholder": "Password",
+    "savedPasswordsSave": "Save",
     "savedPasswordsEmpty": "No saved passwords.",
     "savedPasswordsNeverSavedLabel": "Never saved",
     "deletePassword": "Delete password for %s?",

@@ -170,8 +170,8 @@ const tabBar = {
       }
     })
 
-    // a right-click: one menu. On one of several picked tabs, theirs (js/tabSelection.js); on a page, the
-    // site's menu with the tab's own in it; on an empty tab, the tab's own
+    // a right-click: one menu. On one of several picked tabs, theirs (js/tabSelection.js); otherwise the
+    // tab's own, as Search's (its Site Information… opens the site's menu)
     tabEl.addEventListener('contextmenu', function (e) {
       const tab = tabs.get(data.id)
       if (!tab) {
@@ -182,9 +182,6 @@ const tabBar = {
       const tabSelection = require('tabSelection.js')
       if (tabSelection.isPicked(data.id) && tabSelection.count() > 1) {
         tabSelection.menu(data.id, e.clientX, e.clientY)
-      } else if (tab.url) {
-        tabSelection.clear()
-        require('navbar/siteMenu.js').open(data.id, e.clientX, e.clientY)
       } else {
         tabSelection.clear()
         require('navbar/tabContextMenu.js').show(data.id, e.clientX, e.clientY)

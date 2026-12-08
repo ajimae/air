@@ -12,6 +12,7 @@ const passwordViewer = {
   closeButton: document.querySelector('#password-viewer .modal-close-button'),
   exportButton: document.getElementById('password-viewer-export'),
   importButton: document.getElementById('password-viewer-import'),
+  addButton: document.getElementById('password-viewer-add'),
   createCredentialListElement: function (credential) {
     var container = document.createElement('div')
 
@@ -124,6 +125,99 @@ const passwordViewer = {
       })
     })
   },
+  /*
+  A password added by hand, for a site you name: a row at the top of the list with the site, the username
+  and the password to fill in, then Save (or Return) and Cancel (or Esc). The site is kept as a login
+  saved on it would be (passwordUrlUtils.getSavedKeyForUrl): "https://www.example.com/login" and
+  "example.com" are both example.com.
+  */
+  addCredential: function () {
+    const existing = passwordViewer.listContainer.querySelector('.password-viewer-new')
+    if (existing) {
+      existing.querySelector('input').focus()
+      return
+    }
+    const row = document.createElement('div')
+    row.className = 'password-viewer-new'
+
+    const field = function (type, placeholder) {
+      const input = document.createElement('input')
+      input.type = type
+      input.placeholder = placeholder
+      input.spellcheck = false
+      input.autocomplete = 'off'
+      row.appendChild(input)
+      return input
+    }
+    const site = field('text', l('savedPasswordsSitePlaceholder'))
+    site.className = 'domain-name'
+    const username = field('text', l('savedPasswordsUsernamePlaceholder'))
+    const password = field('password', l('savedPasswordsPasswordPlaceholder'))
+
+    const save = document.createElement('button')
+    save.className = 'i carbon:checkmark'
+    save.title = l('savedPasswordsSave')
+    const cancel = document.createElement('button')
+    cancel.className = 'i carbon:close'
+    cancel.title = l('newTaskDialogCancel')
+    row.append(save, cancel)
+
+    const domainOf = function (text) {
+      text = text.trim()
+      if (!text) return null
+      try {
+        const url = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(text) ? text : 'https://' + text)
+        return url.hostname ? require('passwordManager/passwordUrlUtils.js').getSavedKeyForUrl(url) : null
+      } catch (e) {
+        return null
+      }
+    }
+    const check = function () {
+      const ok = !!domainOf(site.value) && !!password.value
+      save.disabled = !ok
+      site.classList.toggle('invalid', !!site.value.trim() && !domainOf(site.value))
+      return ok
+    }
+    const done = function () {
+      row.remove()
+      passwordViewer._updatePasswordListFooter()
+    }
+    const commit = function () {
+      if (!check()) {
+        ;(domainOf(site.value) ? password : site).focus()
+        return
+      }
+      const domain = domainOf(site.value)
+      PasswordManagers.getConfiguredPasswordManager().then(async function (manager) {
+        if (!manager || !manager.saveCredential) {
+          return
+        }
+        await manager.saveCredential(domain, username.value, password.value)
+        // the list again, with it in its place among the others
+        passwordViewer._renderPasswordList(await manager.getAllCredentials())
+      })
+    }
+    ;[site, password].forEach(input => input.addEventListener('input', check))
+    row.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') {
+        e.preventDefault()
+        commit()
+      } else if (e.key === 'Escape') {
+        // the row, not the whole window
+        e.preventDefault()
+        e.stopPropagation()
+        done()
+      }
+    })
+    save.addEventListener('click', commit)
+    cancel.addEventListener('click', done)
+    check()
+
+    passwordViewer.listContainer.prepend(row)
+    passwordViewer.emptyHeading.hidden = true
+    passwordViewer.listContainer.scrollTop = 0
+    site.focus()
+  },
   importCredentials: async function () {
     PasswordManagers.getConfiguredPasswordManager().then(async function (manager) {
       if (!manager.importCredentials || !manager.getAllCredentials) {
@@ -205,6 +299,7 @@ const passwordViewer = {
   initialize: function () {
     passwordViewer.exportButton.addEventListener('click', passwordViewer.exportCredentials)
     passwordViewer.importButton.addEventListener('click', passwordViewer.importCredentials)
+    passwordViewer.addButton.addEventListener('click', passwordViewer.addCredential)
     passwordViewer.closeButton.addEventListener('click', passwordViewer.hide)
     webviews.bindIPC('showCredentialList', function () {
       passwordViewer.show()

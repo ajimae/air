@@ -48,7 +48,7 @@ class Keychain {
   }
 
   saveCredential (domain, username, password) {
-    ipcRenderer.invoke('credentialStoreSetPassword', { domain, username, password })
+    return ipcRenderer.invoke('credentialStoreSetPassword', { domain, username, password })
   }
 
   deleteCredential (domain, username) {

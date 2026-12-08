@@ -122,3 +122,21 @@ function menuFavicon (url) {
 ipc.handle('menuFavicons', function (e, urls) {
   return Promise.all((urls || []).slice(0, 60).map(url => url ? menuFavicon(url) : null))
 })
+
+/*
+Share… (the tab's menu, the site's menu: js/navbar/tabContextMenu.js, js/navbar/siteMenu.js), as Search's:
+macOS's own share menu for the page's address, where the pointer is. Nothing elsewhere: there's no such
+menu on Windows or Linux, and those items aren't offered there.
+*/
+ipc.on('shareURL', function (e, data) {
+  if (process.platform !== 'darwin' || !electron.ShareMenu || !data || typeof data.url !== 'string') {
+    return
+  }
+  const win = windows.windowFromContents(e.sender)?.win
+  if (!win) {
+    return
+  }
+  const menu = new electron.ShareMenu({ urls: [data.url] })
+  const at = Number.isFinite(data.x) && Number.isFinite(data.y) ? { x: Math.round(data.x), y: Math.round(data.y) } : {}
+  menu.popup(Object.assign({ window: win }, at))
+})
