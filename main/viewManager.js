@@ -288,6 +288,18 @@ function createView (existingViewId, id, webPreferences, boundsString, events) {
   */
   view.webContents.on('will-redirect', handleExternalProtocol)
 
+  // a PDF file on this computer (a web one is caught by its headers, main/download.js): Mini's viewer,
+  // unless Settings > Browsing > PDF viewer is the browser's own
+  view.webContents.on('did-start-navigation', function (event) {
+    if (event.isMainFrame && !event.isSameDocument && event.url.startsWith('file://') && /\.pdf$/i.test(event.url.split(/[?#]/)[0]) && settings.get('pdfViewer') !== 'builtin') {
+      const win = getWindowFromViewContents(view.webContents)
+      if (win) {
+        view.webContents.stop()
+        sendIPCToWindow(win, 'openPDF', { url: event.url, tabId: id })
+      }
+    }
+  })
+
   /*
   the JS setting can only be set when the view is created, so swap the view on navigation if the setting value changed
   This can occur if the user manually changed the setting, or if we are navigating between an internal page (always gets JS)

@@ -329,6 +329,20 @@ tabMarkRadios.forEach(function (radio) {
   })
 })
 
+/* which PDF viewer: Mini's own, or the browser's built-in one */
+
+var pdfViewerRadios = Array.from(document.querySelectorAll('input[name=pdfViewer]'))
+settings.get('pdfViewer', function (value) {
+  pdfViewerRadios.forEach(function (radio) {
+    radio.checked = radio.value === (value === 'builtin' ? 'builtin' : 'mini')
+  })
+})
+pdfViewerRadios.forEach(function (radio) {
+  radio.addEventListener('change', function () {
+    if (this.checked) { settings.set('pdfViewer', this.value) }
+  })
+})
+
 /* the PDF viewer's page counter and look: dimmed beside the page, or hidden until the pointer is near */
 
 var pdfControlsRadios = Array.from(document.querySelectorAll('input[name=pdfControls]'))
