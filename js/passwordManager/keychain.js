@@ -27,32 +27,49 @@ class Keychain {
     return true
   }
 
-  async getSuggestions (domain) {
-    // the logins saved for this host first, then those saved elsewhere on the same site
+  // the logins saved for this host first, then those saved elsewhere on the same site
+  matching (list, domain) {
     const site = passwordUrlUtils.siteOf(domain)
-    return ipcRenderer.invoke('credentialStoreGetCredentials').then(function (results) {
-      return results
-        .filter(function (result) {
-          return result.domain === domain || passwordUrlUtils.siteOf(result.domain) === site
-        })
-        .sort(function (a, b) {
-          return (b.domain === domain) - (a.domain === domain)
-        })
-        .map(function (result) {
-          return {
-            ...result,
-            manager: 'Keychain'
-          }
-        })
-    })
+    return list
+      .filter(result => result.domain === domain || passwordUrlUtils.siteOf(result.domain) === site)
+      .sort((a, b) => (b.domain === domain) - (a.domain === domain))
+      .map(result => ({ ...result, manager: 'Keychain' }))
+  }
+
+  /*
+  A site's logins without their passwords (main/keychainService.js keeps which there are beside the file),
+  so offering them reads nothing from the keychain: each password is read only once its login is chosen
+  (getPassword). null while that isn't known without reading the file (before it's first listed).
+  */
+  async getLogins (domain) {
+    const list = await ipcRenderer.invoke('credentialStoreGetLogins')
+    return list ? this.matching(list, domain) : null
+  }
+
+  getPassword (domain, username) {
+    return ipcRenderer.invoke('credentialStoreGetPassword', { domain, username })
+  }
+
+  hasLogin (domain, username, password) {
+    return ipcRenderer.invoke('credentialStoreHasLogin', { domain, username, password })
+  }
+
+  // Touch ID (where the Mac has it) before a password is shown or filled; a minute's grace per site
+  prove (site, reason) {
+    return ipcRenderer.invoke('credentialStoreProve', { site, reason })
+  }
+
+  // every login for the site, with passwords: reads the file
+  async getSuggestions (domain) {
+    return this.matching(await ipcRenderer.invoke('credentialStoreGetCredentials'), domain)
   }
 
   saveCredential (domain, username, password) {
-    ipcRenderer.invoke('credentialStoreSetPassword', { domain, username, password })
+    return ipcRenderer.invoke('credentialStoreSetPassword', { domain, username, password })
   }
 
   deleteCredential (domain, username) {
-    ipcRenderer.invoke('credentialStoreDeletePassword', { domain, username })
+    return ipcRenderer.invoke('credentialStoreDeletePassword', { domain, username })
   }
 
   async importCredentials (fileContents) {

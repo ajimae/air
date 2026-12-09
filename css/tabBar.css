@@ -438,7 +438,10 @@ body.tabs-top #navbar {
   flex-direction: row;
   align-items: center;
   border-right: none;
-  border-bottom: 1px solid var(--hairline);
+  /* as Search's strip: the page's white, and a solid hairline under it (Palette.hairline, 0.91 · 0.20);
+     Settings › Line under the tab bar hides it (css/barOptions.css) */
+  background: var(--ground);
+  border-bottom: 0.8px solid var(--strip-edge);
   -webkit-app-region: drag;
 }
 /* room for the window's buttons, with a clear gap after them before the task's icon */
@@ -793,6 +796,62 @@ body.creating-task #tabs {
 .new-task-inline-button.primary:hover {
   opacity: 0.88;
 }
+/* Signed in / Signed out: two segments, a white thumb sliding under the chosen one (restored: an audit
+   took these for the old name sheet's alone, and the switch was left as two bare words) */
+.name-sheet-segments {
+  position: relative;
+  display: flex;
+  padding: 2px;
+  border-radius: 9px;
+  background: var(--tile);
+}
+.name-sheet-thumb {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: 2px;
+  width: calc(50% - 2px);
+  border-radius: 7px;
+  background: var(--ground);
+  box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.08), 0 1px 3px rgba(0, 0, 0, 0.1);
+  pointer-events: none;
+  transition: transform 0.26s cubic-bezier(0.3, 0.7, 0.2, 1.05);
+}
+.name-sheet-segments.second .name-sheet-thumb {
+  transform: translateX(100%);
+}
+.dark-mode .name-sheet-thumb {
+  background: rgba(255, 255, 255, 0.14);
+}
+.name-sheet-segment {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 26px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 12.5px !important;
+  white-space: nowrap;
+  outline: none;
+  -webkit-app-region: no-drag;
+  transition: color 0.2s;
+}
+.name-sheet-segment:hover,
+.name-sheet-segment.selected {
+  color: var(--ink);
+}
+.name-sheet-segment:active {
+  transform: scale(0.97);
+  transition: color 0.2s, transform 0.08s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .name-sheet-thumb {
+    transition: none;
+  }
+}
 .new-task-inline .name-sheet-segments {
   margin: 0;
 }
@@ -889,13 +948,13 @@ body.tabs-top .new-task-inline-icon .fine-icon {
 }
 body.tabs-top .new-task-inline-field {
   flex: none;
-  width: 240px;
+  width: 170px;
   height: 28px;
   padding: 0 10px;
 }
 body.tabs-top .new-task-inline .name-sheet-segments {
   flex: none;
-  width: 220px;
+  width: 156px;
   padding: 2px;
 }
 body.tabs-top .new-task-inline .name-sheet-segment {
@@ -1774,6 +1833,7 @@ where the rows scroll, so the lens never shows over the buttons round them.
 /* the tab it's going to waits with no ground of its own, and no tab's ground fades while it moves */
 .tab-item.lens-landing::before {
   background: transparent !important;
+  border-color: transparent !important;
   box-shadow: none !important;
 }
 body.tab-lens-moving .tab-item::before {

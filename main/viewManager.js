@@ -401,11 +401,21 @@ function setBounds (id, bounds, animate) {
     pageChrome.corners(viewMap[id])
     if (animate) {
       pageChrome.animateBounds(viewMap[id], bounds)
+      // where the page ends up
+      setTimeout(() => findBarFollows(id), 240)
       return
     }
     clearInterval(pageChrome.tweens.get(viewMap[id]))
     viewMap[id].setBounds(bounds)
+    findBarFollows(id)
   }
+}
+
+// Find in Page's card moves with the page it's over (main/miniFindBar.js)
+function findBarFollows (id) {
+  if (!miniFindBar.views.size || !viewMap[id]) return
+  const win = getWindowFromViewContents(viewMap[id].webContents)
+  if (win && windows.getState(win).selectedView === id) miniFindBar.place(win)
 }
 
 function focusView (id) {

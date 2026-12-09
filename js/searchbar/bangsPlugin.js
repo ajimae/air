@@ -22,6 +22,18 @@ function registerCustomBang (data) {
   })
 }
 
+// the ones made in Settings (js/searchbar/userBangs.js): all replaced whenever they change, after Mini's own
+function setUserBangs (list) {
+  customBangs = customBangs.filter(item => !item.isUser)
+  list.forEach(function (data) {
+    if (customBangs.some(item => item.phrase === data.phrase)) {
+      return
+    }
+    registerCustomBang(data)
+    customBangs[customBangs.length - 1].isUser = true
+  })
+}
+
 function searchCustomBangs (text) {
   return customBangs.filter(function (item) {
     return item.phrase.indexOf(text) === 0
@@ -126,7 +138,8 @@ function showBangSearchResults (text, results, input, inputFlags, limit = 5) {
     var data = {
       icon: commandIcons[result.phrase] || result.icon,
       iconImage: result.image,
-      title: sentenceCase(result.snippet),
+      // your own words as you wrote them
+      title: result.isUser ? result.snippet : sentenceCase(result.snippet),
       secondaryText: result.phrase,
       classList: ['command-item'],
       fakeFocus: text !== '!' && idx === 0
@@ -224,4 +237,4 @@ function initialize () {
   })
 }
 
-module.exports = { initialize, registerCustomBang }
+module.exports = { initialize, registerCustomBang, setUserBangs }

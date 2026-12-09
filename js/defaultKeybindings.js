@@ -72,7 +72,7 @@ const defaultKeybindings = {
     })
 
     keybindings.defineShortcut('closeTab', function (e) {
-      browserUI.closeTab(tabs.getSelected())
+      browserUI.closeTabByUser(tabs.getSelected())
     }, { contexts: ['default'] })
 
     keybindings.defineShortcut('moveTabLeft', function (e) {
@@ -188,7 +188,7 @@ const defaultKeybindings = {
     })
 
     keybindings.defineShortcut('switchToNextTask', function (d) {
-      const taskSwitchList = tasks.filter(t => !tasks.isCollapsed(t.id))
+      const taskSwitchList = tasks.inWindow().filter(t => !tasks.isCollapsed(t.id))
 
       const currentTaskIdx = taskSwitchList.findIndex(t => t.id === tasks.getSelected().id)
 
@@ -197,7 +197,7 @@ const defaultKeybindings = {
     })
 
     keybindings.defineShortcut('switchToPreviousTask', function (d) {
-      const taskSwitchList = tasks.filter(t => !tasks.isCollapsed(t.id))
+      const taskSwitchList = tasks.inWindow().filter(t => !tasks.isCollapsed(t.id))
 
       const currentTaskIdx = taskSwitchList.findIndex(t => t.id === tasks.getSelected().id)
       const taskCount = taskSwitchList.length
@@ -211,7 +211,7 @@ const defaultKeybindings = {
     for (var t = 1; t < 10 && window.platformType === 'mac'; t++) {
       (function (t) {
         keybindings.defineShortcut({ keys: 'ctrl+' + t }, function () {
-          var task = tasks.byIndex(t - 1)
+          var task = tasks.inWindow()[t - 1]
           if (task && task.id !== tasks.getSelected().id) {
             browserUI.switchToTask(task.id)
           }
@@ -224,7 +224,7 @@ const defaultKeybindings = {
     for (var i = 1; i < 10; i++) {
       (function (i) {
         keybindings.defineShortcut({ keys: 'shift+option+mod+' + i }, function (e) {
-          const taskSwitchList = tasks.filter(t => !tasks.isCollapsed(t.id))
+          const taskSwitchList = tasks.inWindow().filter(t => !tasks.isCollapsed(t.id))
           if (taskSwitchList[i - 1]) {
             browserUI.switchToTask(taskSwitchList[i - 1].id)
           }

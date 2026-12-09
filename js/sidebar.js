@@ -23,9 +23,10 @@ With the tabs folded away, the page takes the whole window, edge to edge, as Sea
 The page itself says when the pointer gets to its top or left edge (js/preload/default.js),
 and the tabs come out over it: with them, the traffic lights and the place to drag the window by.
 */
-// how long the pointer rests at the edge before the tabs come: the top edge is crossed
-// on every trip to the menu bar, so it waits longer (as Search's strip does)
-const peekDelay = { side: 60, top: 220 }
+// how long the pointer rests at the edge before the tabs come: the top edge is crossed on every
+// trip to the menu bar or the tabs of the window behind, so it waits a quarter of a second there, and the
+// pointer must still be at it then (a quick pass over it brings nothing)
+const peekDelay = { side: 60, top: 250 }
 // while the tabs are out: how often the pointer is looked at, how far around them still counts
 // as on them (and how far past the window's edge), and how long it must be away before they go
 const pointerCheckInterval = 100
@@ -288,6 +289,14 @@ const sidebar = {
   awaySince: null,
   pointerEdge: null,
   // the pointer is at an edge (or has left it): arm or disarm the tabs coming out
+  // which edge a point Mini reports (main/main.js, pointerInWindow) is at: just past the top (into the
+  // menu bar, the window flush under it) counts as the top
+  edgeAt: function (p) {
+    if (!p || p.x < 0 || p.x > p.width || p.y > p.height || p.y < -40) {
+      return null
+    }
+    return p.y <= 8 ? 'top' : (p.x <= 6 ? 'left' : (p.x >= p.width - 7 ? 'right' : null))
+  },
   pointerAt: function (edge) {
     sidebar.pointerEdge = edge
     if (!sidebar.folded || sidebar.peeking || sidebar.animating) {
@@ -302,10 +311,25 @@ const sidebar = {
     if (sidebar.peekTimer) {
       return
     }
-    sidebar.peekTimer = setTimeout(function () {
+    const timer = setTimeout(async function () {
+      if (sidebar.peekTimer !== timer) return
+      if (sidebar.layout === 'top') {
+        // still resting there? Mini knows where the pointer is even when nothing reported it leaving
+        let p = null
+        try {
+          p = await ipc.invoke('pointerInWindow')
+        } catch (e) {}
+        if (sidebar.peekTimer !== timer) return
+        // (the window not in front: Mini isn't told, and the page's word for it is taken)
+        if (p ? sidebar.edgeAt(p) !== 'top' : sidebar.pointerEdge !== 'top') {
+          sidebar.peekTimer = null
+          return
+        }
+      }
       sidebar.peekTimer = null
       sidebar.startPeek()
     }, peekDelay[sidebar.layout === 'top' ? 'top' : 'side'])
+    sidebar.peekTimer = timer
   },
   /*
   Out: the browser UI goes above the live page, transparent everywhere but the tabs, and the tabs
@@ -435,6 +459,36 @@ const sidebar = {
       }
     }, { passive: true })
 
+    /*
+    And from Mini itself, where the pointer is in the window (main/main.js, pointerInWindow): a page that never
+    loaded (a download, opened in a tab) reports nothing, and covers the browser's own edges above, so the
+    tabs stayed away. Asked a few times a second, only while they're folded away and the window is in front;
+    an edge counts as above, and the pointer just past the top (into the menu bar) is leaving through it.
+    */
+    let polledEdge = null
+    setInterval(async function () {
+      if (!sidebar.folded || sidebar.peeking) {
+        polledEdge = null
+        return
+      }
+      let p = null
+      try {
+        p = await ipc.invoke('pointerInWindow')
+      } catch (e) {}
+      if (!p) {
+        return
+      }
+      // off every edge, out of the window included: a pass over the edge on the way out brings nothing
+      const edge = sidebar.edgeAt(p)
+      if (edge) {
+        polledEdge = edge
+        sidebar.pointerAt(edge)
+      } else if (polledEdge) {
+        polledEdge = null
+        sidebar.pointerAt(null)
+      }
+    }, 150)
+
     // with the UI above the page, a click or a scroll anywhere off the tabs is meant for the page: put them
     // away (not one on a popover opened from them: scrolling the bookmarks, say)
     function offTabs (e) {
@@ -468,13 +522,13 @@ const sidebar = {
   openTaskMenu: async function (anchor) {
     const taskIcons = require('util/taskIcons.js')
     const remoteMenu = require('remoteMenuRenderer.js')
-    const items = await Promise.all(tasks.map(async function (task, index) {
+    const items = await Promise.all(tasks.inWindow().map(async function (task, index) {
       return {
         label: tasks.nameOf(task),
         sublabel: task.signedOut ? l('taskSignedOut') : undefined,
         type: 'checkbox',
         checked: task.id === tasks.getSelected().id,
-        icon: await sidebar.menuIcon(taskIcons.iconOf(task, index)),
+        icon: await sidebar.menuIcon(taskIcons.iconOf(task, tasks.getIndex(task.id))),
         // ^1 to ^9: the first nine, by their place in the list (js/defaultKeybindings.js)
         // (macOS: elsewhere Control+number is already the tabs')
         accelerator: index < 9 && window.platformType === 'mac' ? 'Ctrl+' + (index + 1) : undefined,
@@ -499,8 +553,15 @@ const sidebar = {
         }
       }
     }))
-    // this task: renamed, its icon changed, or closed (any, Mini too, while another is left)
+    // a new task, then this one: renamed, its icon changed, or closed (any, Mini too, while another is left)
     const thisTask = [
+      {
+        label: l('newTask') + '…',
+        click: function () {
+          // as the menu bar's New Task does
+          ipc.emit('addTask')
+        }
+      },
       {
         label: l('taskMenuRename').replace('%s', currentName),
         click: function () {
@@ -512,7 +573,7 @@ const sidebar = {
       },
       { label: l('taskMenuIcon'), submenu: iconItems }
     ]
-    if (tasks.getLength() > 1) {
+    if (tasks.inWindow().length > 1) {
       thisTask.push({
         // "…" when closing it asks first (a page open in it), as Search's Delete “…”…
         label: l('taskMenuClose').replace('%s', currentName) + (browserUI.openPagesIn(current.id).length > 0 ? '…' : ''),
@@ -529,13 +590,6 @@ const sidebar = {
     const x = Math.round(atFoot ? r.left - 22 : r.left)
     const y = Math.round(atFoot ? r.top + r.height / 2 - 11 : r.bottom + 4)
     remoteMenu.open([items, thisTask, [
-      {
-        label: l('newTask') + '…',
-        click: function () {
-          // as the menu bar's New Task does
-          ipc.emit('addTask')
-        }
-      },
       {
         // always asks first
         label: l('closeAllTasks') + '…',

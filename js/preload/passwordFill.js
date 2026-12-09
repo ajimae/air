@@ -4,7 +4,9 @@ Logins saved in Mini, offered on the pages they belong to.
 Once a page has a login form (an email or username field and a password field, in the page as it
 loaded or added later, as most sites' own scripts do), its saved logins are looked up ('password-
 autofill', automatic). If there are any, focusing either field shows them in a list under it, as
-Safari does; choosing one fills both fields. Nothing shows when nothing is saved.
+Safari does; choosing one fills both fields. Nothing shows when nothing is saved. Mini's own logins come
+without their passwords: the one chosen is asked for then ('password-autofill-fill'), so a page loading never
+reads the keychain (main/keychainService.js).
 
 The key button in a focused login field, and the fill-password shortcut, ask for them too (and may
 unlock a password manager to do so): one saved login is filled straight away, several are listed.
@@ -281,8 +283,13 @@ function addFocusListener (element, credentials) {
     suggestionItem.addEventListener('mousedown', function (e) {
       if (!e.isTrusted) return
       e.preventDefault()
-      fillCredentials(cred)
       removeAutocompleteList()
+      // Mini's own logins come without their passwords: asked for now it's chosen ('password-autofill-fill-result')
+      if (cred.password === undefined) {
+        ipc.send('password-autofill-fill', { domain: cred.domain, username: cred.username })
+        return
+      }
+      fillCredentials(cred)
       const passwordField = getBestPasswordField()
       if (passwordField) {
         passwordField.focus()
@@ -428,6 +435,18 @@ ipc.on('password-autofill-match', (event, data) => {
       addFocusListener(firstField, data.credentials)
       firstField.focus()
     }
+  }
+})
+
+// the password for a login chosen from the list
+ipc.on('password-autofill-fill-result', (event, data) => {
+  if (!data || data.hostname !== window.location.hostname) {
+    return
+  }
+  fillCredentials({ username: data.username, password: data.password })
+  const passwordField = getBestPasswordField()
+  if (passwordField) {
+    passwordField.focus()
   }
 })
 

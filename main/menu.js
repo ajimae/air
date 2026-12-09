@@ -134,6 +134,13 @@ function buildAppMenu (options = {}) {
               type: 'separator'
             },
             preferencesAction,
+            // the mini command in Terminal (main/miniCommand.js); only for an installed Mini, not one being developed
+            ...(app.isPackaged ? [{
+              label: l('appMenuInstallCommand'),
+              click: function (item, window) {
+                miniCommand.ask(window)
+              }
+            }] : []),
             {
               label: 'Services',
               role: 'services',

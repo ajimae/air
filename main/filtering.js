@@ -78,34 +78,112 @@ var electronABPElementTypeMap = {
 var parser = require('./ext/abp-filter-parser-modified/abp-filter-parser.js')
 var parsedFilterData = {}
 
+/*
+customFilters.txt, in Mini's data folder: your own Adblock Plus filters, as Min's
+(https://github.com/minbrowser/min/wiki/Content-blocking-settings), one a line, ! for a note. Blocking rules
+(||ads.example.com^, @@ exceptions) join the lists here; hiding rules (example.com##.banner) join
+main/cosmeticFiltering.js's. Saved changes apply at once: the folder is watched, and the lists read again.
+Settings › Privacy › Content blocking › Custom filters makes the file, opens it, and says what's in it
+(the customFiltersInfo setting, as filteringBlockedCount is shown there).
+*/
+const customFilters = {
+  path: path.join(app.getPath('userData'), 'customFilters.txt'),
+  template: [
+    '! Mini custom filters: one Adblock Plus filter a line (https://adblockplus.org/filter-cheatsheet).',
+    '! Saved changes apply at once, wherever blocking is on (Settings › Privacy › Content blocking).',
+    '! Lines starting with ! are notes, and do nothing. Some examples:',
+    '!',
+    '!   ||ads.example.com^              block everything from ads.example.com',
+    '!   ||example.com/banners/*         block addresses that start like this',
+    '!   @@||cdn.example.com^            never block cdn.example.com',
+    '!   example.com##.sticky-banner     hide .sticky-banner on example.com',
+    '!   ##.cookie-wall                  hide .cookie-wall on every site',
+    '!',
+    '! Not supported: regular expressions (/…/), and * together with | or ||.',
+    ''
+  ].join('\n'),
+  text: '',
+  // what's in it: rules (not notes), how many hide parts of pages
+  describe: function (text, exists) {
+    const rules = text.split('\n').map(line => line.trim()).filter(line => line && !line.startsWith('!') && !line.startsWith('['))
+    const hiding = rules.filter(line => /#@?#/.test(line)).length
+    return { exists: exists, rules: rules.length, blocking: rules.length - hiding, hiding: hiding, updated: Date.now() }
+  },
+  read: function () {
+    let text = ''
+    let exists = false
+    try {
+      text = fs.readFileSync(customFilters.path, 'utf8')
+      exists = true
+    } catch (e) {}
+    customFilters.text = text
+    settings.set('customFiltersInfo', customFilters.describe(text, exists))
+    return text
+  },
+  ensure: function () {
+    if (!fs.existsSync(customFilters.path)) {
+      fs.writeFileSync(customFilters.path, customFilters.template)
+    }
+  },
+  // the folder, not the file: editors save by putting a new file in its place
+  watcher: null,
+  watch: function () {
+    if (customFilters.watcher) return
+    try {
+      let timer = null
+      customFilters.watcher = fs.watch(path.dirname(customFilters.path), function (event, name) {
+        if (name && name !== path.basename(customFilters.path)) return
+        clearTimeout(timer)
+        timer = setTimeout(function () {
+          const before = customFilters.text
+          if (customFilters.read() === before) return
+          if (enabledFilteringOptions.blockingLevel > 0) {
+            initFilterList()
+            cosmeticFilters.reload()
+          }
+        }, 250)
+      })
+    } catch (e) {
+      console.warn('custom filters not watched', e)
+    }
+  }
+}
+
+// what's in it, for Settings, even while blocking is off
+app.whenReady().then(() => customFilters.read())
+
+ipc.on('customFilters', function (e, action) {
+  try {
+    customFilters.ensure()
+    customFilters.read()
+    customFilters.watch()
+  } catch (err) {
+    console.warn('custom filters', err)
+    return
+  }
+  if (action === 'open') {
+    shell.openPath(customFilters.path)
+  } else if (action === 'reveal') {
+    shell.showItemInFolder(customFilters.path)
+  }
+})
+
 function initFilterList () {
-  // discard old data if the list is being re-initialized
-  parsedFilterData = {}
-
-  fs.readFile(path.join(__dirname, 'ext/filterLists/easylist+easyprivacy-noelementhiding.txt'),
-    'utf8', function (err, data) {
-      if (err) {
-        return
-      }
-      parser.parse(data, parsedFilterData)
+  // the lists read into a new store, then put in place at once: blocking carries on with the old one meanwhile
+  const next = {}
+  const lists = [
+    path.join(__dirname, 'ext/filterLists/easylist+easyprivacy-noelementhiding.txt'),
+    path.join(__dirname, 'ext/filterLists/minFilters.txt')
+  ]
+  Promise.all(lists.map(file => fs.promises.readFile(file, 'utf8').catch(() => ''))).then(function (texts) {
+    texts.forEach(text => text && parser.parse(text, next))
+    const own = customFilters.read()
+    if (own) {
+      parser.parse(own, next)
     }
-  )
-
-  fs.readFile(path.join(__dirname, 'ext/filterLists/minFilters.txt'),
-    'utf8', function (err, data) {
-      if (err) {
-        return
-      }
-      parser.parse(data, parsedFilterData)
-    }
-  )
-
-  fs.readFile(path.join(app.getPath('userData'), 'customFilters.txt'),
-    'utf8', function (err, data) {
-      if (!err && data) {
-        parser.parse(data, parsedFilterData)
-      }
-    })
+    parsedFilterData = next
+  })
+  customFilters.watch()
 }
 
 function removeWWW (domain) {

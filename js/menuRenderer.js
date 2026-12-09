@@ -91,6 +91,20 @@ module.exports = {
         return
       }
 
+      // words to search (Mini -s <words>, main/main.js): the chosen search engine's page for them
+      if (data.search) {
+        data.url = require('util/searchEngine.js').getCurrent().searchURL.replace('%s', encodeURIComponent(data.url))
+      }
+
+      // from outside Mini (a command line, a link): the tab you're on, if it's an empty one, rather than a
+      // new tab beside it (a window just opened, or a new task, has one)
+      var current = tabs.get(tabs.getSelected())
+      if (current && !current.url && !current.private) {
+        require('navbar/tabEditor.js').hide()
+        webviews.update(current.id, data.url)
+        return
+      }
+
       var newTab = tabs.add({
         url: data.url || ''
       })

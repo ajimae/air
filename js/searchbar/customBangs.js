@@ -50,7 +50,7 @@ function switchToTaskCommand (taskId) {
 function getTaskByNameOrNumber (text) {
   const textAsNumber = parseInt(text)
 
-  return tasks.find((task, index) => (task.name && task.name.toLowerCase() === text) || index + 1 === textAsNumber
+  return tasks.inWindow().find((task, index) => (task.name && task.name.toLowerCase() === text) || index + 1 === textAsNumber
   )
 }
 

@@ -272,6 +272,11 @@ window.addEventListener('message', function (e) {
     ipc.send('showCredentialList')
   }
 
+  // Settings › Privacy › Custom filters: open customFilters.txt, or show it in the folder (main/filtering.js)
+  if (e.data?.message === 'customFilters' && ['open', 'reveal'].includes(e.data.action)) {
+    ipc.send('customFilters', e.data.action)
+  }
+
   if (e.data?.message === 'showUserscriptDirectory') {
     ipc.send('showUserscriptDirectory')
   }

@@ -98,8 +98,11 @@ const passwordCapture = {
       }
 
       // check if this username/password combo is already saved
-      manager.getSuggestions(domain).then(function (credentials) {
-        var alreadyExists = credentials.some(cred => cred.username === username && cred.password === password)
+      // (Mini's own: the keychain only if this username is saved here already, main/keychainService.js)
+      const check = manager.hasLogin
+        ? manager.hasLogin(domain, username, password)
+        : manager.getSuggestions(domain).then(credentials => credentials.some(cred => cred.username === username && cred.password === password))
+      check.then(function (alreadyExists) {
         if (!alreadyExists) {
           if (!passwordCapture.bar.hidden) {
             passwordCapture.hideCaptureBar({ immediately: true })

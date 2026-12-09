@@ -12,6 +12,7 @@ const passwordViewer = {
   closeButton: document.querySelector('#password-viewer .modal-close-button'),
   exportButton: document.getElementById('password-viewer-export'),
   importButton: document.getElementById('password-viewer-import'),
+  addButton: document.getElementById('password-viewer-add'),
   createCredentialListElement: function (credential) {
     var container = document.createElement('div')
 
@@ -27,13 +28,28 @@ const passwordViewer = {
 
     var passwordEl = document.createElement('input')
     passwordEl.type = 'password'
-    passwordEl.value = credential.password
+    // listed without it (main/keychainService.js): dots until it's shown
+    var hasPassword = typeof credential.password === 'string'
+    passwordEl.value = hasPassword ? credential.password : '••••••••'
     passwordEl.disabled = true
     container.appendChild(passwordEl)
 
     var revealButton = document.createElement('button')
     revealButton.className = 'i carbon:view'
-    revealButton.addEventListener('click', function () {
+    revealButton.addEventListener('click', async function () {
+      if (passwordEl.type === 'password' && !hasPassword) {
+        // read now, and only for you (Touch ID, where the Mac has it)
+        const manager = await PasswordManagers.getConfiguredPasswordManager()
+        if (manager.prove && !(await manager.prove('saved-passwords', l('passwordsShowReason')))) {
+          return
+        }
+        const password = await manager.getPassword(credential.domain, credential.username)
+        if (password == null) {
+          return
+        }
+        passwordEl.value = password
+        hasPassword = true
+      }
       if (passwordEl.type === 'password') {
         passwordEl.type = 'text'
         revealButton.classList.remove('carbon:view')
@@ -107,13 +123,27 @@ const passwordViewer = {
     passwordViewer.emptyHeading.hidden = hasCredentials
     passwordViewer.exportButton.hidden = !hasCredentials
   },
+  /*
+  The logins to list: Mini's own without their passwords, from beside the file, so opening the list reads
+  nothing from the keychain (only the first time, before there's anything beside it).
+  */
+  listCredentials: async function (manager) {
+    if (manager.getLogins) {
+      const logins = await ipcRenderer.invoke('credentialStoreGetLogins')
+      if (logins) {
+        return logins
+      }
+      return (await manager.getAllCredentials()).map(({ password, ...login }) => login)
+    }
+    return manager.getAllCredentials()
+  },
   show: function () {
     PasswordManagers.getConfiguredPasswordManager().then(function (manager) {
       if (!manager.getAllCredentials) {
         throw new Error('unsupported password manager')
       }
 
-      manager.getAllCredentials().then(function (credentials) {
+      passwordViewer.listCredentials(manager).then(function (credentials) {
         webviews.requestBackdrop('passwordViewer')
         modalMode.toggle(true, {
           onDismiss: passwordViewer.hide
@@ -124,13 +154,106 @@ const passwordViewer = {
       })
     })
   },
+  /*
+  A password added by hand, for a site you name: a row at the top of the list with the site, the username
+  and the password to fill in, then Save (or Return) and Cancel (or Esc). The site is kept as a login
+  saved on it would be (passwordUrlUtils.getSavedKeyForUrl): "https://www.example.com/login" and
+  "example.com" are both example.com.
+  */
+  addCredential: function () {
+    const existing = passwordViewer.listContainer.querySelector('.password-viewer-new')
+    if (existing) {
+      existing.querySelector('input').focus()
+      return
+    }
+    const row = document.createElement('div')
+    row.className = 'password-viewer-new'
+
+    const field = function (type, placeholder) {
+      const input = document.createElement('input')
+      input.type = type
+      input.placeholder = placeholder
+      input.spellcheck = false
+      input.autocomplete = 'off'
+      row.appendChild(input)
+      return input
+    }
+    const site = field('text', l('savedPasswordsSitePlaceholder'))
+    site.className = 'domain-name'
+    const username = field('text', l('savedPasswordsUsernamePlaceholder'))
+    const password = field('password', l('savedPasswordsPasswordPlaceholder'))
+
+    const save = document.createElement('button')
+    save.className = 'i carbon:checkmark'
+    save.title = l('savedPasswordsSave')
+    const cancel = document.createElement('button')
+    cancel.className = 'i carbon:close'
+    cancel.title = l('newTaskDialogCancel')
+    row.append(save, cancel)
+
+    const domainOf = function (text) {
+      text = text.trim()
+      if (!text) return null
+      try {
+        const url = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(text) ? text : 'https://' + text)
+        return url.hostname ? require('passwordManager/passwordUrlUtils.js').getSavedKeyForUrl(url) : null
+      } catch (e) {
+        return null
+      }
+    }
+    const check = function () {
+      const ok = !!domainOf(site.value) && !!password.value
+      save.disabled = !ok
+      site.classList.toggle('invalid', !!site.value.trim() && !domainOf(site.value))
+      return ok
+    }
+    const done = function () {
+      row.remove()
+      passwordViewer._updatePasswordListFooter()
+    }
+    const commit = function () {
+      if (!check()) {
+        ;(domainOf(site.value) ? password : site).focus()
+        return
+      }
+      const domain = domainOf(site.value)
+      PasswordManagers.getConfiguredPasswordManager().then(async function (manager) {
+        if (!manager || !manager.saveCredential) {
+          return
+        }
+        await manager.saveCredential(domain, username.value, password.value)
+        // the list again, with it in its place among the others
+        passwordViewer._renderPasswordList(await passwordViewer.listCredentials(manager))
+      })
+    }
+    ;[site, password].forEach(input => input.addEventListener('input', check))
+    row.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') {
+        e.preventDefault()
+        commit()
+      } else if (e.key === 'Escape') {
+        // the row, not the whole window
+        e.preventDefault()
+        e.stopPropagation()
+        done()
+      }
+    })
+    save.addEventListener('click', commit)
+    cancel.addEventListener('click', done)
+    check()
+
+    passwordViewer.listContainer.prepend(row)
+    passwordViewer.emptyHeading.hidden = true
+    passwordViewer.listContainer.scrollTop = 0
+    site.focus()
+  },
   importCredentials: async function () {
     PasswordManagers.getConfiguredPasswordManager().then(async function (manager) {
       if (!manager.importCredentials || !manager.getAllCredentials) {
         throw new Error('unsupported password manager')
       }
 
-      const credentials = await manager.getAllCredentials()
+      const credentials = await passwordViewer.listCredentials(manager)
       const shouldShowConsent = credentials.length > 0
 
       if (shouldShowConsent) {
@@ -157,7 +280,7 @@ const passwordViewer = {
 
       manager.importCredentials(fileContents).then(function (credentials) {
         if (credentials.length === 0) return
-        passwordViewer._renderPasswordList(credentials)
+        passwordViewer._renderPasswordList(credentials.map(({ password, ...login }) => login))
       })
     })
   },
@@ -176,7 +299,9 @@ const passwordViewer = {
       })
       if (!securityConsent) return
 
-      manager.getAllCredentials().then(function (credentials) {
+      // every password, in a file: only for you (Touch ID, where the Mac has it)
+      const proven = manager.prove ? manager.prove('saved-passwords', l('passwordsExportReason')) : Promise.resolve(true)
+      proven.then(ok => ok ? manager.getAllCredentials() : []).then(function (credentials) {
         if (credentials.length === 0) return
 
         const csvData = papaparse.unparse({
@@ -205,6 +330,7 @@ const passwordViewer = {
   initialize: function () {
     passwordViewer.exportButton.addEventListener('click', passwordViewer.exportCredentials)
     passwordViewer.importButton.addEventListener('click', passwordViewer.importCredentials)
+    passwordViewer.addButton.addEventListener('click', passwordViewer.addCredential)
     passwordViewer.closeButton.addEventListener('click', passwordViewer.hide)
     webviews.bindIPC('showCredentialList', function () {
       passwordViewer.show()

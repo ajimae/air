@@ -1,0 +1,170 @@
+/*
+Find in Page's card (main/miniFindBar.js): a card floating at the page's top right, in Mini's neutrals, a
+hairline and a soft shadow, a pill with fully round ends, as the controls over a page in Split View. The view is a little bigger than the
+card, for its shadow.
+*/
+html,
+body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  overflow: hidden;
+  font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  -webkit-user-select: none;
+  user-select: none;
+}
+:root {
+  --ground: #ffffff;
+  --ink: #171717;
+  --muted: #737373;
+  --faint: #b5b5b5;
+  --hover: rgba(0, 0, 0, 0.06);
+  --edge: #e8e8e8; /* the tab strip's line (--strip-edge, css/barOptions.css) */
+  --divider: rgba(0, 0, 0, 0.1);
+  --shadow-far: rgba(0, 0, 0, 0.16);
+}
+:root.dark {
+  --ground: #262626;
+  --ink: #ededed;
+  --muted: #a3a3a3;
+  --faint: #5c5c5c;
+  --hover: rgba(255, 255, 255, 0.09);
+  --edge: #333333;
+  --divider: rgba(255, 255, 255, 0.12);
+  --shadow-far: rgba(0, 0, 0, 0.45);
+}
+body {
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-start;
+  /* room for the shadow (main/miniFindBar.js): the card 10px down, 16px in */
+  padding: 10px 16px 0 24px;
+  box-sizing: border-box;
+}
+#card {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 42px;
+  padding: 0 7px 0 14px;
+  box-sizing: border-box;
+  /* a pill: its ends fully round */
+  border-radius: 999px;
+  background: var(--ground);
+  color: var(--ink);
+  /* the tab strip's line: solid, 0.8px; and under it a wide faint shadow, kept off the edge so the line stays
+     sharp (and inside the view, none cut off at its edges) */
+  border: 0.8px solid var(--edge);
+  box-shadow: 0 10px 24px -8px var(--shadow-far);
+  /* put away: up above the page's top edge, out of sight (the view stops there); it drops down into place,
+     settling with a touch of give, and goes back up the way it came */
+  opacity: 0;
+  transform: translateY(-56px);
+  transition: transform 0.2s cubic-bezier(0.5, 0, 0.75, 0), opacity 0.12s ease-in 0.08s;
+}
+body.shown #card {
+  opacity: 1;
+  transform: none;
+  transition: transform 0.34s cubic-bezier(0.2, 1.1, 0.35, 1), opacity 0.1s ease-out;
+}
+.glass {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  margin-right: 8px;
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+#field {
+  flex: 1;
+  min-width: 40px;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+}
+#field::placeholder {
+  color: var(--muted);
+}
+#count {
+  flex: none;
+  margin: 0 6px 0 8px;
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+#count:empty {
+  margin: 0;
+}
+#card.none #count {
+  color: var(--ink);
+}
+.divider {
+  flex: none;
+  width: 1px;
+  height: 16px;
+  margin: 0 4px;
+  background: var(--divider);
+}
+button {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  /* round, as the pill's ends */
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  transition: background-color 0.15s, color 0.15s, opacity 0.15s;
+}
+button:hover:not(:disabled) {
+  background: var(--hover);
+  color: var(--ink);
+}
+button:disabled {
+  opacity: 0.4;
+}
+button svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* nothing found, and Return pressed: a small shake, as a wrong password gets */
+#card.shake {
+  animation: shake 0.32s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+@keyframes shake {
+  20%, 60% {
+    transform: translateX(-3px);
+  }
+  40%, 80% {
+    transform: translateX(3px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  /* for less motion, a fade */
+  #card,
+  body.shown #card {
+    transform: none;
+    transition: opacity 0.15s;
+  }
+  #card.shake {
+    animation: none;
+  }
+}

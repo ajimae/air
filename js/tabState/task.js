@@ -13,7 +13,14 @@ class TaskList {
     this.events.push({ name, fn })
   }
 
-  static temporaryProperties = ['selectedInWindow']
+  /*
+  owner: the window a task belongs to (window ids are per run, so it isn't saved). Every window has the
+  same list of tasks, but each shows its own: the ones it made or has had open (inWindow). A task goes to a
+  window when it's opened there; a window's tasks close with it (js/sessionRestore.js), so a tab moved to a
+  new window, and its task, don't stay behind in the window it came from. After a restart, they're all the
+  first window's.
+  */
+  static temporaryProperties = ['selectedInWindow', 'owner']
 
   emit (name, ...data) {
     this.events.forEach(listener => {
@@ -43,6 +50,7 @@ class TaskList {
       collapsed: task.collapsed, // this property must stay undefined if it is already (since there is a difference between "explicitly uncollapsed" and "never collapsed")
       id: task.id || String(TaskList.getRandomId()),
       selectedInWindow: task.selectedInWindow || null,
+      owner: task.owner || windowId,
       // pages shown side by side (js/splitView.js): [{ id, tabs: [tab ids], sizes: [shares], focused }]
       splits: task.splits || []
     }
@@ -124,6 +132,7 @@ class TaskList {
       }
       if (this.tasks[i].id === id) {
         this.tasks[i].selectedInWindow = onWindow
+        this.tasks[i].owner = onWindow
       }
     }
     if (onWindow === windowId) {
@@ -167,14 +176,24 @@ class TaskList {
     return lastActivity
   }
 
-  // the most recently used first
+  // this window's own tasks, in their order (see owner, above)
+  inWindow () {
+    return this.tasks.filter(task => !task.owner || task.owner === windowId)
+  }
+
+  // the most recently used first (this window's)
   byRecency () {
-    return this.tasks.slice().sort((a, b) => this.getLastActivity(b.id) - this.getLastActivity(a.id))
+    return this.inWindow().sort((a, b) => this.getLastActivity(b.id) - this.getLastActivity(a.id))
   }
 
   // what a task is called: its own name, or the numbered one that follows its place ("Task 2")
   nameOf (task) {
-    return task.name || l('defaultTaskName').replace('%n', this.getIndex(task.id) + 1)
+    if (task.name) {
+      return task.name
+    }
+    // numbered by its place among its own window's tasks
+    const own = this.tasks.filter(t => (t.owner || null) === (task.owner || null))
+    return l('defaultTaskName').replace('%n', own.findIndex(t => t.id === task.id) + 1)
   }
 
   // an empty, unnamed task no window has open, the most recently used: one a new window (or a window whose

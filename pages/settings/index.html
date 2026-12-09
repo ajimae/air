@@ -155,6 +155,14 @@
               </div>
               <div class="row-control"><input type="checkbox" class="switch" id="checkbox-loading-line" /></div>
             </div>
+            <div class="row" id="section-tab-bar-line">
+              <span class="row-icon i carbon:open-panel-top"></span>
+              <div class="row-text">
+                <label class="row-title" for="checkbox-tab-bar-line" data-string="ssTabBarLine"></label>
+                <div class="row-sub" data-string="ssTabBarLineSub"></div>
+              </div>
+              <div class="row-control"><input type="checkbox" class="switch" id="checkbox-tab-bar-line" /></div>
+            </div>
             <div class="row" id="section-page-card">
               <span class="row-icon i carbon:application"></span>
               <div class="row-text">
@@ -303,6 +311,28 @@
                 </div>
               </div>
             </div>
+            <div class="row">
+              <span class="row-icon i carbon:power"></span>
+              <div class="row-text">
+                <label class="row-title" for="checkbox-tab-sleep" data-string="ssTabSleep"></label>
+                <div class="row-sub" data-string="ssTabSleepSub"></div>
+              </div>
+              <div class="row-control"><input type="checkbox" class="switch" id="checkbox-tab-sleep" /></div>
+            </div>
+            <div class="row" id="section-tab-sleep-after">
+              <span class="row-icon i carbon:time"></span>
+              <div class="row-text">
+                <label class="row-title" for="tab-sleep-options" data-string="ssTabSleepAfter"></label>
+              </div>
+              <div class="row-control">
+                <select id="tab-sleep-options" name="tabSleepOptions">
+                  <option value="15" data-string="ssTabSleep15"></option>
+                  <option value="30" data-string="ssTabSleep30"></option>
+                  <option value="60" data-string="ssTabSleep60"></option>
+                  <option value="240" data-string="ssTabSleep240"></option>
+                </select>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -370,6 +400,33 @@
               </div>
               <div class="row-control"><input type="checkbox" class="switch" id="checkbox-suggestions-while-typing" /></div>
             </div>
+          </div>
+        </div>
+
+        <div class="group" id="custom-bangs-group">
+          <div class="group-title"><span class="i carbon:terminal"></span><span data-string="ssCustomBangsGroup"></span></div>
+          <div class="card">
+            <div class="row" id="section-custom-bangs">
+              <span class="row-icon i carbon:terminal"></span>
+              <div class="row-text">
+                <div class="row-title" data-string="ssCustomBangs"></div>
+                <div class="row-sub" data-string="ssCustomBangsSub"></div>
+              </div>
+              <div class="row-control"><button type="button" class="pill-button" id="custom-bang-add" data-string="ssCustomBangAdd"></button></div>
+              <div class="row-extra">
+                <form id="custom-bang-form" class="custom-bang-form" hidden autocomplete="off">
+                  <input type="text" id="custom-bang-phrase" spellcheck="false" maxlength="40" />
+                  <input type="text" id="custom-bang-snippet" maxlength="100" />
+                  <input type="text" id="custom-bang-redirect" spellcheck="false" />
+                  <div class="custom-bang-error" id="custom-bang-error" hidden></div>
+                  <div class="custom-bang-actions">
+                    <button type="button" class="pill-button" id="custom-bang-cancel" data-string="ssCustomBangCancel"></button>
+                    <button type="submit" class="pill-button" id="custom-bang-save" data-string="ssCustomBangSave"></button>
+                  </div>
+                </form>
+              </div>
+            </div>
+            <div id="custom-bang-list" class="row-list"></div>
           </div>
         </div>
 
@@ -461,6 +518,14 @@
               </div>
               <div class="row-control"><button class="pill-button" type="button" data-string="ssView"></button></div>
             </div>
+            <div class="row" id="section-ask-before-filling" hidden>
+              <span class="row-icon i carbon:security"></span>
+              <div class="row-text">
+                <label class="row-title" for="checkbox-ask-before-filling" data-string="ssAskBeforeFilling"></label>
+                <div class="row-sub" data-string="ssAskBeforeFillingSub"></div>
+              </div>
+              <div class="row-control"><input type="checkbox" class="switch" id="checkbox-ask-before-filling" /></div>
+            </div>
           </div>
         </div>
       </section>
@@ -492,6 +557,17 @@
               </div>
               <div class="row-extra">
                 <textarea spellcheck="false" id="content-blocking-exceptions" rows="1"></textarea>
+              </div>
+            </div>
+            <div class="row" id="section-custom-filters" hidden>
+              <span class="row-icon i carbon:document"></span>
+              <div class="row-text">
+                <div class="row-title" data-string="ssCustomFilters"></div>
+                <div class="row-sub" id="custom-filters-status" data-string="ssCustomFiltersNone"></div>
+              </div>
+              <div class="row-control custom-filters-controls">
+                <button type="button" class="pill-button" id="custom-filters-reveal" data-string="ssCustomFiltersReveal"></button>
+                <button type="button" class="pill-button" id="custom-filters-open"></button>
               </div>
             </div>
           </div>

@@ -1,7 +1,8 @@
 /*
-A site's menu, as Search has it: a right-click on the tab (with the tab's own items in it).
-The site and whether the connection is secure; Copy Address; Print; Zoom; Block Ads and Trackers; Site
-Permissions (Camera, Microphone, Location, Notifications: Ask, Allow or Deny, for the site, kept in
+A site's menu, as Search's site card (SiteCard.swift): opened by the tab's Site Information…
+(js/navbar/tabContextMenu.js), under the tab.
+The site, and whether the connection is secure; Copy Address, Share…; Print; Zoom; Block Ads and Trackers;
+Site Permissions (Camera, Microphone, Location, Notifications: Ask, Allow or Deny, for the site, kept in
 settings and used by main/permissionManager.js); Developer Tools.
 */
 
@@ -56,9 +57,27 @@ async function open (tabId, x, y) {
   const secure = url.protocol === 'https:' || urlParser.isInternalURL(tab.url)
   const zoom = Math.round((await zoomOf(tabId)) * 100)
 
+  // Connection is secure ›: what that means, and the site's certificate (main/siteCertificates.js)
+  const certificate = url.protocol === 'https:' ? await ipc.invoke('siteCertificateInfo', host).catch(() => ({ has: false })) : { has: false }
+  const connection = [
+    {
+      label: secure ? l('siteMenuSecure') : l('siteMenuNotSecure'),
+      sublabel: secure ? l('siteMenuSecureDetail') : l('siteMenuNotSecureDetail'),
+      enabled: false
+    }
+  ]
+  if (url.protocol === 'https:') {
+    connection.push({ type: 'separator' }, {
+      label: l('siteMenuShowCertificate'),
+      enabled: certificate.has,
+      click: () => setTimeout(() => ipc.send('showSiteCertificate', host), 0)
+    })
+  }
   const header = [
     { label: host || address, enabled: false },
-    { label: secure ? l('siteMenuSecure') : l('siteMenuNotSecure'), enabled: false }
+    web
+      ? { label: secure ? l('siteMenuSecure') : l('siteMenuNotSecure'), submenu: connection }
+      : { label: l('siteMenuSecure'), enabled: false }
   ]
 
   const actions = [
@@ -69,7 +88,16 @@ async function open (tabId, x, y) {
       click: function () {
         ipc.send('clipboardWriteItem', { 'text/plain': address })
       }
-    },
+    }
+  ]
+  if (window.platformType === 'mac' && web) {
+    actions.push({
+      label: l('tabMenuShare'),
+      click: () => setTimeout(() => ipc.send('shareURL', { url: address, x: x, y: y }), 0)
+    })
+  }
+
+  const printing = [
     {
       label: l('siteMenuPrint'),
       accelerator: 'CmdOrCtrl+P',
@@ -126,22 +154,21 @@ async function open (tabId, x, y) {
     })
   }
 
+  // Developer Mode, as Search's switch: checked while the page's developer tools are open
+  const devToolsOpen = await new Promise(resolve => webviews.callAsync(tabId, 'isDevToolsOpened', (err, open) => resolve(!err && !!open)))
   const tools = [
     {
-      label: l('siteMenuDeveloperTools'),
+      label: l('siteMenuDeveloperMode'),
+      type: 'checkbox',
+      checked: devToolsOpen,
       accelerator: 'Alt+CmdOrCtrl+I',
       registerAccelerator: false,
       click: () => webviews.callAsync(tabId, 'toggleDevTools')
     }
   ]
 
-  // Open in Split View, Remove from Split View (js/splitView.js)
-  const split = require('splitView.js').menuItems(tabId)
-
-  // the tab's own: duplicate, a window of its own, Reader View, reload (js/navbar/tabContextMenu.js)
-  const tabItems = require('navbar/tabContextMenu.js').items(tabId)
-
-  remoteMenu.open([header, actions].concat(split.length ? [split] : []).concat([tabItems, site, tools]), Math.round(x), Math.round(y))
+  // as Search's card: the site, its connection, Copy Address and Share… together; then the rest
+  remoteMenu.open([header.concat(actions), printing.concat(site, tools)], Math.round(x), Math.round(y))
 }
 
 module.exports = { open }

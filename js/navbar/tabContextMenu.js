@@ -1,70 +1,199 @@
+/*
+A tab's menu, a right-click on it, as Search's (TabBar.swift):
+
+  Move to Task ›, Open in Split View, Move to New Window
+  Duplicate, Site Information…, Copy Address, Share…, Reader View, Reload, Mute Tab, Put to Sleep
+  Close Tab, Close Other Tabs, Close Tabs to the Left, Close Tabs to the Right, Reopen Closed Tab
+
+Move to Task lists this window's tasks, each with its icon (the one the tab is in checked), then New
+Task…, which makes one where the tabs are (js/tasks/newTaskInline.js) and takes the tab to it. Site
+Information… opens the site's menu (js/navbar/siteMenu.js) under the tab.
+*/
+
 const remoteMenu = require('remoteMenuRenderer.js')
 const browserUI = require('browserUI.js')
 const webviews = require('webviews.js')
 const readerView = require('readerView.js')
 const urlParser = require('util/urlParser.js')
 
-const tabContextMenu = {
-  // the tab's own items: in the site's menu (js/navbar/siteMenu.js), or alone on an empty tab
-  items: function (tabId) {
-    const tabMenu = [
-      [
-        {
-          label: l('appMenuDuplicateTab'),
-          // one of Mini's own pages is kept to one tab (js/browserUI.js)
-          enabled: !browserUI.isSinglePage(tabs.get(tabId).url),
-          click: function () {
-            const sourceTab = tabs.get(tabId)
-            // strip tab id so that a new one is generated
-            const newTab = tabs.add({ ...sourceTab, id: undefined })
+// a tab out of the task it's in, as it was (its page let go): for another task, or another window
+function detach (tabId) {
+  const tab = Object.assign({}, tabs.get(tabId), { selected: false })
+  browserUI.closeTab(tabId, false)
+  return tab
+}
 
-            browserUI.addTab(newTab, { enterEditMode: false })
-          }
-        },
-        {
-          label: l('tabMenuNewWindow'),
-          click: function () {
-            // insert after current task
-            let index
-            if (tasks.getSelected()) {
-              index = tasks.getIndex(tasks.getSelected().id) + 1
-            }
-            const newTask = tasks.get(tasks.add({}, index))
+function moveToTask (tabId, taskId) {
+  const target = tasks.get(taskId)
+  if (!target || target.tabs.has(tabId)) {
+    return
+  }
+  target.tabs.add(detach(tabId), { atEnd: true })
+  require('sidebar.js').renderTasks()
+}
 
-            // moved, not closed: out of this window (choosing the next tab), into the new one
-            const targetTab = tabs.get(tabId)
-            browserUI.closeTab(targetTab.id, false)
-
-            newTask.tabs.add(targetTab)
-
-            ipc.send('newWindow', { initialTask: newTask.id })
-
-            browserUI.switchToTask(tasks.getSelected().id)
-          }
-        }
-      ]
-    ]
-
-    if (tabs.get(tabId).url && (readerView.isReader(tabId) || !urlParser.isInternalURL(tabs.get(tabId).url))) {
-      if (!readerView.isReader(tabId)) {
-        tabMenu[0].push({
-          label: l('enterReaderView'),
-          click: function () {
-            readerView.enter(tabId, tabs.get(tabId).url)
-          }
-        })
-      } else {
-        tabMenu[0].push({
-          label: l('exitReaderView'),
-          click: function () {
-            readerView.exit(tabId)
-          }
-        })
-      }
+function moveToNewTask (tabId) {
+  const taskIcons = require('util/taskIcons.js')
+  require('tasks/newTaskInline.js').open(taskIcons.freeIcon(tasks), function (name, icon, signedOut) {
+    if (!tabs.has(tabId)) {
+      return
     }
+    const tab = detach(tabId)
+    const index = tasks.getIndex(tasks.getSelected().id) + 1
+    const taskId = tasks.add({ name: name || null, icon: icon, signedOut: signedOut === true }, index)
+    tasks.get(taskId).tabs.add(Object.assign(tab, { selected: true }))
+    browserUI.switchToTask(taskId)
+  })
+}
 
-    tabMenu[0].push( {
+async function taskItems (tabId) {
+  const sidebar = require('sidebar.js')
+  const taskIcons = require('util/taskIcons.js')
+  const here = tasks.getTaskContainingTab(tabId)
+  const items = await Promise.all(tasks.inWindow().map(async function (task) {
+    let icon
+    try {
+      icon = await sidebar.menuIcon(taskIcons.iconOf(task, tasks.getIndex(task.id)))
+    } catch (e) {}
+    return {
+      label: tasks.nameOf(task),
+      sublabel: task.signedOut ? l('taskSignedOut') : undefined,
+      type: 'checkbox',
+      checked: here && task.id === here.id,
+      enabled: !(here && task.id === here.id),
+      icon: icon,
+      click: () => moveToTask(tabId, task.id)
+    }
+  }))
+  items.push({ type: 'separator' }, {
+    label: l('tabMenuNewTask'),
+    click: () => setTimeout(() => moveToNewTask(tabId), 0)
+  })
+  return items
+}
+
+// the tab's page let go, as it is when Mini starts: the tab keeps its place, title and mark, and its page
+// loads again when it's gone to. Not a page in sight (the tab you're on, or one beside it in a split).
+function canSleep (tabId) {
+  const tab = tabs.get(tabId)
+  if (!tab || !tab.url || !webviews.hasViewForTab(tabId) || tabId === tabs.getSelected()) {
+    return false
+  }
+  const split = require('splitView.js').active()
+  return !(split && split.tabs && split.tabs.includes(tabId))
+}
+
+function toggleMute (tabId) {
+  const muted = !tabs.get(tabId).muted
+  if (webviews.hasViewForTab(tabId)) {
+    webviews.callAsync(tabId, 'setAudioMuted', muted)
+  }
+  tabs.update(tabId, { muted: muted })
+}
+
+// the tabs given closed, the one the menu is for kept: gone to first, if the tab you're on is among them
+function closeAll (ids, keep) {
+  if (!ids.length) {
+    return
+  }
+  if (ids.includes(tabs.getSelected())) {
+    browserUI.switchToTab(keep)
+  }
+  ids.forEach(id => browserUI.closeTab(id))
+}
+
+function others (tabId, side) {
+  const index = tabs.getIndex(tabId)
+  return tabs.get().filter(function (tab, i) {
+    if (tab.id === tabId) return false
+    if (side === 'left') return i < index
+    if (side === 'right') return i > index
+    return true
+  }).map(tab => tab.id)
+}
+
+function reopenClosedTab () {
+  const restored = tasks.getSelected().tabHistory.pop()
+  if (restored) {
+    browserUI.addTab(tabs.add(restored), { enterEditMode: false })
+  }
+}
+
+// under the tab, as Search's card hangs from it; where the pointer was if the tab is out of sight
+function siteInformation (tabId, x, y) {
+  const el = document.querySelector('.tab-item[data-tab="' + tabId + '"]')
+  const r = el && el.getBoundingClientRect()
+  if (r && r.width > 0) {
+    x = r.left
+    y = r.bottom + 4
+  }
+  require('navbar/siteMenu.js').open(tabId, x, y)
+}
+
+const tabContextMenu = {
+  // the tab's own items, in sections
+  sections: async function (tabId, x, y) {
+    const tab = tabs.get(tabId)
+    const web = !!tab.url && !urlParser.isInternalURL(tab.url)
+    const address = tab.url ? urlParser.getSourceURL(tab.url) : ''
+
+    const moving = [
+      { label: l('tabMenuMoveToTask'), submenu: await taskItems(tabId) }
+    ]
+    // Open in Split View, Remove from Split View (js/splitView.js)
+    moving.push(...require('splitView.js').menuItems(tabId))
+    moving.push({
+      label: l('tabMenuNewWindow'),
+      click: function () {
+        // insert after current task
+        let index
+        if (tasks.getSelected()) {
+          index = tasks.getIndex(tasks.getSelected().id) + 1
+        }
+        const newTask = tasks.get(tasks.add({}, index))
+        newTask.tabs.add(detach(tabId))
+        ipc.send('newWindow', { initialTask: newTask.id })
+        browserUI.switchToTask(tasks.getSelected().id)
+      }
+    })
+
+    const page = [
+      {
+        label: l('appMenuDuplicateTab'),
+        // one of Mini's own pages is kept to one tab (js/browserUI.js)
+        enabled: !browserUI.isSinglePage(tab.url),
+        click: function () {
+          // strip tab id so that a new one is generated
+          browserUI.addTab(tabs.add({ ...tabs.get(tabId), id: undefined }), { enterEditMode: false })
+        }
+      },
+      {
+        label: l('tabMenuSiteInformation'),
+        enabled: !!tab.url,
+        // after this menu has gone
+        click: () => setTimeout(() => siteInformation(tabId, x, y), 0)
+      },
+      {
+        label: l('siteMenuCopyAddress'),
+        enabled: !!tab.url,
+        click: () => ipc.send('clipboardWriteItem', { 'text/plain': address })
+      }
+    ]
+    if (window.platformType === 'mac') {
+      page.push({
+        label: l('tabMenuShare'),
+        enabled: web,
+        click: () => setTimeout(() => ipc.send('shareURL', { url: address, x: x, y: y }), 0)
+      })
+    }
+    if (tab.url && (readerView.isReader(tabId) || web)) {
+      page.push(readerView.isReader(tabId)
+        ? { label: l('exitReaderView'), click: () => readerView.exit(tabId) }
+        : { label: l('enterReaderView'), click: () => readerView.enter(tabId, tabs.get(tabId).url) })
+    }
+    page.push({
       label: l('tabMenuReload'),
+      enabled: !!tab.url,
       click: function () {
         if (tabs.get(tabId).url.startsWith(webviews.internalPages.error)) {
           // reload the original page rather than show the error page again
@@ -74,12 +203,40 @@ const tabContextMenu = {
           webviews.callAsync(tabId, 'reload')
         }
       }
+    }, {
+      label: tab.muted ? l('tabMenuUnmute') : l('tabMenuMute'),
+      click: () => toggleMute(tabId)
+    }, {
+      label: l('tabMenuSleep'),
+      enabled: canSleep(tabId),
+      click: () => webviews.destroy(tabId)
     })
 
-    return tabMenu[0]
+    const closing = [
+      { label: l('tabMenuClose'), click: () => browserUI.closeTabByUser(tabId) },
+      { label: l('tabMenuCloseOthers'), enabled: others(tabId).length > 0, click: () => closeAll(others(tabId), tabId) },
+      { label: l('tabMenuCloseLeft'), enabled: others(tabId, 'left').length > 0, click: () => closeAll(others(tabId, 'left'), tabId) },
+      { label: l('tabMenuCloseRight'), enabled: others(tabId, 'right').length > 0, click: () => closeAll(others(tabId, 'right'), tabId) },
+      {
+        label: l('tabMenuReopenClosed'),
+        accelerator: 'Shift+CmdOrCtrl+T',
+        registerAccelerator: false,
+        enabled: tasks.getSelected().tabHistory.stack.length > 0,
+        click: reopenClosedTab
+      }
+    ]
+
+    return [moving, page, closing]
   },
-  show: function (tabId, x, y) {
-    remoteMenu.open([tabContextMenu.items(tabId)], x === undefined ? undefined : Math.round(x), y === undefined ? undefined : Math.round(y))
+  show: async function (tabId, x, y) {
+    if (!tabs.get(tabId)) {
+      return
+    }
+    x = x === undefined ? undefined : Math.round(x)
+    y = y === undefined ? undefined : Math.round(y)
+    // a few points below the pointer, so it starts on no item: at the pointer, the first item (Move to Task)
+    // was under it at once, and macOS opened its list before anything was chosen
+    remoteMenu.open(await tabContextMenu.sections(tabId, x, y), x, y === undefined ? undefined : y + 4)
   }
 }
 

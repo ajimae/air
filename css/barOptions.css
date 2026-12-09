@@ -128,26 +128,53 @@ body.tabs-top .sidebar-new-tab:focus-visible {
 
 /*
 Settings › Appearance › Advanced › Tab backgrounds (on unless turned off): across the top, as Search's,
-each tab on a faint grey tile, and the one you're on with a thin grey edge besides its ground.
+each tab on a faint grey tile.
+
+The tab you're on, across the top, drawn as Search draws it (LiquidTab.swift, measured on its screen to
+the device pixel): black at 6.3% on the strip's white, a 0.5pt edge of black at 12% (one device pixel on
+Retina, lying on the white outside the ground, not over it), and one device pixel of the glass's own light
+just inside it; 9pt round. The same with or without the Glass tab, focused or not, and on the lens that
+glides between tabs, so it moves with the very edge it lands with.
 */
 :root {
-  --tab-tile: rgba(0, 0, 0, 0.035);
-  --tab-tile-hover: rgba(0, 0, 0, 0.06);
-  --tab-edge: rgba(0, 0, 0, 0.1);
+  --tab-wash: rgba(0, 0, 0, 0.063);
+  --tab-tile: rgba(0, 0, 0, 0.0347);
+  --tab-tile-hover: rgba(0, 0, 0, 0.063);
+  /* the strip's line (Search's Palette.hairline), and every tab edge with it */
+  --strip-edge: #e8e8e8;
+  --tab-edge: var(--strip-edge);
+  --tab-shine: rgba(255, 255, 255, 0.375);
 }
 body.dark-mode,
 html.dark-mode body {
-  --tab-tile: rgba(255, 255, 255, 0.045);
-  --tab-tile-hover: rgba(255, 255, 255, 0.075);
-  --tab-edge: rgba(255, 255, 255, 0.13);
+  --tab-wash: rgba(255, 255, 255, 0.073);
+  --tab-tile: rgba(255, 255, 255, 0.0402);
+  --tab-tile-hover: rgba(255, 255, 255, 0.073);
+  --strip-edge: #333333;
+  --tab-edge: var(--strip-edge);
+  --tab-shine: rgba(255, 255, 255, 0.04);
+}
+/* Settings › Appearance › Line under the tab bar, off (as it is unless turned on): the strip's white runs into the page; it keeps its pixel,
+   so nothing below moves */
+body.tabs-top.no-tab-bar-line #navbar {
+  border-bottom-color: transparent;
+}
+body.tabs-top .tab-item,
+body.tabs-top .tab-lens {
+  border-radius: 9px;
+}
+body.tabs-top .tab-item.active::before,
+body.tabs-top.glass-tabs:not(.tabs-icons) .tab-item.active:not(.split-member)::before,
+body.tabs-top .tab-lens,
+body.tabs-top .tab-lens.glass {
+  box-sizing: border-box;
+  border: 0.8px solid var(--tab-edge);
+  background: var(--tab-wash) padding-box;
+  box-shadow: inset 0 0 0 0.5px var(--tab-shine);
 }
 body.tabs-top.tab-tiles .tab-item:not(.active)::before {
   background: var(--tab-tile);
 }
 body.tabs-top.tab-tiles .tab-item:not(.active):hover::before {
   background: var(--tab-tile-hover);
-}
-body.tabs-top.tab-tiles .tab-item.active::before,
-body.tabs-top.tab-tiles .tab-lens {
-  box-shadow: inset 0 0 0 1px var(--tab-edge);
 }

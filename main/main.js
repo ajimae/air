@@ -35,6 +35,25 @@ if (process.argv.some(arg => arg === '-v' || arg === '--version')) {
   process.exit()
 }
 
+/*
+Started from a terminal (Mini -s "words"), Mini lets the terminal go at once, as `open` does: it starts again
+on its own, away from the terminal, and this one ends. (A second launch with Mini already running hands its
+arguments over and ends anyway.) Not while developing, where its output is wanted in the terminal.
+*/
+if (process.platform !== 'win32' && app.isPackaged && process.stdout.isTTY && !process.env.MINI_DETACHED) {
+  try {
+    require('child_process').spawn(process.execPath, process.argv.slice(1), {
+      detached: true,
+      stdio: 'ignore',
+      cwd: process.cwd(),
+      env: Object.assign({}, process.env, { MINI_DETACHED: '1' })
+    }).unref()
+    process.exit(0)
+  } catch (e) {
+    console.warn('could not start away from the terminal', e)
+  }
+}
+
 let isInstallerRunning = false
 const isDevelopmentMode = process.argv.some(arg => arg === '--development-mode')
 const isDebuggingEnabled = process.argv.some(arg => arg === '--debug-browser')
@@ -125,7 +144,9 @@ var mainMenu = null
 var secondaryMenu = null
 var appIsReady = false
 
-const isFirstInstance = app.requestSingleInstanceLock()
+// a second launch hands the running Mini its own arguments as typed, and where it was run (second-instance):
+// the argv Chromium gives there has its switches added and moved first, so -s lost the words after it
+const isFirstInstance = app.requestSingleInstanceLock({ argv: process.argv, cwd: process.cwd() })
 
 if (!isFirstInstance) {
   app.quit()
@@ -168,7 +189,8 @@ function sendIPCToWindow (window, action, data) {
   } else if (window) {
     getWindowWebContents(window).send(action, data || {})
   } else {
-    var window = createWindow()
+    // a window opened for a page: the page in the task you were in, not a new one (js/sessionRestore.js)
+    var window = createWindow(action === 'addTab' && data && data.url ? { opening: true } : {})
     getWindowWebContents(window).once('did-finish-load', function () {
       getWindowWebContents(window).send(action, data || {})
     })
@@ -181,30 +203,47 @@ function openTabInWindow (url) {
   })
 }
 
-function handleCommandLineArguments (argv) {
-  // the "ready" event must occur before this function can be used
-  if (argv) {
-    argv.forEach(function (arg, idx) {
-      if (arg && arg.toLowerCase() !== __dirname.toLowerCase()) {
-        // URL
-        if (arg.indexOf('://') !== -1) {
-          sendIPCToWindow(windows.getCurrent(), 'addTab', {
-            url: arg
-          })
-        } else if (idx > 0 && argv[idx - 1] === '-s') {
-          // search
-          sendIPCToWindow(windows.getCurrent(), 'addTab', {
-            url: arg
-          })
-        } else if (/\.(m?ht(ml)?|pdf)$/.test(arg) && fs.existsSync(arg)) {
-          // local files (.html, .mht, mhtml, .pdf)
-          sendIPCToWindow(windows.getCurrent(), 'addTab', {
-            url: 'file://' + path.resolve(arg)
-          })
-        }
-      }
-    })
+/*
+Command line arguments, as Min's (https://github.com/minbrowser/min/wiki#command-line-arguments):
+
+  Mini <url>              opens the address in a new tab (any scheme: https://, file://, mini://)
+  Mini <file>             a local page (.html, .htm, .mht, .mhtml, .pdf), relative to where it was run
+  Mini -s <words>         searches the words with the chosen search engine (quote several: -s "two words")
+  Mini -v, --version      prints Mini's and Chromium's versions and quits (at the top of this file)
+  Mini --development-mode Mini with its own data (Mini-development) and the developer menu
+
+With Mini already running, a second launch hands its arguments to the running one (second-instance) and
+quits, so they open in the window in front; relative files then resolve against the second launch's folder.
+*/
+// what the arguments ask to open: [{ url, search }]
+function commandLineItems (argv, workingDir = process.cwd()) {
+  const items = []
+  if (!argv) {
+    return items
   }
+  argv.forEach(function (arg, idx) {
+    if (!arg || idx === 0 || arg.toLowerCase() === __dirname.toLowerCase()) {
+      return
+    }
+    if (argv[idx - 1] === '-s' && !arg.startsWith('-')) {
+      // search: the words given to the search engine (js/menuRenderer.js)
+      items.push({ url: arg, search: true })
+    } else if (arg.startsWith('-')) {
+      // a flag (-s, --development-mode, Chromium's own), not something to open
+    } else if (/^[a-z][a-z0-9+.-]*:\/\//i.test(arg)) {
+      // URL
+      items.push({ url: arg })
+    } else if (/\.(m?ht(ml?)?|pdf)$/i.test(arg) && fs.existsSync(path.resolve(workingDir, arg))) {
+      // local files (.html, .htm, .mht, .mhtml, .pdf)
+      items.push({ url: require('url').pathToFileURL(path.resolve(workingDir, arg)).href })
+    }
+  })
+  return items
+}
+
+// each in a new tab of the window in front (the "ready" event must occur before this can be used)
+function handleCommandLineArguments (argv, workingDir = process.cwd(), win = windows.getCurrent()) {
+  commandLineItems(argv, workingDir).forEach(item => sendIPCToWindow(win, 'addTab', item))
 }
 
 // the size every window opens at, as Search's do (App.swift: .defaultSize(width: 1180, height: 780))
@@ -334,7 +373,9 @@ function createWindowWithBounds (bounds, customArgs) {
         '--window-id=' + windows.nextId,
         ...((windows.getAll().length === 0 ? ['--initial-window'] : [])),
         ...(windows.hasEverCreatedWindow ? [] : ['--launch-window']),
-        ...(customArgs.initialTask ? ['--initial-task=' + customArgs.initialTask] : [])
+        ...(customArgs.initialTask ? ['--initial-task=' + customArgs.initialTask] : []),
+        // opened with something to open (a command line, a link): it goes in the last task, not a new one
+        ...(customArgs.opening ? ['--opening'] : [])
       ]
     }
   })
@@ -512,11 +553,12 @@ app.whenReady().then(function () {
 
   registerBundleProtocol(session.defaultSession)
 
-  const newWin = createWindow()
+  // launched to open something (a command line, a link): it goes in the task you were last in
+  const newWin = createWindow({ opening: commandLineItems(process.argv).length > 0 || !!global.URLToOpen })
 
-  getWindowWebContents(newWin).on('did-finish-load', function () {
+  getWindowWebContents(newWin).once('did-finish-load', function () {
     // if a URL was passed as a command line argument (probably because Mini is set as the default browser on Linux), open it.
-    handleCommandLineArguments(process.argv)
+    handleCommandLineArguments(process.argv, process.cwd(), newWin)
 
     // there is a URL from an "open-url" event (on Mac)
     if (global.URLToOpen) {
@@ -553,14 +595,23 @@ app.on('continue-activity', function(e, type, userInfo, details) {
   }
 })
 
-app.on('second-instance', function (e, argv, workingDir) {
+app.on('second-instance', function (e, argv, workingDir, additionalData) {
+  // the second launch's arguments as it was given them, if it sent them
+  if (additionalData && Array.isArray(additionalData.argv)) {
+    argv = additionalData.argv
+    workingDir = additionalData.cwd || workingDir
+  }
   if (windows.getCurrent()) {
     if (windows.getCurrent().isMinimized()) {
       windows.getCurrent().restore()
     }
     windows.getCurrent().focus()
     // add a tab with the new URL
-    handleCommandLineArguments(argv)
+    handleCommandLineArguments(argv, workingDir)
+  } else if (appIsReady) {
+    // every window closed (Mini still running, on macOS): one opened for them
+    const win = createWindow({ opening: commandLineItems(argv, workingDir).length > 0 })
+    getWindowWebContents(win).once('did-finish-load', () => handleCommandLineArguments(argv, workingDir, win))
   }
 })
 
@@ -626,6 +677,32 @@ ipc.on('tab-state-change', function(e, events) {
       })
     }
   })
+})
+
+/*
+A window closing on its own takes its tasks with it (js/sessionRestore.js): the other windows let them go,
+and their pages are closed. Not as Mini quits, when every window closes in turn: the tasks are kept for
+next time, and a window still to close mustn't save the session without them.
+*/
+ipc.on('window-tasks-closing', function (e, data) {
+  if (windows.quitting || !data || !Array.isArray(data.events)) {
+    return
+  }
+  const source = windows.windowFromContents(e.sender)
+  // only a window really closing (main/windowManagement.js marks it first): not its page reloading
+  if (!source || !source.win.uiClosing) {
+    return
+  }
+  const sourceWindowId = source.id
+  const others = windows.getAll().filter(w => getWindowWebContents(w) && getWindowWebContents(w).id !== e.sender.id)
+  if (others.length === 0) {
+    // the last window: nothing to tell, and its tasks stay for when a window opens again
+    return
+  }
+  others.forEach(function (window) {
+    getWindowWebContents(window).send('tab-state-change-receive', { sourceWindowId, events: data.events })
+  })
+  ;(data.tabIds || []).forEach(id => destroyView(id))
 })
 
 /*
@@ -732,4 +809,16 @@ app.whenReady().then(function () {
       translateWindow.webContents.postMessage('page-translation-session-create', null, e.ports)
     })
   })
+})
+
+// where the pointer is in the window that asks, for bringing the folded tabs out (js/sidebar.js): null unless
+// that window is in front
+ipc.handle('pointerInWindow', function (e) {
+  const w = windows.windowFromContents(e.sender)
+  if (!w || w.win.isDestroyed() || !w.win.isFocused()) {
+    return null
+  }
+  const bounds = w.win.getContentBounds()
+  const point = electron.screen.getCursorScreenPoint()
+  return { x: point.x - bounds.x, y: point.y - bounds.y, width: bounds.width, height: bounds.height }
 })
