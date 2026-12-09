@@ -1,5 +1,74 @@
 /* Uses Electron's safeStorage to encrypt a password file - encryption key gets stored in the system keychain */
 
+/*
+When Mini asks for the keychain, as Search does (Vault.swift): a password is read only when one is needed:
+- you pick a saved login on a page (or press the key, or the fill shortcut),
+- you reveal one in Saved Passwords,
+- you save, delete, import or export.
+Nothing is read because a page with a login form loaded. Reading the file means its key from the keychain
+(macOS asks, once a launch, for a build it doesn't yet trust), so which sites have logins and for whom is
+kept beside it in passwordIndex.json, no passwords in it, as Chrome keeps its sites and usernames: pages are
+offered their logins from that, and the password follows only once one is chosen.
+
+Showing a password, or filling one with Settings › Passwords › Ask before filling on, first asks for Touch
+ID (where the Mac has it): one yes holds a minute for that site, and ends when the Mac sleeps or locks.
+*/
+const passwordIndexPath = path.join(userDataPath, 'passwordIndex.json')
+
+// the sites and usernames, as the file now has them
+function writePasswordIndex (credentials) {
+  const index = (credentials || []).map(c => ({ domain: c.domain, username: c.username }))
+  fsPromises.writeFile(passwordIndexPath, JSON.stringify(index)).catch(e => console.warn('password index', e))
+}
+
+// [{ domain, username }], or null when it can't be known without reading the file (it's never been listed)
+async function readPasswordIndex () {
+  try {
+    return JSON.parse(await fsPromises.readFile(passwordIndexPath, 'utf8'))
+  } catch (e) {}
+  try {
+    await fsPromises.access(passwordFilePath)
+    return null
+  } catch (e) {
+    return []
+  }
+}
+
+const passwordProof = {
+  grace: 60 * 1000,
+  provenAt: new Map(), // site -> when
+  asking: null,
+  watching: false,
+  watch: function () {
+    if (passwordProof.watching) return
+    passwordProof.watching = true
+    const spend = () => passwordProof.provenAt.clear()
+    for (const event of ['lock-screen', 'suspend', 'user-did-resign-active']) {
+      try { electron.powerMonitor.on(event, spend) } catch (e) {}
+    }
+  },
+  // true once Touch ID says so, or within a minute of the last yes for this site; true where there's no Touch ID
+  ask: async function (site, reason) {
+    const sp = electron.systemPreferences
+    if (process.platform !== 'darwin' || !sp.canPromptTouchID || !sp.canPromptTouchID()) {
+      return true
+    }
+    const at = passwordProof.provenAt.get(site)
+    if (at && Date.now() - at < passwordProof.grace) {
+      return true
+    }
+    // one question at a time: a second ask meanwhile gets the first's answer
+    if (!passwordProof.asking) {
+      passwordProof.watch()
+      passwordProof.asking = sp.promptTouchID(reason).then(() => true, () => false).finally(() => { passwordProof.asking = null })
+    }
+    const ok = await passwordProof.asking
+    if (ok) passwordProof.provenAt.set(site, Date.now())
+    return ok
+  }
+}
+
+
 const safeStorage = require('electron').safeStorage
 const passwordFilePath = path.join(userDataPath, 'passwordStore')
 
@@ -36,7 +105,9 @@ async function readSavedPasswordFile () {
       await writeSavedPasswordFile(decryptResult.result)
     }
 
-    return JSON.parse(decryptResult.result)
+    const content = JSON.parse(decryptResult.result)
+    writePasswordIndex(content.credentials)
+    return content
   } else {
     return {
       version: 1,
@@ -50,6 +121,9 @@ async function writeSavedPasswordFile (content) {
     typeof content === 'string' ? content : JSON.stringify(content)
   )
   await fsPromises.writeFile(passwordFilePath, encrypted)
+  try {
+    writePasswordIndex((typeof content === 'string' ? JSON.parse(content) : content).credentials)
+  } catch (e) {}
 }
 
 async function credentialStoreSetPasswordBulk (accounts) {
@@ -121,4 +195,33 @@ ipc.handle('credentialStoreGetCredentials', function () {
   return queuePasswordStoreOperation(async () => {
     return (await readSavedPasswordFile()).credentials
   })
+})
+
+// the sites and usernames, without reading the file (null: not known until it's read once)
+ipc.handle('credentialStoreGetLogins', function () {
+  return readPasswordIndex()
+})
+
+// one password, for a login chosen
+ipc.handle('credentialStoreGetPassword', function (event, account) {
+  return queuePasswordStoreOperation(async () => {
+    const found = (await readSavedPasswordFile()).credentials.find(c => c.domain === account.domain && c.username === account.username)
+    return found ? found.password : null
+  })
+})
+
+// whether this exact login is saved already (a form sent): the file is read only if the username is saved there
+ipc.handle('credentialStoreHasLogin', function (event, account) {
+  return queuePasswordStoreOperation(async () => {
+    const index = await readPasswordIndex()
+    if (index && !index.some(c => c.domain === account.domain && c.username === account.username)) {
+      return false
+    }
+    return (await readSavedPasswordFile()).credentials.some(c => c.domain === account.domain && c.username === account.username && c.password === account.password)
+  })
+})
+
+// Touch ID, for a site (or Saved Passwords), before a password is shown or filled
+ipc.handle('credentialStoreProve', function (event, data) {
+  return passwordProof.ask(String(data && data.site || ''), String(data && data.reason || ''))
 })

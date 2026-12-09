@@ -81,6 +81,18 @@ const PasswordManagers = {
     return success
   },
   // Binds IPC events.
+  /*
+  A login with its password, for filling: Touch ID first if Settings › Passwords › Ask before filling is on
+  (main/keychainService.js: a minute's grace per site). null if that's declined or it's gone.
+  */
+  withPassword: async function (manager, login, hostname) {
+    if (settings.get('passwordsAskBeforeFilling') === true && manager.prove) {
+      const ok = await manager.prove(passwordUrlUtils.siteOf(hostname.replace(/^www\./, '')), l('passwordsFillReason').replace('%s', hostname.replace(/^www\./, '')))
+      if (!ok) return null
+    }
+    const password = await manager.getPassword(login.domain, login.username)
+    return password == null ? null : { ...login, password }
+  },
   initialize: function () {
     // Called when page preload script detects a form with username and password.
     webviews.bindIPC('password-autofill', function (tab, args, frameId, frameURL) {
@@ -121,6 +133,33 @@ const PasswordManagers = {
         }
 
         const passwordDomain = passwordUrlUtils.getSavedKeyForUrl(frameURLObject)
+        const sendMatch = credentials => webviews.callAsync(tab, 'sendToFrame', [frameId, 'password-autofill-match', {
+          credentials,
+          hostname: frameURLObject.hostname,
+          automatic
+        }])
+
+        // Mini's own: the logins without their passwords (no keychain), each password read once it's chosen
+        if (manager.getLogins) {
+          try {
+            let logins = await manager.getLogins(passwordDomain)
+            if (logins === null) {
+              // which there are isn't known without reading the keychain: not for a page loading, only when asked
+              if (automatic) return
+              logins = (await manager.getSuggestions(passwordDomain)).map(({ password, ...login }) => login)
+            }
+            // the key or the shortcut, and one login: filled straight away
+            if (!automatic && logins.length === 1) {
+              const login = await PasswordManagers.withPassword(manager, logins[0], frameURLObject.hostname)
+              if (login) sendMatch([login])
+              return
+            }
+            sendMatch(logins)
+          } catch (e) {
+            console.error('Failed to get password suggestions: ' + e.message)
+          }
+          return
+        }
 
         manager.getSuggestions(passwordDomain).then(credentials => {
           if (credentials != null) {
@@ -134,6 +173,38 @@ const PasswordManagers = {
           console.error('Failed to get password suggestions: ' + e.message)
         })
       })
+    })
+
+    // a login chosen in the list under a field: its password, if it's one of this frame's site's
+    webviews.bindIPC('password-autofill-fill', async function (tab, args, frameId, frameURL) {
+      const wanted = args && args[0]
+      let frameURLObject
+      try {
+        frameURLObject = new URL(frameURL)
+      } catch (e) {
+        return
+      }
+      if (!wanted || !passwordUrlUtils.urlSupportedForPasswordManagement(frameURLObject)) {
+        return
+      }
+      const manager = await PasswordManagers.getConfiguredPasswordManager()
+      if (!manager || !manager.getLogins) {
+        return
+      }
+      const passwordDomain = passwordUrlUtils.getSavedKeyForUrl(frameURLObject)
+      const logins = (await manager.getLogins(passwordDomain)) || []
+      const login = logins.find(l => l.domain === wanted.domain && l.username === wanted.username)
+      if (!login) {
+        return
+      }
+      const filled = await PasswordManagers.withPassword(manager, login, frameURLObject.hostname)
+      if (filled) {
+        webviews.callAsync(tab, 'sendToFrame', [frameId, 'password-autofill-fill-result', {
+          hostname: frameURLObject.hostname,
+          username: filled.username,
+          password: filled.password
+        }])
+      }
     })
 
     webviews.bindIPC('password-autofill-check', function (tab, args, frameId) {

@@ -28,13 +28,28 @@ const passwordViewer = {
 
     var passwordEl = document.createElement('input')
     passwordEl.type = 'password'
-    passwordEl.value = credential.password
+    // listed without it (main/keychainService.js): dots until it's shown
+    var hasPassword = typeof credential.password === 'string'
+    passwordEl.value = hasPassword ? credential.password : '••••••••'
     passwordEl.disabled = true
     container.appendChild(passwordEl)
 
     var revealButton = document.createElement('button')
     revealButton.className = 'i carbon:view'
-    revealButton.addEventListener('click', function () {
+    revealButton.addEventListener('click', async function () {
+      if (passwordEl.type === 'password' && !hasPassword) {
+        // read now, and only for you (Touch ID, where the Mac has it)
+        const manager = await PasswordManagers.getConfiguredPasswordManager()
+        if (manager.prove && !(await manager.prove('saved-passwords', l('passwordsShowReason')))) {
+          return
+        }
+        const password = await manager.getPassword(credential.domain, credential.username)
+        if (password == null) {
+          return
+        }
+        passwordEl.value = password
+        hasPassword = true
+      }
       if (passwordEl.type === 'password') {
         passwordEl.type = 'text'
         revealButton.classList.remove('carbon:view')
@@ -108,13 +123,27 @@ const passwordViewer = {
     passwordViewer.emptyHeading.hidden = hasCredentials
     passwordViewer.exportButton.hidden = !hasCredentials
   },
+  /*
+  The logins to list: Mini's own without their passwords, from beside the file, so opening the list reads
+  nothing from the keychain (only the first time, before there's anything beside it).
+  */
+  listCredentials: async function (manager) {
+    if (manager.getLogins) {
+      const logins = await ipcRenderer.invoke('credentialStoreGetLogins')
+      if (logins) {
+        return logins
+      }
+      return (await manager.getAllCredentials()).map(({ password, ...login }) => login)
+    }
+    return manager.getAllCredentials()
+  },
   show: function () {
     PasswordManagers.getConfiguredPasswordManager().then(function (manager) {
       if (!manager.getAllCredentials) {
         throw new Error('unsupported password manager')
       }
 
-      manager.getAllCredentials().then(function (credentials) {
+      passwordViewer.listCredentials(manager).then(function (credentials) {
         webviews.requestBackdrop('passwordViewer')
         modalMode.toggle(true, {
           onDismiss: passwordViewer.hide
@@ -194,7 +223,7 @@ const passwordViewer = {
         }
         await manager.saveCredential(domain, username.value, password.value)
         // the list again, with it in its place among the others
-        passwordViewer._renderPasswordList(await manager.getAllCredentials())
+        passwordViewer._renderPasswordList(await passwordViewer.listCredentials(manager))
       })
     }
     ;[site, password].forEach(input => input.addEventListener('input', check))
@@ -224,7 +253,7 @@ const passwordViewer = {
         throw new Error('unsupported password manager')
       }
 
-      const credentials = await manager.getAllCredentials()
+      const credentials = await passwordViewer.listCredentials(manager)
       const shouldShowConsent = credentials.length > 0
 
       if (shouldShowConsent) {
@@ -251,7 +280,7 @@ const passwordViewer = {
 
       manager.importCredentials(fileContents).then(function (credentials) {
         if (credentials.length === 0) return
-        passwordViewer._renderPasswordList(credentials)
+        passwordViewer._renderPasswordList(credentials.map(({ password, ...login }) => login))
       })
     })
   },
@@ -270,7 +299,9 @@ const passwordViewer = {
       })
       if (!securityConsent) return
 
-      manager.getAllCredentials().then(function (credentials) {
+      // every password, in a file: only for you (Touch ID, where the Mac has it)
+      const proven = manager.prove ? manager.prove('saved-passwords', l('passwordsExportReason')) : Promise.resolve(true)
+      proven.then(ok => ok ? manager.getAllCredentials() : []).then(function (credentials) {
         if (credentials.length === 0) return
 
         const csvData = papaparse.unparse({

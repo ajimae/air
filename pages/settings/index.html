@@ -496,6 +496,14 @@
               </div>
               <div class="row-control"><button class="pill-button" type="button" data-string="ssView"></button></div>
             </div>
+            <div class="row" id="section-ask-before-filling" hidden>
+              <span class="row-icon i carbon:security"></span>
+              <div class="row-text">
+                <label class="row-title" for="checkbox-ask-before-filling" data-string="ssAskBeforeFilling"></label>
+                <div class="row-sub" data-string="ssAskBeforeFillingSub"></div>
+              </div>
+              <div class="row-control"><input type="checkbox" class="switch" id="checkbox-ask-before-filling" /></div>
+            </div>
           </div>
         </div>
       </section>
@@ -527,6 +535,17 @@
               </div>
               <div class="row-extra">
                 <textarea spellcheck="false" id="content-blocking-exceptions" rows="1"></textarea>
+              </div>
+            </div>
+            <div class="row" id="section-custom-filters" hidden>
+              <span class="row-icon i carbon:document"></span>
+              <div class="row-text">
+                <div class="row-title" data-string="ssCustomFilters"></div>
+                <div class="row-sub" id="custom-filters-status" data-string="ssCustomFiltersNone"></div>
+              </div>
+              <div class="row-control custom-filters-controls">
+                <button type="button" class="pill-button" id="custom-filters-reveal" data-string="ssCustomFiltersReveal"></button>
+                <button type="button" class="pill-button" id="custom-filters-open"></button>
               </div>
             </div>
           </div>

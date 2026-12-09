@@ -62,6 +62,8 @@ function updateBlockingLevelUI (level) {
 
   // the exceptions only count while something is blocked
   blockingExceptionsContainer.hidden = (level === 0)
+  // and your own filters (main/filtering.js), the same
+  document.getElementById('section-custom-filters').hidden = (level === 0)
 }
 
 function changeBlockingLevelSetting (level) {
@@ -1070,7 +1072,10 @@ keychainViewLink.addEventListener('click', function () {
 
 settings.listen('passwordManager', function (value) {
   keychainViewLink.hidden = !(currentPasswordManager.name === 'Built-in password manager')
+  // Touch ID before filling: Mini's own passwords, on a Mac (main/keychainService.js)
+  document.getElementById('section-ask-before-filling').hidden = keychainViewLink.hidden || !navigator.platform.startsWith('Mac')
 })
+bindSwitch('checkbox-ask-before-filling', 'passwordsAskBeforeFilling', false)
 
 /* proxy settings */
 
@@ -1267,4 +1272,43 @@ words typed after it (!wiki moon opens …?search=moon). Kept in the customBangs
     bangs = Array.isArray(value) ? value.filter(b => b && b.phrase && b.redirect) : []
     render()
   })
+})()
+
+/*
+Settings › Privacy › Content blocking › Custom filters: customFilters.txt in Mini's data folder, your own
+Adblock Plus filters (main/filtering.js). Edit… makes it (with notes on how to write them) and opens it in your
+text editor; Show in Finder shows where it is. What's in it is told here as it's saved: it applies at once.
+*/
+;(function () {
+  const status = document.getElementById('custom-filters-status')
+  const openButton = document.getElementById('custom-filters-open')
+  const revealButton = document.getElementById('custom-filters-reveal')
+  if (!status) return
+
+  if (!navigator.platform.startsWith('Mac')) {
+    revealButton.textContent = l('ssCustomFiltersRevealFolder')
+  }
+
+  function count (n, one, many) {
+    return l(n === 1 ? one : many).replace('%n', new Intl.NumberFormat().format(n))
+  }
+
+  settings.listen('customFiltersInfo', function (info) {
+    const exists = !!(info && info.exists)
+    openButton.textContent = l(exists ? 'ssCustomFiltersEdit' : 'ssCustomFiltersCreate')
+    revealButton.hidden = !exists
+    if (!exists) {
+      status.textContent = l('ssCustomFiltersNone')
+    } else if (!info.rules) {
+      status.textContent = l('ssCustomFiltersEmpty')
+    } else {
+      const parts = []
+      if (info.blocking) parts.push(count(info.blocking, 'ssCustomFiltersBlockingOne', 'ssCustomFiltersBlockingMany'))
+      if (info.hiding) parts.push(count(info.hiding, 'ssCustomFiltersHidingOne', 'ssCustomFiltersHidingMany'))
+      status.textContent = parts.join(' · ') + ' — ' + l('ssCustomFiltersLive')
+    }
+  })
+
+  openButton.addEventListener('click', () => postMessage({ message: 'customFilters', action: 'open' }))
+  revealButton.addEventListener('click', () => postMessage({ message: 'customFilters', action: 'reveal' }))
 })()

@@ -19,6 +19,7 @@ Everything about Mini in one place: how to install it, how each part of it works
 - [User scripts](#user-scripts)
 - [Passwords](#passwords)
 - [Privacy and blocking](#privacy-and-blocking)
+- [Content blocking](#content-blocking)
 - [Reading and translating](#reading-and-translating)
 - [Settings](#settings)
 - [Keyboard shortcuts](#keyboard-shortcuts)
@@ -275,13 +276,62 @@ See Min's wiki <a href="https://github.com/minbrowser/min/wiki/userscripts" targ
 
 **⌘\\** fills the sign-in for the page you're on.
 
+**When Mini asks for your password or Touch ID.** Mini's own passwords are encrypted with a key kept in your Mac's keychain, and Mini reads that key only when a password is actually needed:
+
+- you choose a saved sign-in in the list under a login field, press the key in the field, or press **⌘\\**;
+- you show a password in **Saved passwords**, or export them;
+- you save, delete or import one.
+
+A page with a login form only learns which accounts you have for it (the list under the field), never a password, and reading that list needs nothing from the keychain. Showing a password or exporting them asks for **Touch ID** first, where the Mac has it. **Ask for Touch ID before filling** (off unless you turn it on) does the same before a password goes into a page: one yes lasts a minute for that site, and ends when the Mac sleeps or locks.
+
+macOS itself may also ask for your login password to let Mini use its keychain key, once for each copy of Mini it hasn't seen. Choose **Always Allow** and it won't ask again for that copy. A copy you build yourself is a new one each time you build it, so expect the question after each build.
+
 ## Privacy and blocking
 
-- **Ads and trackers** are blocked before pages load (**Settings › Privacy › Content blocking**), with a level to choose and a list of **Allowed sites** where nothing is blocked. The shield in the address field turns blocking off for the site you're on.
+- **Ads and trackers** are blocked before pages load (**Settings › Privacy › Content blocking**), with a level to choose and a list of **Allowed sites** where nothing is blocked. The shield in the address field turns blocking off for the site you're on. See [Content blocking](#content-blocking) for the details and your own filters.
 - **Private tabs** (⇧⌘P) keep nothing after they close: no history, cookies or cache.
 - **Nothing is sent about you.** Mini has no account, no analytics and no telemetry. The only things it asks the network for itself are search suggestions (from your search engine), site icons, filter list updates, extension updates and its own updates (from GitHub).
 - **Proxy**: **Settings › Privacy › Proxy** sends Mini's traffic through a proxy, by manual rules or a configuration (PAC) address.
 - **Site permissions** (camera, microphone, location, notifications) are asked for in a small card, and remembered per site.
+
+## Content blocking
+
+**Settings › Privacy › Content blocking** decides what Mini blocks:
+
+- **Ads and trackers**: **Off**, **Third-party** (the default: only what a page loads from other sites, even if a filter matches the site's own requests) or **All**.
+- **Allowed sites**: sites where nothing is blocked, separated by commas. The shield in the address field adds or removes the site you're on.
+- **Custom filters**: your own filters (below).
+- *Advanced:* block every script, or every image, on all sites.
+
+Mini blocks with [EasyList and EasyPrivacy](https://easylist.to/), bundled and kept up to date, plus a short list of its own. It also hides the empty boxes ads leave behind (EasyList's hiding rules), takes ad breaks out of YouTube, and strips tracking parameters (`gclid`, `fbclid` and others) from addresses. The count under **Ads and trackers** is how many requests it has blocked.
+
+### Custom filters
+
+Your own filters live in `customFilters.txt`, in Mini's data folder:
+
+| | |
+| --- | --- |
+| Mac | `~/Library/Application Support/Mini/customFilters.txt` |
+| Windows | `%APPDATA%\Mini\customFilters.txt` |
+| Linux | `~/.config/Mini/customFilters.txt` |
+
+(A Mini started with `--development-mode` uses `Mini-development` instead.) You don't need to find it yourself: **Custom filters › Create…** makes the file, with a few examples as notes, and opens it in your text editor; afterwards the buttons are **Edit…** and **Show in Finder**. The row says how many filters the file has.
+
+Write one filter a line, in [Adblock Plus syntax](https://adblockplus.org/filter-cheatsheet). Lines starting with `!` are notes.
+
+```
+||ads.example.com^              block everything from ads.example.com
+||example.com/banners/*         block addresses that start like this
+@@||cdn.example.com^            never block cdn.example.com
+example.com##.sticky-banner     hide .sticky-banner on example.com
+##.cookie-wall                  hide .cookie-wall on every site
+```
+
+- **Saved changes apply at once**: no restart. Pages you open (or reload) afterwards use them.
+- **Blocking filters** follow the level: with **Third-party**, a filter matching a site's own requests doesn't block them; choose **All** for that.
+- **Hiding rules** (`##`, and `#@#` to undo one of EasyList's) hide parts of pages, as EasyList's own do.
+- **Not supported**: regular expressions (`/…/`), a `*` together with `|` or `||`, and the extended rules that need a script in the page (`#?#`, `:has-text()` and the like).
+- Custom filters, like the rest, do nothing on **Allowed sites** or while blocking is **Off**.
 
 ## Reading and translating
 

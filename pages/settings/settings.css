@@ -1664,3 +1664,11 @@ body.dark-mode #mini-tip {
 #custom-bang-add[hidden] {
   display: none;
 }
+
+/* Privacy › Custom filters: its two buttons side by side */
+.custom-filters-controls {
+  gap: 8px;
+}
+.custom-filters-controls .pill-button[hidden] {
+  display: none;
+}

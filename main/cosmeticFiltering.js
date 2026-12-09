@@ -97,12 +97,32 @@ const cosmeticFilters = {
       if (err) return
       cosmeticFilters.parse(data)
       cosmeticFilters.parse(cosmeticFilters.builtIn.join('\n'))
+      // yours, from customFilters.txt (main/filtering.js)
+      let own = ''
+      try {
+        own = fs.readFileSync(customFilters.path, 'utf8')
+      } catch (e) {}
+      cosmeticFilters.parse(own)
       // excepted everywhere: never hidden
       const everywhere = cosmeticFilters.exceptions.get('') || new Set()
       cosmeticFilters.generic = cosmeticFilters.generic.filter(s => !everywhere.has(s))
       cosmeticFilters.genericCSS = cosmeticFilters.css(cosmeticFilters.generic)
       cosmeticFilters.cache.clear()
     })
+  },
+
+  // everything read again (customFilters.txt changed): pages loaded from now on get the new rules
+  reload: function () {
+    cosmeticFilters.generic = []
+    cosmeticFilters.genericExcept = []
+    cosmeticFilters.specific = new Map()
+    cosmeticFilters.exceptions = new Map()
+    cosmeticFilters.noGeneric = new Set()
+    cosmeticFilters.noHiding = new Set()
+    cosmeticFilters.genericCSS = ''
+    cosmeticFilters.cache.clear()
+    cosmeticFilters.loaded = false
+    cosmeticFilters.load()
   },
 
   // one rule each, so a selector this Chromium doesn't take can't void its neighbours
