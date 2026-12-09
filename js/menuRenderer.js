@@ -91,6 +91,11 @@ module.exports = {
         return
       }
 
+      // words to search (Mini -s <words>, main/main.js): the chosen search engine's page for them
+      if (data.search) {
+        data.url = require('util/searchEngine.js').getCurrent().searchURL.replace('%s', encodeURIComponent(data.url))
+      }
+
       var newTab = tabs.add({
         url: data.url || ''
       })

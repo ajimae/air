@@ -50,10 +50,10 @@ async function taskItems (tabId) {
   const sidebar = require('sidebar.js')
   const taskIcons = require('util/taskIcons.js')
   const here = tasks.getTaskContainingTab(tabId)
-  const items = await Promise.all(tasks.map(async function (task, index) {
+  const items = await Promise.all(tasks.inWindow().map(async function (task) {
     let icon
     try {
-      icon = await sidebar.menuIcon(taskIcons.iconOf(task, index))
+      icon = await sidebar.menuIcon(taskIcons.iconOf(task, tasks.getIndex(task.id)))
     } catch (e) {}
     return {
       label: tasks.nameOf(task),
@@ -213,7 +213,7 @@ const tabContextMenu = {
     })
 
     const closing = [
-      { label: l('tabMenuClose'), click: () => browserUI.closeTab(tabId) },
+      { label: l('tabMenuClose'), click: () => browserUI.closeTabByUser(tabId) },
       { label: l('tabMenuCloseOthers'), enabled: others(tabId).length > 0, click: () => closeAll(others(tabId), tabId) },
       { label: l('tabMenuCloseLeft'), enabled: others(tabId, 'left').length > 0, click: () => closeAll(others(tabId, 'left'), tabId) },
       { label: l('tabMenuCloseRight'), enabled: others(tabId, 'right').length > 0, click: () => closeAll(others(tabId, 'right'), tabId) },
@@ -234,7 +234,9 @@ const tabContextMenu = {
     }
     x = x === undefined ? undefined : Math.round(x)
     y = y === undefined ? undefined : Math.round(y)
-    remoteMenu.open(await tabContextMenu.sections(tabId, x, y), x, y)
+    // a few points below the pointer, so it starts on no item: at the pointer, the first item (Move to Task)
+    // was under it at once, and macOS opened its list before anything was chosen
+    remoteMenu.open(await tabContextMenu.sections(tabId, x, y), x, y === undefined ? undefined : y + 4)
   }
 }
 

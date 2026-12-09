@@ -116,7 +116,7 @@ function openPagesIn (taskId) {
 // how many pages are open in this window, every task's (main/windowManagement.js asks before closing it)
 window.openPageCount = function () {
   var n = 0
-  tasks.forEach(task => { n += openPagesIn(task.id).length })
+  tasks.inWindow().forEach(task => { n += openPagesIn(task.id).length })
   return n
 }
 
@@ -149,10 +149,10 @@ Every task closed at once (the task menu's Close All Tasks…), always asked fir
 deleting: a new empty task is left in their place.
 */
 function closeAllTasks () {
-  var count = tasks.getLength()
+  var count = tasks.inWindow().length
   var pages = 0
   var signedOut = false
-  tasks.forEach(function (task) {
+  tasks.inWindow().forEach(function (task) {
     pages += openPagesIn(task.id).length
     signedOut = signedOut || !!task.signedOut
   })
@@ -168,7 +168,7 @@ function closeAllTasks () {
     if (result.response !== 1) {
       return
     }
-    var old = tasks.map(task => task.id)
+    var old = tasks.inWindow().map(task => task.id)
     addTask()
     old.forEach(id => destroyTask(id))
     tabBar.updateAll()
@@ -180,7 +180,7 @@ function closeAllTasks () {
 // options.confirmed: asked already (or not to be asked): closes at once
 function closeTask (taskId, options = {}) {
   // a page open in it (and it's not the last, which is only emptied): asked first
-  if (!options.confirmed && tasks.get(taskId) && tasks.getLength() > 1 && openPagesIn(taskId).length > 0) {
+  if (!options.confirmed && tasks.get(taskId) && tasks.inWindow().length > 1 && openPagesIn(taskId).length > 0) {
     confirmCloseTask(taskId).then(function (ok) {
       if (ok) {
         closeTask(taskId, { confirmed: true })
@@ -194,7 +194,7 @@ function closeTask (taskId, options = {}) {
   }
 
   // the last task left isn't closed (any other can be, Mini too): closing it only empties it
-  if (tasks.getLength() === 1) {
+  if (tasks.inWindow().length === 1) {
     var only = tasks.get(taskId)
     if (only.tabs.count() === 0) {
       only.tabs.add()
@@ -234,6 +234,26 @@ function closeTab (tabId, remember = true) {
     }
   } else {
     destroyTab(tabId, remember)
+  }
+}
+
+/*
+A tab closed by hand (⌘W, its cross, a middle click, its menu's Close Tab). Closing a task's last tab when
+there's nothing in it closes the task; when it's the window's only task as well, the window closes, as its
+red light closes it. A last tab with a page in it gives way to an empty one first, as before.
+*/
+function closeTabByUser (tabId) {
+  var task = tasks.getTaskContainingTab(tabId)
+  var tab = task && task.tabs.get(tabId)
+  var empty = tab && (!tab.url || tab.url === urlParser.parse('mini://newtab'))
+  if (!tab || task.tabs.count() !== 1 || !empty) {
+    closeTab(tabId)
+    return
+  }
+  if (tasks.inWindow().length > 1) {
+    closeTask(task.id)
+  } else {
+    ipc.invoke('close')
   }
 }
 
@@ -609,7 +629,7 @@ tabBar.events.on('tab-selected', function (id) {
 })
 
 tabBar.events.on('tab-closed', function (id) {
-  closeTab(id)
+  closeTabByUser(id)
 })
 
 module.exports = {
@@ -633,6 +653,7 @@ module.exports = {
   closeAllTasks,
   openPagesIn,
   closeTab,
+  closeTabByUser,
   switchToTask,
   switchToTab,
   moveTabLeft,

@@ -125,7 +125,9 @@ var mainMenu = null
 var secondaryMenu = null
 var appIsReady = false
 
-const isFirstInstance = app.requestSingleInstanceLock()
+// a second launch hands the running Mini its own arguments as typed, and where it was run (second-instance):
+// the argv Chromium gives there has its switches added and moved first, so -s lost the words after it
+const isFirstInstance = app.requestSingleInstanceLock({ argv: process.argv, cwd: process.cwd() })
 
 if (!isFirstInstance) {
   app.quit()
@@ -181,30 +183,43 @@ function openTabInWindow (url) {
   })
 }
 
-function handleCommandLineArguments (argv) {
+/*
+Command line arguments, as Min's (https://github.com/minbrowser/min/wiki#command-line-arguments):
+
+  Mini <url>              opens the address in a new tab (any scheme: https://, file://, mini://)
+  Mini <file>             a local page (.html, .htm, .mht, .mhtml, .pdf), relative to where it was run
+  Mini -s <words>         searches the words with the chosen search engine (quote several: -s "two words")
+  Mini -v, --version      prints Mini's and Chromium's versions and quits (at the top of this file)
+  Mini --development-mode Mini with its own data (Mini-development) and the developer menu
+
+With Mini already running, a second launch hands its arguments to the running one (second-instance) and
+quits, so they open in the window in front; relative files then resolve against the second launch's folder.
+*/
+function handleCommandLineArguments (argv, workingDir = process.cwd()) {
   // the "ready" event must occur before this function can be used
-  if (argv) {
-    argv.forEach(function (arg, idx) {
-      if (arg && arg.toLowerCase() !== __dirname.toLowerCase()) {
-        // URL
-        if (arg.indexOf('://') !== -1) {
-          sendIPCToWindow(windows.getCurrent(), 'addTab', {
-            url: arg
-          })
-        } else if (idx > 0 && argv[idx - 1] === '-s') {
-          // search
-          sendIPCToWindow(windows.getCurrent(), 'addTab', {
-            url: arg
-          })
-        } else if (/\.(m?ht(ml)?|pdf)$/.test(arg) && fs.existsSync(arg)) {
-          // local files (.html, .mht, mhtml, .pdf)
-          sendIPCToWindow(windows.getCurrent(), 'addTab', {
-            url: 'file://' + path.resolve(arg)
-          })
-        }
-      }
-    })
+  if (!argv) {
+    return
   }
+  const win = windows.getCurrent()
+  argv.forEach(function (arg, idx) {
+    if (!arg || idx === 0 || arg.toLowerCase() === __dirname.toLowerCase()) {
+      return
+    }
+    if (argv[idx - 1] === '-s' && !arg.startsWith('-')) {
+      // search: the words given to the search engine (js/menuRenderer.js)
+      sendIPCToWindow(win, 'addTab', { url: arg, search: true })
+    } else if (arg.startsWith('-')) {
+      // a flag (-s, --development-mode, Chromium's own), not something to open
+    } else if (/^[a-z][a-z0-9+.-]*:\/\//i.test(arg)) {
+      // URL
+      sendIPCToWindow(win, 'addTab', { url: arg })
+    } else if (/\.(m?ht(ml?)?|pdf)$/i.test(arg) && fs.existsSync(path.resolve(workingDir, arg))) {
+      // local files (.html, .htm, .mht, .mhtml, .pdf)
+      sendIPCToWindow(win, 'addTab', {
+        url: require('url').pathToFileURL(path.resolve(workingDir, arg)).href
+      })
+    }
+  })
 }
 
 // the size every window opens at, as Search's do (App.swift: .defaultSize(width: 1180, height: 780))
@@ -553,14 +568,23 @@ app.on('continue-activity', function(e, type, userInfo, details) {
   }
 })
 
-app.on('second-instance', function (e, argv, workingDir) {
+app.on('second-instance', function (e, argv, workingDir, additionalData) {
+  // the second launch's arguments as it was given them, if it sent them
+  if (additionalData && Array.isArray(additionalData.argv)) {
+    argv = additionalData.argv
+    workingDir = additionalData.cwd || workingDir
+  }
   if (windows.getCurrent()) {
     if (windows.getCurrent().isMinimized()) {
       windows.getCurrent().restore()
     }
     windows.getCurrent().focus()
     // add a tab with the new URL
-    handleCommandLineArguments(argv)
+    handleCommandLineArguments(argv, workingDir)
+  } else if (appIsReady) {
+    // every window closed (Mini still running, on macOS): one opened for them
+    const win = createWindow()
+    getWindowWebContents(win).once('did-finish-load', () => handleCommandLineArguments(argv, workingDir))
   }
 })
 
@@ -626,6 +650,32 @@ ipc.on('tab-state-change', function(e, events) {
       })
     }
   })
+})
+
+/*
+A window closing on its own takes its tasks with it (js/sessionRestore.js): the other windows let them go,
+and their pages are closed. Not as Mini quits, when every window closes in turn: the tasks are kept for
+next time, and a window still to close mustn't save the session without them.
+*/
+ipc.on('window-tasks-closing', function (e, data) {
+  if (windows.quitting || !data || !Array.isArray(data.events)) {
+    return
+  }
+  const source = windows.windowFromContents(e.sender)
+  // only a window really closing (main/windowManagement.js marks it first): not its page reloading
+  if (!source || !source.win.uiClosing) {
+    return
+  }
+  const sourceWindowId = source.id
+  const others = windows.getAll().filter(w => getWindowWebContents(w) && getWindowWebContents(w).id !== e.sender.id)
+  if (others.length === 0) {
+    // the last window: nothing to tell, and its tasks stay for when a window opens again
+    return
+  }
+  others.forEach(function (window) {
+    getWindowWebContents(window).send('tab-state-change-receive', { sourceWindowId, events: data.events })
+  })
+  ;(data.tabIds || []).forEach(id => destroyView(id))
 })
 
 /*

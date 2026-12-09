@@ -57,9 +57,27 @@ async function open (tabId, x, y) {
   const secure = url.protocol === 'https:' || urlParser.isInternalURL(tab.url)
   const zoom = Math.round((await zoomOf(tabId)) * 100)
 
+  // Connection is secure ›: what that means, and the site's certificate (main/siteCertificates.js)
+  const certificate = url.protocol === 'https:' ? await ipc.invoke('siteCertificateInfo', host).catch(() => ({ has: false })) : { has: false }
+  const connection = [
+    {
+      label: secure ? l('siteMenuSecure') : l('siteMenuNotSecure'),
+      sublabel: secure ? l('siteMenuSecureDetail') : l('siteMenuNotSecureDetail'),
+      enabled: false
+    }
+  ]
+  if (url.protocol === 'https:') {
+    connection.push({ type: 'separator' }, {
+      label: l('siteMenuShowCertificate'),
+      enabled: certificate.has,
+      click: () => setTimeout(() => ipc.send('showSiteCertificate', host), 0)
+    })
+  }
   const header = [
     { label: host || address, enabled: false },
-    { label: secure ? l('siteMenuSecure') : l('siteMenuNotSecure'), enabled: false }
+    web
+      ? { label: secure ? l('siteMenuSecure') : l('siteMenuNotSecure'), submenu: connection }
+      : { label: l('siteMenuSecure'), enabled: false }
   ]
 
   const actions = [
@@ -136,9 +154,13 @@ async function open (tabId, x, y) {
     })
   }
 
+  // Developer Mode, as Search's switch: checked while the page's developer tools are open
+  const devToolsOpen = await new Promise(resolve => webviews.callAsync(tabId, 'isDevToolsOpened', (err, open) => resolve(!err && !!open)))
   const tools = [
     {
-      label: l('siteMenuDeveloperTools'),
+      label: l('siteMenuDeveloperMode'),
+      type: 'checkbox',
+      checked: devToolsOpen,
       accelerator: 'Alt+CmdOrCtrl+I',
       registerAccelerator: false,
       click: () => webviews.callAsync(tabId, 'toggleDevTools')

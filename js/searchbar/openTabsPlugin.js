@@ -80,7 +80,7 @@ function showResults (text) {
 
   const selectedId = tabs.getSelected()
   const found = []
-  tasks.forEach(function (task) {
+  tasks.inWindow().forEach(function (task) {
     task.tabs.forEach(function (tab) {
       if (tab.url && tab.id !== selectedId && !urlParser.isInternalURL(tab.url)) {
         const s = score(tab, text)

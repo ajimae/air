@@ -37,7 +37,10 @@ const windowSync = {
 
         switch (event[0]) {
           case 'task-added':
-            tasks.add(event[2], event[3], false)
+            // a window that copied the tasks just as this one was made (a new window) has it already
+            if (!tasks.get(event[1])) {
+              tasks.add(event[2], event[3], false)
+            }
             break
           case 'task-selected':
             tasks.setSelected(event[1], false, sourceWindowId)
@@ -46,12 +49,15 @@ const windowSync = {
             tasks.destroy(event[1], false)
             break
           case 'tab-added':
-            tasks.get(event[4]).tabs.add(event[2], event[3], false)
+            // the same: a tab already there isn't added twice; nor to a task that's gone
+            if (tasks.get(event[4]) && !tasks.get(event[4]).tabs.has(event[1])) {
+              tasks.get(event[4]).tabs.add(event[2], event[3], false)
+            }
             break
           case 'tab-updated':
             var obj = {}
             obj[event[2]] = event[3]
-            tasks.get(event[4]).tabs.update(event[1], obj, false)
+            if (tasks.get(event[4])) tasks.get(event[4]).tabs.update(event[1], obj, false)
             break
           case 'task-updated':
             var obj = {}
@@ -59,13 +65,13 @@ const windowSync = {
             tasks.update(event[1], obj, false)
             break
           case 'tab-selected':
-            tasks.get(event[2]).tabs.setSelected(event[1], false)
+            if (tasks.get(event[2])) tasks.get(event[2]).tabs.setSelected(event[1], false)
             break
           case 'tab-destroyed':
-            tasks.get(event[2]).tabs.destroy(event[1], false)
+            if (tasks.get(event[2])) tasks.get(event[2]).tabs.destroy(event[1], false)
             break
           case 'tab-splice':
-            tasks.get(event[1]).tabs.spliceNoEmit(...event.slice(2))
+            if (tasks.get(event[1])) tasks.get(event[1]).tabs.spliceNoEmit(...event.slice(2))
             break
           case 'state-sync-change':
             break

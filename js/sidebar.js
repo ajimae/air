@@ -468,13 +468,13 @@ const sidebar = {
   openTaskMenu: async function (anchor) {
     const taskIcons = require('util/taskIcons.js')
     const remoteMenu = require('remoteMenuRenderer.js')
-    const items = await Promise.all(tasks.map(async function (task, index) {
+    const items = await Promise.all(tasks.inWindow().map(async function (task, index) {
       return {
         label: tasks.nameOf(task),
         sublabel: task.signedOut ? l('taskSignedOut') : undefined,
         type: 'checkbox',
         checked: task.id === tasks.getSelected().id,
-        icon: await sidebar.menuIcon(taskIcons.iconOf(task, index)),
+        icon: await sidebar.menuIcon(taskIcons.iconOf(task, tasks.getIndex(task.id))),
         // ^1 to ^9: the first nine, by their place in the list (js/defaultKeybindings.js)
         // (macOS: elsewhere Control+number is already the tabs')
         accelerator: index < 9 && window.platformType === 'mac' ? 'Ctrl+' + (index + 1) : undefined,
@@ -512,7 +512,7 @@ const sidebar = {
       },
       { label: l('taskMenuIcon'), submenu: iconItems }
     ]
-    if (tasks.getLength() > 1) {
+    if (tasks.inWindow().length > 1) {
       thisTask.push({
         // "…" when closing it asks first (a page open in it), as Search's Delete “…”…
         label: l('taskMenuClose').replace('%s', currentName) + (browserUI.openPagesIn(current.id).length > 0 ? '…' : ''),

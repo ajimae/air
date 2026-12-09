@@ -381,6 +381,33 @@
           </div>
         </div>
 
+        <div class="group" id="custom-bangs-group">
+          <div class="group-title"><span class="i carbon:terminal"></span><span data-string="ssCustomBangsGroup"></span></div>
+          <div class="card">
+            <div class="row" id="section-custom-bangs">
+              <span class="row-icon i carbon:terminal"></span>
+              <div class="row-text">
+                <div class="row-title" data-string="ssCustomBangs"></div>
+                <div class="row-sub" data-string="ssCustomBangsSub"></div>
+              </div>
+              <div class="row-control"><button type="button" class="pill-button" id="custom-bang-add" data-string="ssCustomBangAdd"></button></div>
+              <div class="row-extra">
+                <form id="custom-bang-form" class="custom-bang-form" hidden autocomplete="off">
+                  <input type="text" id="custom-bang-phrase" spellcheck="false" maxlength="40" />
+                  <input type="text" id="custom-bang-snippet" maxlength="100" />
+                  <input type="text" id="custom-bang-redirect" spellcheck="false" />
+                  <div class="custom-bang-error" id="custom-bang-error" hidden></div>
+                  <div class="custom-bang-actions">
+                    <button type="button" class="pill-button" id="custom-bang-cancel" data-string="ssCustomBangCancel"></button>
+                    <button type="submit" class="pill-button" id="custom-bang-save" data-string="ssCustomBangSave"></button>
+                  </div>
+                </form>
+              </div>
+            </div>
+            <div id="custom-bang-list" class="row-list"></div>
+          </div>
+        </div>
+
         <div class="group">
           <div class="group-title"><span class="i carbon:document"></span><span data-string="ssPagesGroup"></span></div>
           <div class="card">

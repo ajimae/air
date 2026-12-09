@@ -210,6 +210,28 @@ const sessionRestore = {
       ipc.send('tab-state-change', [
         ['task-updated', tasks.getSelected().id, 'selectedInWindow', null]
       ])
+      /*
+      A window's own tasks close with it (tabState/task.js, owner), as a window's tabs do in any browser: a tab
+      moved to a new window, and the task it went with, don't stay behind in the other windows. Mini (the home
+      task) isn't closed: it goes back to the others. Main passes this on only when a window closes on its own,
+      not as Mini quits (every window closes then, and the tasks are kept for next time).
+      */
+      const events = []
+      const tabIds = []
+      tasks.forEach(function (task) {
+        if (task.owner !== windowId) {
+          return
+        }
+        if (task.home) {
+          events.push(['task-updated', task.id, 'owner', null])
+        } else {
+          events.push(['task-destroyed', task.id])
+          task.tabs.forEach(tab => tabIds.push(tab.id))
+        }
+      })
+      if (events.length) {
+        ipc.send('window-tasks-closing', { events, tabIds })
+      }
     }
 
     ipc.on('read-tab-state', function (e, requestId) {

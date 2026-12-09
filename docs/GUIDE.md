@@ -7,6 +7,7 @@ Everything about Mini in one place: how to install it, how each part of it works
 - [Installing](#installing)
 - [The window](#the-window)
 - [The address field](#the-address-field)
+- [Custom bangs](#custom-bangs)
 - [mini:// addresses](#mini-addresses)
 - [Tabs](#tabs)
 - [Split View](#split-view)
@@ -21,6 +22,7 @@ Everything about Mini in one place: how to install it, how each part of it works
 - [Reading and translating](#reading-and-translating)
 - [Settings](#settings)
 - [Keyboard shortcuts](#keyboard-shortcuts)
+- [Command line](#command-line)
 - [Updates](#updates)
 - [Building from source](#building-from-source)
 - [How the code is laid out](#how-the-code-is-laid-out)
@@ -56,7 +58,7 @@ Mini is the page and your tabs, and little else. The tabs sit in one of four pla
 - **Icons only**: a narrow column of site icons; a tab's title shows when you point at it.
 - **Top**: a row across the top of the window, with the buttons at its right end.
 
-**Folding the tabs away.** Press **⌘S** and the tabs fold out of sight: the page takes the whole window. Push the pointer to the edge where they were and they slide back out over the page; move away and they go again. They stay out while you're using them: typing an address, a menu or popover opened from them, renaming a task. **Settings › Appearance › Hide the tabs** keeps them folded from launch.
+**Folding the tabs away.** Press **⌘S** (or choose **View › Toggle Tabs**) and the tabs fold out of sight: the page takes the whole window. Push the pointer to the edge where they were and they slide back out over the page; move away and they go again. They stay out while you're using them: typing an address, a menu or popover opened from them, renaming a task. **Settings › Appearance › Hide the tabs** keeps them folded from launch.
 
 **The page as a card** (**Settings › Appearance**) leaves a little room around the page and rounds its corners. **Glass tab** puts the tab you're on under a pane of glass that slides to the next one as you switch.
 
@@ -66,9 +68,21 @@ Mini is the page and your tabs, and little else. The tabs sit in one of four pla
 
 Press **⌘L** (or **⌘K**, or click the tab you're on) and type. The field searches your open tabs, bookmarks and history as you type, and offers search suggestions from your search engine. Return opens the first suggestion, an address, or a search; **⌘Return** opens it in a new tab behind the one you're on.
 
-- Type `!` for commands: `!bookmarks` and `!history` search them, `!task` and `!newtask` go to or make a task, `!settings` opens Settings, `!screenshot` saves the page as an image, `!clearhistory`, `!importbookmarks`, `!exportbookmarks` and more. `!run` runs one of your [user scripts](#user-scripts).
+- Type `!` for commands: `!bookmarks` and `!history` search them, `!task` and `!newtask` go to or make a task, `!settings` opens Settings, `!screenshot` saves the page as an image, `!clearhistory`, `!importbookmarks`, `!exportbookmarks` and more. `!run` runs one of your [user scripts](#user-scripts). You can add your own, too: see [Custom bangs](#custom-bangs).
 - `mini://settings`, `mini://bookmarks`, `mini://history`, `mini://downloads` and `mini://whatsnew` open Mini's own pages, one tab each. Every `mini://` address is listed under [mini:// addresses](#mini-addresses).
 - **⌘T** opens the field for a new tab; the tab is made only once you choose somewhere to go, at the end of your tabs.
+
+## Custom bangs
+
+A custom bang is your own `!` command: a short phrase that opens an address, with the words you type after it filled in. Make one in **Settings › Browsing › Custom bangs › Add custom bang**:
+
+- **Phrase**: what you type, such as `!wiki`. The `!` is added if you leave it out; it's one word, in lower case.
+- **Description** (optional): shown beside the phrase in the address field's suggestions, to remind you what it does.
+- **Redirect URL**: the address it opens. Put `%s` where the words you type after the phrase should go.
+
+With the Redirect URL `https://en.wikipedia.org/w/index.php?search=%s`, typing `!wiki moon landing` opens Wikipedia's search for "moon landing" (the words are encoded for the address). A bang whose address has no `%s` opens it as soon as you choose it.
+
+Bangs work whichever search engine you use. Like Mini's own commands, a bang opens in a new tab unless the tab you're on is empty. **Edit** and **Remove** beside each one change or delete it. A phrase that one of Mini's own commands already uses (`!settings`, `!history` and so on) stays Mini's.
 
 ## mini:// addresses
 
@@ -283,7 +297,7 @@ Open Settings with **⌘,** or the settings button. Sections run down the left; 
 | **General** | Language; check for updates; what happens to your tabs when Mini starts; reset all settings (bookmarks, history, passwords, extensions and site permissions stay) |
 | **Appearance** | Theme (light, dark, at night, or like the system); where the tabs go (left, right, icons only, top); hide the tabs; the page as a card; glass tab; always show the address bar; dark app icon. *Advanced:* separate title bar; scroll the tabs across the top; tab backgrounds; buttons in the bar |
 | **Tabs** | Search field on an empty tab; Split View and its controls; open new tabs in front; ask before closing a window; what a tab shows beside its title (icon, letter, or nothing); tasks in new windows. *Advanced:* dim tabs that aren't loaded |
-| **Browsing** | Search engine; suggestions when the field opens and while typing; autoplay. *Advanced:* custom user agent; user scripts |
+| **Browsing** | Search engine; suggestions when the field opens and while typing; [custom bangs](#custom-bangs); autoplay. *Advanced:* custom user agent; user scripts |
 | **Passwords** | Password manager; saved passwords |
 | **Privacy** | Ads and trackers; allowed sites; proxy. *Advanced:* blocking scripts or images |
 | **Extensions** | Install, manage and bring over extensions |
@@ -332,6 +346,20 @@ Every shortcut below can be changed in **Settings › Keyboard & Mouse**.
 | ⌘Return | Open in a new tab (in the field) |
 | ⌘, | Settings |
 | ⌘Q | Quit |
+
+## Command line
+
+Mini can be started from a terminal with something to open:
+
+| Argument | What it does |
+| --- | --- |
+| `Mini <url>` | Opens the address in a new tab: `https://`, `file://`, `mini://` or any other. |
+| `Mini <file>` | Opens a local `.html`, `.htm`, `.mht`, `.mhtml` or `.pdf` file. A relative path is taken from the folder you ran the command in. |
+| `Mini -s <words>` | Searches the words with your search engine. Quote several words: `-s "moon landing"`. |
+| `Mini -v`, `--version` | Prints Mini's and Chromium's versions, then quits. |
+| `Mini --development-mode` | Starts a development Mini: the developer menu is on, and its data is kept apart, in a `Mini-development` folder beside Mini's own. |
+
+On a Mac the program is inside the app: `/Applications/Mini.app/Contents/MacOS/Mini -s "moon landing"`. (`open -a Mini https://example.com` also works for addresses.) If Mini is already running, the arguments are handed to it and open in the window in front; if all its windows are closed, a new window opens for them.
 
 ## Updates
 

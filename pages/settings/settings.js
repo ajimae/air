@@ -1124,3 +1124,147 @@ document.querySelectorAll('#bar-buttons input[data-setting]').forEach(function (
   settings.get(key, value => { box.checked = value !== false })
   box.addEventListener('change', () => settings.set(key, box.checked))
 })
+
+/*
+Settings › Browsing › Custom bangs, as Min's (https://github.com/minbrowser/min/wiki#custom-bangs): a phrase
+to type in the address field (!wiki), what it's for, and the address it opens, with %s standing for the
+words typed after it (!wiki moon opens …?search=moon). Kept in the customBangs setting as
+[{ phrase, snippet, redirect }]; js/searchbar/userBangs.js makes them bangs.
+*/
+;(function () {
+  const addButton = document.getElementById('custom-bang-add')
+  const form = document.getElementById('custom-bang-form')
+  const phraseInput = document.getElementById('custom-bang-phrase')
+  const snippetInput = document.getElementById('custom-bang-snippet')
+  const redirectInput = document.getElementById('custom-bang-redirect')
+  const errorLine = document.getElementById('custom-bang-error')
+  const list = document.getElementById('custom-bang-list')
+  if (!form || !list) return
+
+  phraseInput.placeholder = l('ssCustomBangPhrase')
+  snippetInput.placeholder = l('ssCustomBangSnippet')
+  redirectInput.placeholder = l('ssCustomBangRedirect')
+
+  let bangs = []
+  let editing = -1 // the one the form is changing, or -1 for a new one
+
+  // "wiki", "!Wiki ", "!!wiki" -> "!wiki"
+  function normalizePhrase (text) {
+    const word = text.trim().replace(/^!+/, '').split(/\s+/)[0].toLowerCase()
+    return word ? '!' + word : ''
+  }
+
+  function validRedirect (text) {
+    try {
+      const u = new URL(text.replace(/%s/g, 'x'))
+      return ['http:', 'https:', 'mini:', 'file:'].includes(u.protocol)
+    } catch (e) {
+      return false
+    }
+  }
+
+  function save () {
+    settings.set('customBangs', bangs)
+    render()
+  }
+
+  function showForm (index) {
+    editing = index
+    const bang = bangs[index] || { phrase: '', snippet: '', redirect: '' }
+    phraseInput.value = bang.phrase
+    snippetInput.value = bang.snippet || ''
+    redirectInput.value = bang.redirect
+    errorLine.hidden = true
+    form.hidden = false
+    addButton.hidden = true
+    phraseInput.focus()
+  }
+
+  function hideForm () {
+    form.hidden = true
+    addButton.hidden = false
+    editing = -1
+  }
+
+  function pill (text, onClick, danger) {
+    const b = document.createElement('button')
+    b.type = 'button'
+    b.className = 'pill-button' + (danger ? ' danger' : '')
+    b.textContent = text
+    b.addEventListener('click', onClick)
+    return b
+  }
+
+  function render () {
+    list.textContent = ''
+    bangs.forEach(function (bang, index) {
+      const row = document.createElement('div')
+      row.className = 'row custom-bang-row'
+
+      const icon = document.createElement('span')
+      icon.className = 'row-icon i carbon:terminal'
+
+      const text = document.createElement('div')
+      text.className = 'row-text'
+      const title = document.createElement('div')
+      title.className = 'row-title'
+      title.textContent = bang.phrase + (bang.snippet ? ' — ' + bang.snippet : '')
+      const sub = document.createElement('div')
+      sub.className = 'row-sub custom-bang-url'
+      sub.textContent = bang.redirect
+      text.append(title, sub)
+
+      const control = document.createElement('div')
+      control.className = 'row-control custom-bang-controls'
+      control.append(
+        pill(l('ssCustomBangEdit'), () => showForm(index)),
+        pill(l('ssCustomBangRemove'), function () {
+          bangs.splice(index, 1)
+          hideForm()
+          save()
+        }, true)
+      )
+
+      row.append(icon, text, control)
+      list.appendChild(row)
+    })
+  }
+
+  addButton.addEventListener('click', () => showForm(-1))
+  document.getElementById('custom-bang-cancel').addEventListener('click', hideForm)
+  form.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') hideForm()
+  })
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault()
+    const phrase = normalizePhrase(phraseInput.value)
+    const redirect = redirectInput.value.trim()
+    let problem = null
+    if (!phrase) {
+      problem = l('ssCustomBangNeedsPhrase')
+    } else if (bangs.some((b, i) => i !== editing && b.phrase === phrase)) {
+      problem = l('ssCustomBangTaken').replace('%s', phrase)
+    } else if (!validRedirect(redirect)) {
+      problem = l('ssCustomBangNeedsURL')
+    }
+    if (problem) {
+      errorLine.textContent = problem
+      errorLine.hidden = false
+      return
+    }
+    const bang = { phrase: phrase, snippet: snippetInput.value.trim(), redirect: redirect }
+    if (editing >= 0) {
+      bangs[editing] = bang
+    } else {
+      bangs.push(bang)
+    }
+    hideForm()
+    save()
+  })
+
+  settings.get('customBangs', function (value) {
+    bangs = Array.isArray(value) ? value.filter(b => b && b.phrase && b.redirect) : []
+    render()
+  })
+})()
