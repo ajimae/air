@@ -410,6 +410,30 @@ startupSettingInput.addEventListener('change', function() {
   settings.set('startupTabOption', parseInt(this.value))
 })
 
+/* tabs put to sleep after a while (js/tabSleep.js): on unless turned off, and how long a tab is left first */
+
+var tabSleepSwitch = document.getElementById('checkbox-tab-sleep')
+var tabSleepInput = document.getElementById('tab-sleep-options')
+var tabSleepAfterRow = document.getElementById('section-tab-sleep-after')
+
+settings.get('tabSleep', function (value) {
+  tabSleepSwitch.checked = value !== false
+  tabSleepAfterRow.hidden = !tabSleepSwitch.checked
+})
+
+tabSleepSwitch.addEventListener('change', function () {
+  settings.set('tabSleep', tabSleepSwitch.checked)
+  tabSleepAfterRow.hidden = !tabSleepSwitch.checked
+})
+
+settings.get('tabSleepAfter', function (value) {
+  tabSleepInput.value = [15, 30, 60, 240].includes(value) ? value : 60
+})
+
+tabSleepInput.addEventListener('change', function () {
+  settings.set('tabSleepAfter', parseInt(this.value))
+})
+
 /* new window settings */
 
 var newWindowSettingInput = document.getElementById('new-window-options')

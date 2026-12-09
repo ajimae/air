@@ -29,7 +29,8 @@ const tabBar = {
     return tabBar.tabElementMap[tabId]
   },
   setActiveTab: function (tabId) {
-    var activeTab = tabBar.containerInner.querySelector('.tab-item.active')
+    // (a real tab: never one closing and fading out, removeTab)
+    var activeTab = tabBar.containerInner.querySelector('.tab-item.active[data-tab]')
 
     if (activeTab) {
       activeTab.classList.remove('active')
@@ -377,6 +378,10 @@ const tabBar = {
         ghost = tabEl.cloneNode(true)
         ghost.classList.add('tab-leaving')
         ghost.removeAttribute('data-tab')
+        // no longer the tab you're on, even if it was: the next one is lit where it is, and the ground
+        // doesn't glide over from where this one is fading out
+        ghost.classList.remove('active', 'lens-landing')
+        ghost.removeAttribute('aria-selected')
         ghost.style.position = 'absolute'
         ghost.style.left = tabEl.offsetLeft + 'px'
         ghost.style.top = tabEl.offsetTop + 'px'

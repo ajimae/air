@@ -28,6 +28,28 @@ function onNavigate (tabId, url, isInPlace, isMainFrame, frameProcessId, frameRo
 }
 
 
+/*
+Listeners waiting on one tab's page (its scroll put back once it loads, its sound muted once it navigates):
+each goes once it has done its work, or with the page if that goes first (closed, or the tab put to sleep,
+js/tabSleep.js), so a page that never finishes loading leaves nothing behind each time it comes back.
+*/
+const waitingOnPage = {} // tabId -> [[event, listener]]
+function bindForPage (tabId, event, listener) {
+  (waitingOnPage[tabId] = waitingOnPage[tabId] || []).push([event, listener])
+  webviews.bindEvent(event, listener)
+}
+function unbindForPage (tabId, event, listener) {
+  webviews.unbindEvent(event, listener)
+  if (waitingOnPage[tabId]) {
+    waitingOnPage[tabId] = waitingOnPage[tabId].filter(w => w[1] !== listener)
+    if (!waitingOnPage[tabId].length) delete waitingOnPage[tabId]
+  }
+}
+function pageGone (tabId) {
+  (waitingOnPage[tabId] || []).forEach(w => webviews.unbindEvent(w[0], w[1]))
+  delete waitingOnPage[tabId]
+}
+
 function scrollOnLoad (tabId, scrollPosition) {
   const listener = function (eTabId) {
     if (eTabId === tabId) {
@@ -50,18 +72,20 @@ function scrollOnLoad (tabId, scrollPosition) {
           }
         }, 750 * i)
       }
-      webviews.unbindEvent('did-finish-load', listener)
+      unbindForPage(tabId, 'did-finish-load', listener)
     }
   }
-  webviews.bindEvent('did-finish-load', listener)
+  bindForPage(tabId, 'did-finish-load', listener)
 }
 
 function setAudioMutedOnCreate (tabId, muted) {
-  const listener = function () {
+  const listener = function (eTabId) {
+    // this tab's page, not whichever navigated first
+    if (eTabId !== tabId) return
     webviews.callAsync(tabId, 'setAudioMuted', muted)
-    webviews.unbindEvent('did-navigate', listener)
+    unbindForPage(tabId, 'did-navigate', listener)
   }
-  webviews.bindEvent('did-navigate', listener)
+  bindForPage(tabId, 'did-navigate', listener)
 }
 
 const webviews = {
@@ -282,6 +306,7 @@ const webviews = {
     }
     //we may be destroying a view for which the tab object no longer exists, so this message should be sent unconditionally
     ipc.send('destroyView', id)
+    pageGone(id)
     delete webviews.viewPartitions[id]
 
     delete webviews.viewFullscreenMap[id]

@@ -24,9 +24,9 @@ The page itself says when the pointer gets to its top or left edge (js/preload/d
 and the tabs come out over it: with them, the traffic lights and the place to drag the window by.
 */
 // how long the pointer rests at the edge before the tabs come: the top edge is crossed on every
-// trip to the menu bar or the tabs of the window behind, so it waits a full second there, and the
+// trip to the menu bar or the tabs of the window behind, so it waits a quarter of a second there, and the
 // pointer must still be at it then (a quick pass over it brings nothing)
-const peekDelay = { side: 60, top: 1000 }
+const peekDelay = { side: 60, top: 250 }
 // while the tabs are out: how often the pointer is looked at, how far around them still counts
 // as on them (and how far past the window's edge), and how long it must be away before they go
 const pointerCheckInterval = 100
