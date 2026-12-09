@@ -128,9 +128,11 @@ const sessionRestore = {
 
       // switch to the previously selected tasks
 
-      if (tasks.getSelected().tabs.isEmpty() || startupConfigOption === 1) {
+      // opened for something (Mini -s, a link; main/main.js --opening): it goes in the task you were last in
+      var opening = Object.hasOwn(window.globalArgs, 'opening')
+      if (tasks.getSelected().tabs.isEmpty() || startupConfigOption === 1 || opening) {
         browserUI.switchToTask(mostRecentTasks[0].id)
-        if (tasks.getSelected().tabs.isEmpty()) {
+        if (tasks.getSelected().tabs.isEmpty() && !opening) {
           tabEditor.show(tasks.getSelected().tabs.getSelected())
         }
       } else {

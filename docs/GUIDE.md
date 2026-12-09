@@ -359,7 +359,7 @@ Mini can be started from a terminal with something to open:
 | `Mini -v`, `--version` | Prints Mini's and Chromium's versions, then quits. |
 | `Mini --development-mode` | Starts a development Mini: the developer menu is on, and its data is kept apart, in a `Mini-development` folder beside Mini's own. |
 
-On a Mac the program is inside the app: `/Applications/Mini.app/Contents/MacOS/Mini -s "moon landing"`. (`open -a Mini https://example.com` also works for addresses.) If Mini is already running, the arguments are handed to it and open in the window in front; if all its windows are closed, a new window opens for them.
+On a Mac the program is inside the app: `/Applications/Mini.app/Contents/MacOS/Mini -s "moon landing"`. (`open -a Mini https://example.com` also works for addresses.) The command returns at once, leaving Mini running on its own. With a window open, each thing opens in a new tab of the window in front (or in the tab you're on, if it's empty). With no window open, Mini opens one in the task you were last in; a new task is made only if there are none yet.
 
 ## Updates
 

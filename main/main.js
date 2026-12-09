@@ -35,6 +35,25 @@ if (process.argv.some(arg => arg === '-v' || arg === '--version')) {
   process.exit()
 }
 
+/*
+Started from a terminal (Mini -s "words"), Mini lets the terminal go at once, as `open` does: it starts again
+on its own, away from the terminal, and this one ends. (A second launch with Mini already running hands its
+arguments over and ends anyway.) Not while developing, where its output is wanted in the terminal.
+*/
+if (process.platform !== 'win32' && app.isPackaged && process.stdout.isTTY && !process.env.MINI_DETACHED) {
+  try {
+    require('child_process').spawn(process.execPath, process.argv.slice(1), {
+      detached: true,
+      stdio: 'ignore',
+      cwd: process.cwd(),
+      env: Object.assign({}, process.env, { MINI_DETACHED: '1' })
+    }).unref()
+    process.exit(0)
+  } catch (e) {
+    console.warn('could not start away from the terminal', e)
+  }
+}
+
 let isInstallerRunning = false
 const isDevelopmentMode = process.argv.some(arg => arg === '--development-mode')
 const isDebuggingEnabled = process.argv.some(arg => arg === '--debug-browser')
@@ -170,7 +189,8 @@ function sendIPCToWindow (window, action, data) {
   } else if (window) {
     getWindowWebContents(window).send(action, data || {})
   } else {
-    var window = createWindow()
+    // a window opened for a page: the page in the task you were in, not a new one (js/sessionRestore.js)
+    var window = createWindow(action === 'addTab' && data && data.url ? { opening: true } : {})
     getWindowWebContents(window).once('did-finish-load', function () {
       getWindowWebContents(window).send(action, data || {})
     })
@@ -195,31 +215,35 @@ Command line arguments, as Min's (https://github.com/minbrowser/min/wiki#command
 With Mini already running, a second launch hands its arguments to the running one (second-instance) and
 quits, so they open in the window in front; relative files then resolve against the second launch's folder.
 */
-function handleCommandLineArguments (argv, workingDir = process.cwd()) {
-  // the "ready" event must occur before this function can be used
+// what the arguments ask to open: [{ url, search }]
+function commandLineItems (argv, workingDir = process.cwd()) {
+  const items = []
   if (!argv) {
-    return
+    return items
   }
-  const win = windows.getCurrent()
   argv.forEach(function (arg, idx) {
     if (!arg || idx === 0 || arg.toLowerCase() === __dirname.toLowerCase()) {
       return
     }
     if (argv[idx - 1] === '-s' && !arg.startsWith('-')) {
       // search: the words given to the search engine (js/menuRenderer.js)
-      sendIPCToWindow(win, 'addTab', { url: arg, search: true })
+      items.push({ url: arg, search: true })
     } else if (arg.startsWith('-')) {
       // a flag (-s, --development-mode, Chromium's own), not something to open
     } else if (/^[a-z][a-z0-9+.-]*:\/\//i.test(arg)) {
       // URL
-      sendIPCToWindow(win, 'addTab', { url: arg })
+      items.push({ url: arg })
     } else if (/\.(m?ht(ml?)?|pdf)$/i.test(arg) && fs.existsSync(path.resolve(workingDir, arg))) {
       // local files (.html, .htm, .mht, .mhtml, .pdf)
-      sendIPCToWindow(win, 'addTab', {
-        url: require('url').pathToFileURL(path.resolve(workingDir, arg)).href
-      })
+      items.push({ url: require('url').pathToFileURL(path.resolve(workingDir, arg)).href })
     }
   })
+  return items
+}
+
+// each in a new tab of the window in front (the "ready" event must occur before this can be used)
+function handleCommandLineArguments (argv, workingDir = process.cwd(), win = windows.getCurrent()) {
+  commandLineItems(argv, workingDir).forEach(item => sendIPCToWindow(win, 'addTab', item))
 }
 
 // the size every window opens at, as Search's do (App.swift: .defaultSize(width: 1180, height: 780))
@@ -349,7 +373,9 @@ function createWindowWithBounds (bounds, customArgs) {
         '--window-id=' + windows.nextId,
         ...((windows.getAll().length === 0 ? ['--initial-window'] : [])),
         ...(windows.hasEverCreatedWindow ? [] : ['--launch-window']),
-        ...(customArgs.initialTask ? ['--initial-task=' + customArgs.initialTask] : [])
+        ...(customArgs.initialTask ? ['--initial-task=' + customArgs.initialTask] : []),
+        // opened with something to open (a command line, a link): it goes in the last task, not a new one
+        ...(customArgs.opening ? ['--opening'] : [])
       ]
     }
   })
@@ -527,11 +553,12 @@ app.whenReady().then(function () {
 
   registerBundleProtocol(session.defaultSession)
 
-  const newWin = createWindow()
+  // launched to open something (a command line, a link): it goes in the task you were last in
+  const newWin = createWindow({ opening: commandLineItems(process.argv).length > 0 || !!global.URLToOpen })
 
-  getWindowWebContents(newWin).on('did-finish-load', function () {
+  getWindowWebContents(newWin).once('did-finish-load', function () {
     // if a URL was passed as a command line argument (probably because Mini is set as the default browser on Linux), open it.
-    handleCommandLineArguments(process.argv)
+    handleCommandLineArguments(process.argv, process.cwd(), newWin)
 
     // there is a URL from an "open-url" event (on Mac)
     if (global.URLToOpen) {
@@ -583,8 +610,8 @@ app.on('second-instance', function (e, argv, workingDir, additionalData) {
     handleCommandLineArguments(argv, workingDir)
   } else if (appIsReady) {
     // every window closed (Mini still running, on macOS): one opened for them
-    const win = createWindow()
-    getWindowWebContents(win).once('did-finish-load', () => handleCommandLineArguments(argv, workingDir))
+    const win = createWindow({ opening: commandLineItems(argv, workingDir).length > 0 })
+    getWindowWebContents(win).once('did-finish-load', () => handleCommandLineArguments(argv, workingDir, win))
   }
 })
 
