@@ -553,8 +553,15 @@ const sidebar = {
         }
       }
     }))
-    // this task: renamed, its icon changed, or closed (any, Mini too, while another is left)
+    // a new task, then this one: renamed, its icon changed, or closed (any, Mini too, while another is left)
     const thisTask = [
+      {
+        label: l('newTask') + '…',
+        click: function () {
+          // as the menu bar's New Task does
+          ipc.emit('addTask')
+        }
+      },
       {
         label: l('taskMenuRename').replace('%s', currentName),
         click: function () {
@@ -583,13 +590,6 @@ const sidebar = {
     const x = Math.round(atFoot ? r.left - 22 : r.left)
     const y = Math.round(atFoot ? r.top + r.height / 2 - 11 : r.bottom + 4)
     remoteMenu.open([items, thisTask, [
-      {
-        label: l('newTask') + '…',
-        click: function () {
-          // as the menu bar's New Task does
-          ipc.emit('addTask')
-        }
-      },
       {
         // always asks first
         label: l('closeAllTasks') + '…',

@@ -2,7 +2,10 @@
 
 The web, _without the clutter._ Mini is a _fast_, minimal browser that gives the whole window to the page. Your tabs fold away with a simple keystroke and slide back when you need them.
 
-![Mini with its tabs across the top](screenshots/mini.png)
+<picture>
+  <source srcset="screenshots/mini-dark.png" media="(prefers-color-scheme: dark)">
+  <img src="screenshots/mini.png" alt="Mini's window: its tabs in a row across the top, and the page filling the rest">
+</picture>
 
 - **One field.** ⌘L (or click the tab) for any address or search.
 - **Tabs out of the way.** Side or top; ⌘S folds them, the window's edge brings them back.
@@ -20,7 +23,7 @@ Get the latest Mini from the **[Releases page](https://github.com/minie-labs/min
 
 On a Mac, Mini updates itself after that.
 
-**[Read the full guide →](docs/GUIDE.md)** Every feature, setting and shortcut, plus building from source.
+**[Read the full guide →](https://minibrowser.app/guide/)** Every feature, setting and shortcut, plus building from source.
 
 ## Attribution
 
