@@ -10,6 +10,29 @@ const version = packageFile.version
 const platform = process.argv.find(arg => arg.match('platform')).split('=')[1]
 // --dmg: a disk image to install from (bun run buildMacArmDmg, buildMacIntelDmg) instead of the zip
 const asDmg = process.argv.includes('--dmg')
+// --sign: signed with your own certificate (bun run buildMacArmSigned, buildMacIntelSigned) instead of ad hoc
+const signed = process.argv.includes('--sign')
+
+/*
+The certificate to sign with: MINI_SIGN_IDENTITY (its name, or its SHA-1 as `security find-identity -v -p
+codesigning` lists it), or else the first Developer ID Application certificate in the keychain, or else the
+first Apple Development one. Signed so, a build is the same app to macOS from one build to the next: the
+keychain's "Always Allow" (Mini's passwords and cookies) and System Settings' permissions hold across
+rebuilds, where an ad hoc build is a new app each time and is asked again.
+*/
+function signingIdentity () {
+  if (process.env.MINI_SIGN_IDENTITY) {
+    return process.env.MINI_SIGN_IDENTITY
+  }
+  const listed = execSync('security find-identity -v -p codesigning', { encoding: 'utf8' })
+  const found = [...listed.matchAll(/^\s*\d+\)\s+([0-9A-F]{40})\s+"([^"]+)"/gm)].map(m => ({ hash: m[1], name: m[2] }))
+  const pick = found.find(i => i.name.startsWith('Developer ID Application:')) || found.find(i => i.name.startsWith('Apple Development:'))
+  if (!pick) {
+    throw new Error('no code signing certificate in the keychain: add one in Xcode › Settings › Accounts, or set MINI_SIGN_IDENTITY')
+  }
+  console.log('signing with ' + pick.name + ' (' + pick.hash + ')')
+  return pick.hash
+}
 
 function toArch (platform) {
   switch (platform) {
@@ -23,7 +46,14 @@ function toArch (platform) {
 require('./createPackage.js')('mac', { arch: toArch(platform) }).then(function (packagePath) {
   // signed ad hoc, both: Apple Silicon won't run Mini otherwise, and the updater (main/miniUpdater.js) takes
   // only a Mini whose signature holds up
-  execSync('codesign -s - -a ' + (platform === 'arm64' ? 'arm64' : 'x86_64') + ' -f --deep ' + packagePath + '/Mini.app')
+  // (with --sign, your certificate instead: see signingIdentity)
+  const identity = signed ? signingIdentity() : '-'
+  const app = JSON.stringify(packagePath + '/Mini.app')
+  execSync('codesign -s ' + JSON.stringify(identity) + ' -a ' + (platform === 'arm64' ? 'arm64' : 'x86_64') + ' -f --deep ' + app, { stdio: 'inherit' })
+  if (signed) {
+    execSync('codesign --verify --deep --strict ' + app, { stdio: 'inherit' })
+    console.log('signed: ' + packagePath + '/Mini.app')
+  }
 
   /* create output directory if it doesn't exist */
 

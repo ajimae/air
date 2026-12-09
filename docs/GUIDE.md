@@ -444,12 +444,17 @@ bun run buildMacArm        # Mac, Apple Silicon (zip)
 bun run buildMacArmDmg     # Mac, Apple Silicon (disk image)
 bun run buildMacIntel      # Mac, Intel (zip)
 bun run buildMacIntelDmg   # Mac, Intel (disk image)
+bun run buildMacArmSigned  # Mac, Apple Silicon, signed with your certificate (zip)
+bun run buildMacIntelSigned # Mac, Intel, signed with your certificate (zip)
 bun run buildWindows       # Windows
 bun run buildDebian        # Debian / Ubuntu
 bun run buildRedhat        # Fedora / Red Hat
 ```
 
+
 They go into `dist/app`. Mac builds are signed ad hoc (not with a Developer ID), which is enough to run them and for updates to verify them.
+
+But an ad hoc build is a new app to macOS each time: it asks again to let Mini use its keychain key (passwords and cookies), and for permissions in System Settings. The **Signed** builds sign with a certificate in your keychain instead, so **Always Allow** and those permissions carry over from one build to the next. They use the first **Developer ID Application** certificate, or else the first **Apple Development** one (Xcode › Settings › Accounts makes one). To choose, set `MINI_SIGN_IDENTITY` to the certificate's name or its SHA-1, as `security find-identity -v -p codesigning` lists them.
 
 ## How the code is laid out
 

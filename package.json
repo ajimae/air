@@ -81,6 +81,8 @@
     "buildMacArm": "bun run build && node ./scripts/buildMac.js --platform=arm64",
     "buildMacArmDmg": "bun run build && node ./scripts/buildMac.js --platform=arm64 --dmg",
     "buildMacIntelDmg": "bun run build && node ./scripts/buildMac.js --platform=x86 --dmg",
+    "buildMacArmSigned": "bun run build && node ./scripts/buildMac.js --platform=arm64 --sign",
+    "buildMacIntelSigned": "bun run build && node ./scripts/buildMac.js --platform=x86 --sign",
     "buildDebian": "bun run build && node ./scripts/buildDebian.js --platform=amd64",
     "buildRedhat": "bun run build && node ./scripts/buildRedhat.js",
     "buildAll": "bun run buildWindows && bun run buildMacIntel && bun run buildMacArm && bun run buildDebian && bun run buildRedhat && bun run buildAppImage",

@@ -435,6 +435,35 @@ const sidebar = {
       }
     }, { passive: true })
 
+    /*
+    And from Mini itself, where the pointer is in the window (main/main.js, pointerInWindow): a page that never
+    loaded (a download, opened in a tab) reports nothing, and covers the browser's own edges above, so the
+    tabs stayed away. Asked a few times a second, only while they're folded away and the window is in front;
+    an edge counts as above, and the pointer just past the top (into the menu bar) is leaving through it.
+    */
+    let polledEdge = null
+    setInterval(async function () {
+      if (!sidebar.folded || sidebar.peeking) {
+        polledEdge = null
+        return
+      }
+      let p = null
+      try {
+        p = await ipc.invoke('pointerInWindow')
+      } catch (e) {}
+      if (!p || p.x < 0 || p.x > p.width || p.y > p.height || p.y < -40) {
+        return
+      }
+      const edge = p.y <= 8 ? 'top' : (p.x <= 6 ? 'left' : (p.x >= p.width - 7 ? 'right' : null))
+      if (edge) {
+        polledEdge = edge
+        sidebar.pointerAt(edge)
+      } else if (polledEdge) {
+        polledEdge = null
+        sidebar.pointerAt(null)
+      }
+    }, 150)
+
     // with the UI above the page, a click or a scroll anywhere off the tabs is meant for the page: put them
     // away (not one on a popover opened from them: scrolling the bookmarks, say)
     function offTabs (e) {

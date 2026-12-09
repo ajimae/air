@@ -810,3 +810,15 @@ app.whenReady().then(function () {
     })
   })
 })
+
+// where the pointer is in the window that asks, for bringing the folded tabs out (js/sidebar.js): null unless
+// that window is in front
+ipc.handle('pointerInWindow', function (e) {
+  const w = windows.windowFromContents(e.sender)
+  if (!w || w.win.isDestroyed() || !w.win.isFocused()) {
+    return null
+  }
+  const bounds = w.win.getContentBounds()
+  const point = electron.screen.getCursorScreenPoint()
+  return { x: point.x - bounds.x, y: point.y - bounds.y, width: bounds.width, height: bounds.height }
+})
