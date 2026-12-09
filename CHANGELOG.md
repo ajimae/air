@@ -8,6 +8,60 @@ gets its line when it's merged. When a version ships, the section takes its numb
 Mini is built on [Min](https://github.com/minbrowser/min); much of its design and behaviour follows
 Search's. What Mini had at its first version is listed by area under **Mini 1.0** below.
 
+## Unreleased
+
+### Added
+
+- Tabs put to sleep: a tab you haven't looked at in a while lets its page go, saving energy, memory and
+  CPU, and comes back where it was when you choose it. Settings > Tabs > Put tabs to sleep (on by
+  default), after 15 minutes, 30 minutes, an hour (the default) or 4 hours. Never the tab in front, the
+  pages beside it in a Split View, a tab playing sound, or a private tab.
+- Custom bangs (Settings > Browsing): your own ! commands, a phrase that opens an address with the words
+  typed after it filled in (%s).
+- Custom filters (Settings > Privacy > Content blocking): your own filters in customFilters.txt, made,
+  opened and shown from Settings; saved changes apply at once, and its hiding rules hide parts of pages.
+- The mini command on a Mac: Mini > Install "mini" Command… puts it in /usr/local/bin (macOS asks for a
+  password where it needs to), so mini https://example.com, mini -s words and mini file.html work in
+  Terminal. Chosen again, it offers to remove it; another program's mini is left alone.
+- Command line: -s searches with your search engine; the command returns at once, leaving Mini running;
+  a second launch hands its arguments to the running Mini, and relative files open from the folder it
+  was run in.
+- Saved passwords: Add password, by hand.
+- Site Information: Connection is secure explains itself, with Show Certificate….
+- Settings > Appearance > Line under the tab bar (off by default).
+- Signed Mac builds (buildMacArmSigned, buildMacIntelSigned), so the keychain and privacy permissions
+  hold from one build to the next.
+
+### Changed
+
+- Find in Page (⌘F) floats: a pill over the page's top right that drops in from the top and goes back up,
+  so the page keeps its whole height. It says Not found when nothing matches (and shakes on Return), and
+  ⌘G and ⇧⌘G step through the matches.
+- The tab menu, as Search's: Move to Task, Open in Split View, Move to New Window, Duplicate, Site
+  Information…, Copy Address, Share…, Reader View, Reload, Mute, Put to Sleep, and the Close items. It
+  opens just below the pointer.
+- The site menu is laid out as Search's site card.
+- Tasks belong to the window that made them: each window lists, switches and moves tabs between only its
+  own, and closing a window closes its tasks.
+- Closing a task's only empty tab closes the task (or the window, if it was its only task).
+- New Task… sits just above Rename Task in the task menu.
+- Passwords are read only when needed: a page with a login form learns only which accounts you have for
+  it, and a password is read once you choose, show, export or save one. Showing or exporting asks for
+  Touch ID, and so does filling with Settings > Passwords > Ask for Touch ID before filling.
+- The tab you're on across the top, and the strip under the tabs, as Search's: its grey, its corners and
+  the strip's hairline.
+- Folded tabs at the top come out after the pointer rests at the edge a moment, not as it passes over.
+- Split View's controls: round highlights, fitting the capsule.
+- View > Toggle Sidebar is now Toggle Tabs.
+- The guide has moved to Mini's website: minibrowser.app/guide.
+
+### Fixed
+
+- Google Cloud console pages (an instance's details, among others) showed only their menu.
+- Closing the last tab, the highlight no longer slides over from the tab that's closing.
+- Folded tabs come out at the edge over a tab with no page (a download).
+- The new task's Signed in / Signed out switch has its look back.
+
 ## Mini 0.1.0-rc.5 (8 December 2026)
 
 ### Added
