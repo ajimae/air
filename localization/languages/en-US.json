@@ -525,6 +525,16 @@
     "appMenuViewGithub": "View on GitHub",
     "appMenuAbout": "About %n", //%n is replaced with app name
     "appMenuPreferences": "Preferences",
+    "appMenuInstallCommand": "Install \u201cmini\u201d Command\u2026", //Mini menu, Mac: puts the mini command for Terminal on the PATH
+    "commandInstallPrompt": "Mini wants to add the mini command to /usr/local/bin, for Terminal.",
+    "commandInstalledTitle": "The mini command is installed",
+    "commandInstalledDetail": "In Terminal, **mini** opens Mini: **mini https://example.com** opens an address, **mini -s words** searches, and **mini file.html** opens a file. Open a new Terminal window first if it isn't found.",
+    "commandRemove": "Remove It",
+    "commandOtherTitle": "There's already a mini command",
+    "commandOtherDetail": "%s is another program's, so Mini has left it as it is.",
+    "commandFailedTitle": "The mini command wasn't changed",
+    "commandInstallFailed": "Mini couldn't put it in /usr/local/bin. It needs an administrator's password.",
+    "commandRemoveFailed": "Mini couldn't take it out of /usr/local/bin. It needs an administrator's password.",
     "appMenuHide": "Hide %n",
     "appMenuHideOthers": "Hide Others",
     "appMenuShowAll": "Show All",

@@ -27,6 +27,7 @@ const modules = [
   'main/miniPaneLabels.js',
   'main/miniPaneQuestions.js',
   'main/miniFindBar.js',
+  'main/miniCommand.js',
   'main/remoteMenu.js',
   'main/siteCertificates.js',
   'main/remoteActions.js',
