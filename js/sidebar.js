@@ -23,9 +23,10 @@ With the tabs folded away, the page takes the whole window, edge to edge, as Sea
 The page itself says when the pointer gets to its top or left edge (js/preload/default.js),
 and the tabs come out over it: with them, the traffic lights and the place to drag the window by.
 */
-// how long the pointer rests at the edge before the tabs come: the top edge is crossed
-// on every trip to the menu bar, so it waits longer (as Search's strip does)
-const peekDelay = { side: 60, top: 220 }
+// how long the pointer rests at the edge before the tabs come: the top edge is crossed on every
+// trip to the menu bar or the tabs of the window behind, so it waits a full second there, and the
+// pointer must still be at it then (a quick pass over it brings nothing)
+const peekDelay = { side: 60, top: 1000 }
 // while the tabs are out: how often the pointer is looked at, how far around them still counts
 // as on them (and how far past the window's edge), and how long it must be away before they go
 const pointerCheckInterval = 100
@@ -288,6 +289,14 @@ const sidebar = {
   awaySince: null,
   pointerEdge: null,
   // the pointer is at an edge (or has left it): arm or disarm the tabs coming out
+  // which edge a point Mini reports (main/main.js, pointerInWindow) is at: just past the top (into the
+  // menu bar, the window flush under it) counts as the top
+  edgeAt: function (p) {
+    if (!p || p.x < 0 || p.x > p.width || p.y > p.height || p.y < -40) {
+      return null
+    }
+    return p.y <= 8 ? 'top' : (p.x <= 6 ? 'left' : (p.x >= p.width - 7 ? 'right' : null))
+  },
   pointerAt: function (edge) {
     sidebar.pointerEdge = edge
     if (!sidebar.folded || sidebar.peeking || sidebar.animating) {
@@ -302,10 +311,25 @@ const sidebar = {
     if (sidebar.peekTimer) {
       return
     }
-    sidebar.peekTimer = setTimeout(function () {
+    const timer = setTimeout(async function () {
+      if (sidebar.peekTimer !== timer) return
+      if (sidebar.layout === 'top') {
+        // still resting there? Mini knows where the pointer is even when nothing reported it leaving
+        let p = null
+        try {
+          p = await ipc.invoke('pointerInWindow')
+        } catch (e) {}
+        if (sidebar.peekTimer !== timer) return
+        // (the window not in front: Mini isn't told, and the page's word for it is taken)
+        if (p ? sidebar.edgeAt(p) !== 'top' : sidebar.pointerEdge !== 'top') {
+          sidebar.peekTimer = null
+          return
+        }
+      }
       sidebar.peekTimer = null
       sidebar.startPeek()
     }, peekDelay[sidebar.layout === 'top' ? 'top' : 'side'])
+    sidebar.peekTimer = timer
   },
   /*
   Out: the browser UI goes above the live page, transparent everywhere but the tabs, and the tabs
@@ -451,10 +475,11 @@ const sidebar = {
       try {
         p = await ipc.invoke('pointerInWindow')
       } catch (e) {}
-      if (!p || p.x < 0 || p.x > p.width || p.y > p.height || p.y < -40) {
+      if (!p) {
         return
       }
-      const edge = p.y <= 8 ? 'top' : (p.x <= 6 ? 'left' : (p.x >= p.width - 7 ? 'right' : null))
+      // off every edge, out of the window included: a pass over the edge on the way out brings nothing
+      const edge = sidebar.edgeAt(p)
       if (edge) {
         polledEdge = edge
         sidebar.pointerAt(edge)
