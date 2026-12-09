@@ -17,7 +17,6 @@ body.tabs-right #sidebar-edge {
 }
 /* what lies over the page stops at the column */
 #webviews,
-#findinpage-bar,
 #password-capture-bar,
 body:not(.is-modal-mode) #overlay {
   right: var(--page-right, 0px);

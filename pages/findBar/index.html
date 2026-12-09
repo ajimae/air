@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; form-action 'none'" />
+    <link rel="stylesheet" href="findBar.css" />
+  </head>
+  <!-- Find in Page's card, floating over the page (main/miniFindBar.js); the finding is the window's (js/findinpage.js) -->
+  <body>
+    <div id="card" role="search">
+      <svg class="glass" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="m10.4 10.4 3.1 3.1"/></svg>
+      <input id="field" spellcheck="false" autocomplete="off" />
+      <span id="count"></span>
+      <button id="previous" tabindex="-1"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 10 4-4 4 4"/></svg></button>
+      <button id="next" tabindex="-1"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></button>
+      <span class="divider"></span>
+      <button id="done" tabindex="-1"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 4.5 7 7M11.5 4.5l-7 7"/></svg></button>
+    </div>
+    <script src="findBar.js"></script>
+  </body>
+</html>

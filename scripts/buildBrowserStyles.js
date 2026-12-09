@@ -16,7 +16,6 @@ const modules = [
   'css/searchbar.css',
   'css/listItem.css',
   'css/bookmarkManager.css',
-  'css/findinpage.css',
   'css/downloadManager.css',
   'css/passwordManager.css',
   'css/passwordCapture.css',

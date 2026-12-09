@@ -1,21 +1,18 @@
+/*
+Find in Page (⌘F). The card it's typed into floats over the page at its top right (main/miniFindBar.js,
+pages/findBar), so the page keeps its whole height; the finding is done here, from what the card says is
+typed and pressed, and the count goes back to it.
+*/
 var webviews = require('webviews.js')
 var keybindings = require('keybindings.js')
 var PDFViewer = require('pdfViewer.js')
+var { ipcRenderer } = require('electron')
 
 var findinpage = {
-  container: document.getElementById('findinpage-bar'),
-  input: document.getElementById('findinpage-input'),
-  counter: document.getElementById('findinpage-count'),
-  previous: document.getElementById('findinpage-previous-match'),
-  next: document.getElementById('findinpage-next-match'),
-  endButton: document.getElementById('findinpage-end'),
   activeTab: null,
-  barHeight: 40, // matches #findinpage-bar in css/findinpage.css
+  text: '',
+  matches: 0,
   start: function (options) {
-    webviews.releaseFocus()
-
-    findinpage.input.placeholder = l('searchInPage')
-
     findinpage.activeTab = tabs.getSelected()
 
     /* special case for PDF viewer */
@@ -24,83 +21,80 @@ var findinpage = {
       PDFViewer.startFindInPage(findinpage.activeTab)
     }
 
-    findinpage.counter.textContent = ''
-    if (findinpage.container.hidden) {
-      // the bar sits in a strip above the page, so move the page down to make room
-      findinpage.container.hidden = false
-      webviews.adjustMargin([findinpage.barHeight, 0, 0, 0])
-    }
-    findinpage.input.focus()
-    findinpage.input.select()
+    findinpage.showCount(null)
+    ipcRenderer.send('findBarOpen', {
+      value: findinpage.text,
+      labels: {
+        placeholder: l('searchInPage'),
+        previous: l('findPrevious'),
+        next: l('findNext'),
+        done: l('findDone')
+      }
+    })
 
-    if (findinpage.input.value) {
-      webviews.callAsync(findinpage.activeTab, 'findInPage', findinpage.input.value)
+    if (findinpage.text) {
+      webviews.callAsync(findinpage.activeTab, 'findInPage', findinpage.text)
     }
   },
   end: function (options) {
     options = options || {}
     var action = options.action || 'keepSelection'
 
-    if (!findinpage.container.hidden) {
-      findinpage.container.hidden = true
-      webviews.adjustMargin([-findinpage.barHeight, 0, 0, 0])
+    if (!findinpage.activeTab) {
+      return
+    }
+    ipcRenderer.send('findBarClose')
+
+    webviews.callAsync(findinpage.activeTab, 'stopFindInPage', action)
+
+    /* special case for PDF viewer */
+    if (tabs.get(findinpage.activeTab) && PDFViewer.isPDFViewer(findinpage.activeTab)) {
+      PDFViewer.endFindInPage(findinpage.activeTab)
     }
 
-    if (findinpage.activeTab) {
-      webviews.callAsync(findinpage.activeTab, 'stopFindInPage', action)
-
-      /* special case for PDF viewer */
-      if (tabs.get(findinpage.activeTab) && PDFViewer.isPDFViewer(findinpage.activeTab)) {
-        PDFViewer.endFindInPage(findinpage.activeTab)
-      }
-
-      webviews.callAsync(findinpage.activeTab, 'focus')
-    }
+    webviews.callAsync(findinpage.activeTab, 'focus')
 
     findinpage.activeTab = null
-  }
-}
-
-findinpage.input.addEventListener('click', function () {
-  webviews.releaseFocus()
-})
-
-findinpage.endButton.addEventListener('click', function () {
-  findinpage.end()
-})
-
-findinpage.input.addEventListener('input', function (e) {
-  if (this.value) {
-    webviews.callAsync(findinpage.activeTab, 'findInPage', findinpage.input.value)
-  } else {
-    webviews.callAsync(findinpage.activeTab, 'stopFindInPage', 'clearSelection')
-    findinpage.counter.textContent = ''
-  }
-})
-
-findinpage.input.addEventListener('keypress', function (e) {
-  if (e.keyCode === 13) { // Return/Enter key
-    webviews.callAsync(findinpage.activeTab, 'findInPage', [findinpage.input.value, {
-      forward: !e.shiftKey, // find previous if Shift is pressed
+  },
+  // how many there are, and which is marked: nothing while there's nothing to find, Not found for none
+  showCount: function (data) {
+    var none = !!data && data.matches === 0 && !!findinpage.text
+    var text = ''
+    findinpage.matches = data ? data.matches : 0
+    if (data && findinpage.text) {
+      text = none
+        ? l('findNotFound')
+        : l(data.matches === 1 ? 'findMatchesSingular' : 'findMatchesPlural').replace('%i', data.activeMatchOrdinal).replace('%t', data.matches)
+    }
+    ipcRenderer.send('findBarCount', { text: text, none: none, disabled: findinpage.matches < 2 })
+  },
+  step: function (forward) {
+    if (!findinpage.activeTab || !findinpage.text) return
+    webviews.callAsync(findinpage.activeTab, 'findInPage', [findinpage.text, {
+      forward: forward,
       findNext: false
     }])
   }
-})
+}
 
-findinpage.previous.addEventListener('click', function (e) {
-  webviews.callAsync(findinpage.activeTab, 'findInPage', [findinpage.input.value, {
-    forward: false,
-    findNext: false
-  }])
-  findinpage.input.focus()
-})
-
-findinpage.next.addEventListener('click', function (e) {
-  webviews.callAsync(findinpage.activeTab, 'findInPage', [findinpage.input.value, {
-    forward: true,
-    findNext: false
-  }])
-  findinpage.input.focus()
+// what's typed and pressed in the card
+ipcRenderer.on('findBarEvent', function (e, data) {
+  if (!findinpage.activeTab) return
+  if (data.type === 'input') {
+    findinpage.text = data.text
+    if (data.text) {
+      webviews.callAsync(findinpage.activeTab, 'findInPage', data.text)
+    } else {
+      webviews.callAsync(findinpage.activeTab, 'stopFindInPage', 'clearSelection')
+      findinpage.showCount(null)
+    }
+  } else if (data.type === 'step') {
+    findinpage.step(data.forward)
+  } else if (data.type === 'follow') {
+    findinpage.end({ action: 'activateSelection' })
+  } else if (data.type === 'close') {
+    findinpage.end()
+  }
 })
 
 webviews.bindEvent('view-hidden', function (tabId) {
@@ -122,15 +116,8 @@ webviews.bindEvent('did-start-navigation', function (tabId, url, isInPlace, isMa
 })
 
 webviews.bindEvent('found-in-page', function (tabId, data) {
-  if (data.matches !== undefined) {
-    var text
-    if (data.matches === 1) {
-      text = l('findMatchesSingular')
-    } else {
-      text = l('findMatchesPlural')
-    }
-
-    findinpage.counter.textContent = text.replace('%i', data.activeMatchOrdinal).replace('%t', data.matches)
+  if (data.matches !== undefined && tabId === findinpage.activeTab) {
+    findinpage.showCount(data)
   }
 })
 

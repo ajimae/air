@@ -54,6 +54,8 @@ const miniPaneControls = {
     miniPaneLabels.refresh(win)
     // and the questions a page has asked, over that page (main/miniPaneQuestions.js)
     miniPaneQuestions.refresh(win)
+    // and Find in Page's card, over the page with the keys (main/miniFindBar.js)
+    miniFindBar.refresh(win)
     const entry = miniPaneControls.views.get(win)
     if (!entry || win.isDestroyed()) return
     const state = windows.getState(win)

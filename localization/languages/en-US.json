@@ -141,9 +141,13 @@
     "taskDescriptionTwo": "%t and %t", //used to describe a task that has two tabs, %t is replaced with the tab titles
     "taskDescriptionThree": "%t, %t, and %n more", //used to describe a task that has three or more tabs
     /* find in page toolbar */
-    "searchInPage": "Search in Page", //this is used as the placeholder text for the textbox in the find in page toolbar
-    "findMatchesSingular": "%i of %t match", //this and the next label are used to indicate which match is currently highlighted
-    "findMatchesPlural": "%i of %t matches",
+    "searchInPage": "Find in page", //this is used as the placeholder text for the textbox in the find in page toolbar
+    "findMatchesSingular": "%i of %t", //this and the next label are used to indicate which match is currently highlighted
+    "findMatchesPlural": "%i of %t",
+    "findNotFound": "Not found", //shown in the find in page field when the text isn't on the page
+    "findPrevious": "Previous match",
+    "findNext": "Next match",
+    "findDone": "Done", //closes the find in page bar
     /* Focus mode */
     "closeDialog": "OK", //used as a label for the button that closes the dialog
     /* relative dates */
