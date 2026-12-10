@@ -1,10 +1,23 @@
 /*
-YouTube without ads, as Search's Shield has it: its ads aren't separate requests a list can block (they come
-from YouTube itself, described in the same answer as the video), so they're taken out of that answer before
-the player reads it. In the page's own world, before its scripts run, on YouTube's pages only, and only while
-ads are blocked there (Settings > Privacy, and the site's shield: main/filtering.js answers youtubeShield).
-The rest is done elsewhere: the ad requests the player still makes are blocked (main/filtering.js), and the
-sponsored tiles, banners and promoted videos are hidden (main/cosmeticFiltering.js).
+YouTube without ads, as Search's Shield has it. In the page's own world, before its scripts run, on YouTube's
+pages only, and only while ads are blocked there (Settings > Privacy, and the site's shield: main/filtering.js
+answers youtubeShield).
+
+YouTube decides the ads on its own servers now, and checks they were played: they come stitched into the
+video's stream, and a page that takes them out of the player's answer, or plays them at sixteen times the
+speed, is taken for a blocker, its videos refused ("Something went wrong. Please try again later.",
+282054944) or stopped by "Ad blockers are not allowed". So each video is asked for where YouTube serves it
+with no ads at all: the player's own request for it carries the parameters YouTube's player uses for
+playback without ads (askAdFree, below). Nothing is taken out, nothing is played too fast, and there's
+nothing for YouTube to catch. The first page's video, which comes in the page with its ads, is loaded again
+in the player that way before it plays (reloadAdFree); a video refused all the same is too.
+
+What was done before stays behind it, for when YouTube sends ads anyway: they're taken out of its answers,
+the reports on them answered here, the video started where its ad was, and an ad that gets through muted
+and skipped. The ad requests the player makes are blocked (main/filtering.js), and the sponsored tiles,
+banners and promoted videos hidden (main/cosmeticFiltering.js). A video refused even when loaded again has
+its page loaded once more with all this set aside (stepAside, below), the next page trying again with it all:
+asked for by a mark in the tab's session storage, which is read here once and taken away.
 */
 ;(function () {
   if (!/(^|\.)youtube\.com$/.test(window.location.hostname)) return
@@ -13,14 +26,26 @@ sponsored tiles, banners and promoted videos are hidden (main/cosmeticFiltering.
     on = ipc.sendSync('youtubeShield', window.location.href)
   } catch (e) {}
   if (!on) return
+  var aside = false
   try {
-    electron.contextBridge.executeInMainWorld({ func: youtubeShieldInPage })
+    aside = window.sessionStorage.getItem('mini-shield-aside') === '1'
+    window.sessionStorage.removeItem('mini-shield-aside')
+  } catch (e) {}
+  // the ad requests let through for this page too (main/filtering.js)
+  if (aside) ipc.send('youtubeShieldAside')
+  try {
+    electron.contextBridge.executeInMainWorld({ func: youtubeShieldInPage, args: [aside] })
   } catch (e) {}
 })()
 
 // sent to the page as its source: it can use nothing from here
-function youtubeShieldInPage () {
+function youtubeShieldInPage (aside) {
   'use strict'
+  // YouTube refused the video with this in place: this once, only an ad that comes muted and skipped
+  if (aside) {
+    watchAds()
+    return
+  }
   // the page's own, taken before it runs: what it puts in their place later is never what's called here
   var call = Reflect.apply
   var has = Object.prototype.hasOwnProperty
@@ -28,6 +53,70 @@ function youtubeShieldInPage () {
   var isArray = Array.isArray
   var own = function (o, key) { return call(has, o, [key]) }
   var isObject = function (o) { return o !== null && typeof o === 'object' && !isArray(o) }
+
+  // ---- each video asked for where YouTube serves no ads ----
+
+  /*
+  The parameters YouTube's player sends for a playback without ads, put on every request the page makes for
+  a video to play: the player's own (/youtubei/v1/player, which carries attestationRequest), and the one a
+  watch page makes for its video and the page around it at once (/youtubei/v1/get_watch: playerRequest). Its
+  answer then has no ads in it, and its stream none stitched in. Requests go as JSON made by JSON.stringify,
+  before they're compressed. Not on YouTube Music, whose player is another.
+  */
+  var adFreeParams = 'eAFgAQ'
+  var asksAdFree = window.location.hostname === 'www.youtube.com'
+  function askAdFree (o) {
+    if (!isObject(o) || !isObject(o.context) || !isObject(o.context.client)) return
+    if (own(o, 'attestationRequest') && typeof o.videoId === 'string') {
+      o.params = adFreeParams
+    } else if (isObject(o.playerRequest) && typeof o.playerRequest.videoId === 'string') {
+      o.playerRequest.params = adFreeParams
+    }
+  }
+  if (asksAdFree) {
+    try {
+      var stringify = JSON.stringify
+      define(JSON, 'stringify', {
+        value: ({ stringify: function (value) {
+          try { askAdFree(value) } catch (e) {}
+          return call(stringify, JSON, arguments)
+        } }).stringify,
+        writable: true,
+        enumerable: false,
+        configurable: true
+      })
+    } catch (e) {}
+  }
+
+  /*
+  A watch page's video loaded again in its player, which asks for it ad-free (above), from where the address
+  says: the first page's, whose answer came in the page with its ads, before it plays; or one refused. Once a
+  video a page; false when it's been tried (or can't be).
+  */
+  var reloaded = Object.create(null)
+  function startAt () {
+    var query = new URLSearchParams(window.location.search)
+    return seconds(query.get('t') || query.get('start'))
+  }
+  function reloadAdFree (id) {
+    if (!asksAdFree || reloaded[id]) return false
+    reloaded[id] = true
+    var start = startAt()
+    var from = Date.now()
+    ;(function look () {
+      try {
+        if (window.location.pathname !== '/watch' || new URLSearchParams(window.location.search).get('v') !== id) return
+        var player = document.getElementById('movie_player')
+        var data = player && typeof player.getVideoData === 'function' ? player.getVideoData() : null
+        if (data && data.video_id === id && typeof player.loadVideoById === 'function') {
+          player.loadVideoById(start ? { videoId: id, startSeconds: start } : { videoId: id })
+          return
+        }
+      } catch (e) {}
+      if (Date.now() - from < 15000) setTimeout(look, 30)
+    })()
+    return true
+  }
 
   // ---- the ads taken out of the player's answers ----
 
@@ -107,12 +196,50 @@ function youtubeShieldInPage () {
     return typeof details.videoId === 'string' ? details.videoId : null
   }
 
+  /*
+  The video refused, YouTube taking this for a blocker (see the top of the file): a real answer, its status
+  ERROR, with a number for the reason (one for a video gone or private has words instead).
+  */
+  function isRefused (o) {
+    var status = isObject(o) && isObject(o.playabilityStatus) && o.playabilityStatus
+    if (!status || status.status !== 'ERROR' || !isReal(o)) return false
+    var message = isObject(status.errorScreen) && status.errorScreen.playerErrorMessageRenderer
+    var runs = isObject(message) && isObject(message.subreason) && message.subreason.runs
+    var code = isArray(runs) && isObject(runs[0]) && runs[0].text
+    return typeof code === 'string' && /^\d{6,}$/.test(code)
+  }
+  var storage = window.sessionStorage
+  var location = window.location
+  var steppingAside = false
+  // its page loaded again with all this set aside, once a video in ten minutes
+  function stepAside (id) {
+    if (steppingAside) return
+    try {
+      var tried = 'mini-shield-aside-' + id
+      var last = +storage.getItem(tried) || 0
+      if (Date.now() - last < 10 * 60000) return
+      storage.setItem(tried, String(Date.now()))
+      storage.setItem('mini-shield-aside', '1')
+      steppingAside = true
+      // the page may be on its way to it already, or still on the one before
+      var here = location.pathname === '/watch' && new URLSearchParams(location.search).get('v') === id
+      if (here) location.reload()
+      else location.assign('/watch?v=' + encodeURIComponent(id))
+    } catch (e) {}
+  }
+
   // an answer, or the few the page reads at once; whatever happens, the page gets back what it asked for
   function clean (value) {
     try {
       var list = isArray(value) ? value.slice(0, 8) : [value]
       list.forEach(function (o) {
         if (!isObject(o)) return
+        var refused = isRefused(o) ? o : (isRefused(o.playerResponse) ? o.playerResponse : null)
+        if (refused && window.location.hostname.indexOf('music.') !== 0) {
+          // loaded again in the player, asking for it ad-free; then, refused again, its page without all this
+          if (!reloadAdFree(refused.videoDetails.videoId)) stepAside(refused.videoDetails.videoId)
+          return
+        }
         var removed = removeAds(o)
         var video = videoIn(o)
         if (isObject(o.playerResponse)) {
@@ -370,15 +497,24 @@ function youtubeShieldInPage () {
       setTimeout(look, 100)
     })()
   }
-  // the first page's video, its ad taken out before the player had it
+  /*
+  The first page's video, its ads taken out before the player had it: loaded again in the player, asking for
+  it ad-free, before it plays (or started where its ad was, a live one, or where that can't be done).
+  */
   document.addEventListener('DOMContentLoaded', function () {
     var id = new URLSearchParams(window.location.search).get('v')
-    if (firstHadAds && id && window.location.pathname === '/watch') startIfHeld(id)
+    if (!firstHadAds || !id || window.location.pathname !== '/watch') return
+    var first = window.ytInitialPlayerResponse
+    var live = isObject(first) && isObject(first.videoDetails) && first.videoDetails.isLive === true
+    if (live || !reloadAdFree(id)) startIfHeld(id)
   }, { once: true })
 
   // ---- an ad that gets through all the same ----
 
+  watchAds()
+
   // muted while it shows, and skipped as soon as it can be
+  function watchAds () {
   var muted = new WeakMap()
   function watchAd (event) {
     var video = event.target
@@ -402,4 +538,5 @@ function youtubeShieldInPage () {
   ;['playing', 'timeupdate', 'durationchange', 'emptied'].forEach(function (type) {
     document.addEventListener(type, watchAd, true)
   })
+  }
 }

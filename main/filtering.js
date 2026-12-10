@@ -258,6 +258,27 @@ ipc.on('youtubeShield', function (e, url) {
   e.returnValue = enabledFilteringOptions.blockingLevel > 0 && isYouTube(host) && !requestDomainIsException(host)
 })
 
+/*
+YouTube pages loaded with the shield set aside, the video refused with it (js/preload/youtubeShield.js): their
+ad requests let through, until the page goes to another.
+*/
+const youtubeAside = new Set()
+ipc.on('youtubeShieldAside', function (e) {
+  const contents = e.sender
+  const id = contents.id
+  if (youtubeAside.has(id)) return
+  youtubeAside.add(id)
+  const end = function (event) {
+    if (event.isMainFrame && !event.isSameDocument) done()
+  }
+  const done = function () {
+    youtubeAside.delete(id)
+    if (!contents.isDestroyed()) contents.off('did-start-navigation', end)
+  }
+  contents.on('did-start-navigation', end)
+  contents.once('destroyed', done)
+})
+
 function handleRequest (details, callback) {
   /* eslint-disable standard/no-callback-literal */
 
@@ -294,7 +315,7 @@ function handleRequest (details, callback) {
     }
   }
 
-  if (enabledFilteringOptions.blockingLevel > 0 && !isExceptionDomain && isYouTube(domain) && youtubeAds.test(details.url)) {
+  if (enabledFilteringOptions.blockingLevel > 0 && !isExceptionDomain && isYouTube(domain) && youtubeAds.test(details.url) && !youtubeAside.has(details.webContentsId)) {
     unsavedBlockedRequests++
     callback({ cancel: true, requestHeaders: details.requestHeaders })
     return

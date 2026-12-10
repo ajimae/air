@@ -8,6 +8,26 @@ gets its line when it's merged. When a version ships, the section takes its numb
 Mini is built on [Min](https://github.com/minbrowser/min); much of its design and behaviour follows
 Search's. What Mini had at its first version is listed by area under **Mini 1.0** below.
 
+## Unreleased
+
+### Added
+
+- Command line: `mini --help` (or `-h`) prints the full usage, every argument and option with examples.
+
+### Fixed
+
+- Command line: `mini <url>` and `mini -s words` take you to what they open: Mini comes to the front (shown if
+  hidden, its window back from the Dock) on the new tab, rather than opening it behind the app you're in.
+- Translate Page (right-click › Translate Page) translates again: it couldn't read the translation models
+  from their server, or run the translator, so the page stayed as it was.
+- YouTube plays again, without ads, where it refused videos ("Something went wrong. Please try again
+  later.", 282054944) or stopped them ("Ad blockers are not allowed"). YouTube now puts its ads in the
+  video's stream on its own servers and checks they were played, so taking them out of the player's answer
+  gave Mini away. Each video is now asked for where YouTube serves it with no ads at all: the player's
+  requests carry the parameters YouTube uses for playback without ads, the first page's video is loaded
+  again that way before it plays, and so is a video refused all the same. Taking ads out stays behind it,
+  for when YouTube sends them anyway.
+
 ## Mini 0.1.0-rc.6 (9 December 2026)
 
 ### Added
