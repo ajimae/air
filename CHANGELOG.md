@@ -51,6 +51,8 @@ Search's. What Mini had at its first version is listed by area under **Mini 1.0*
 
 ### Fixed
 
+- YouTube Shorts said "Video unavailable" when opened from YouTube or moved on to: their requests are now left
+  as they are, and regular videos still ask for theirs without ads.
 - The icons of Mini's own pages (Settings, History, Downloads...) in their tabs are drawn in the tab's own
   colour, as the title is: no longer a dim grey in dark mode, even on the tab you're on.
 
