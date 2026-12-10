@@ -26,6 +26,7 @@ Search's. What Mini had at its first version is listed by area under **Mini 1.0*
 - A link's address shows at the page's lower left while the pointer is on it.
 - Settings › What's New shows the version's highlights and every version's notes.
 - After an update, a card says what changed; it can be turned off.
+- User scripts made for Tampermonkey or Violentmonkey can run before the page's own scripts.
 
 ### Added
 
@@ -36,6 +37,11 @@ Search's. What Mini had at its first version is listed by area under **Mini 1.0*
   their switches, also new, and every version's notes.
 - After an update, the first time the new Mini opens, a card says it's up to date and what changed, with See
   What Changed (Settings › What's New) and "Don't show this after updates" (also in Settings › About).
+- User scripts: `@run-at document-start` runs before the page's own scripts when the header also has
+  `@inject-into` or `@grant`, as scripts made for a script manager do (uBlock Origin's YouTube script, for
+  one). Without either, scripts still run once the page is there, as Min's always did.
+- User scripts: `@run-at document-idle` runs once the page has finished loading, `@exclude-match` is read as
+  `@exclude`, and `@grant` gives `GM_info`, `GM_addStyle` and `unsafeWindow`.
 
 ### Changed
 

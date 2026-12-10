@@ -66,6 +66,51 @@ function urlMatchesPattern (url, pattern) {
   return idx !== -1
 }
 
+/*
+Headers Mini reads (as Min's wiki has them, and the common ones from Tampermonkey and Violentmonkey):
+  @name (and @name:xx for your language), @match / @include, @exclude / @exclude-match: where it runs
+  @run-at: document-end / document-body (the default: once the page is there), document-idle (once it has
+    finished loading), context-menu (from the page's menu only), document-start (see below)
+  @grant: GM_info, GM_addStyle and unsafeWindow are given; scripts with @grant run in their own scope,
+    as script managers run them
+  @inject-into: always the page's own world, as Mini has always run scripts
+  @noframes: scripts only ever run in the page itself, not its frames
+
+@run-at document-start, before the page's own scripts (from the page's preload, js/preload/userscripts.js,
+through main/userscriptsEarly.js), only when the header also says @inject-into or @grant, as scripts made for
+a script manager do. Min ran every script once the page was there whatever it said, and its wiki's template
+says document-start, so scripts written for it touch document.body at once: without either, they still run
+once the page is there.
+*/
+function runsAt (script) {
+  var at = script.options['run-at'] || []
+  if (at.includes('context-menu')) return 'context-menu'
+  if (at.includes('document-start') && (script.options['inject-into'] || script.options.grant)) return 'start'
+  if (at.includes('document-idle')) return 'idle'
+  return 'ready'
+}
+
+// what's run: with @grant, the script's own scope and the few script-manager functions Mini gives
+function runnable (options, content, name) {
+  if (!options.grant) return content
+  var info = {
+    script: {
+      name: name,
+      namespace: (options.namespace || [''])[0],
+      version: (options.version || [''])[0],
+      description: (options.description || [''])[0]
+    },
+    scriptHandler: 'Mini',
+    version: window.globalArgs['app-version'] || ''
+  }
+  return '(function () {\n' +
+    'var GM_info = ' + JSON.stringify(info) + ';\n' +
+    'var unsafeWindow = window;\n' +
+    'var GM_addStyle = function (css) { var s = document.createElement("style"); s.textContent = css; (document.head || document.documentElement).appendChild(s); return s };\n' +
+    'var GM = { info: GM_info, addStyle: function (css) { return Promise.resolve(GM_addStyle(css)) } };\n' +
+    content + '\n})()'
+}
+
 const userscripts = {
   scriptDir: path.join(window.globalArgs['user-data-path'], 'userscripts'),
   scripts: [], // {options: {}, content}
@@ -84,64 +129,84 @@ const userscripts = {
       }
     })
   },
+  // those that run before the page's own scripts, for main/userscriptsEarly.js to give each page as it starts
+  shareEarly: function () {
+    ipc.send('userscriptsEarly', userscripts.scripts.filter(s => runsAt(s) === 'start').map(s => ({
+      name: s.name,
+      match: s.options.match || null,
+      include: s.options.include || null,
+      exclude: (s.options.exclude || []).concat(s.options['exclude-match'] || []),
+      content: s.content
+    })))
+  },
   loadScripts: function () {
     userscripts.scripts = []
+    var loads = 0 // reads still to finish
+    var loaded = function () {
+      if (--loads === 0) userscripts.shareEarly()
+    }
 
     fs.readdir(userscripts.scriptDir, function (err, files) {
       if (err) {
         userscripts.ensureDirectoryExists()
-        return
-      } else if (files.length === 0) {
+        userscripts.shareEarly()
         return
       }
+      files = files.filter(f => f.endsWith('.js'))
+      if (files.length === 0) {
+        userscripts.shareEarly()
+        return
+      }
+      loads = files.length
 
       // store the scripts in memory
       files.forEach(function (filename) {
-        if (filename.endsWith('.js')) {
-          fs.readFile(path.join(userscripts.scriptDir, filename), 'utf-8', function (err, file) {
-            if (err || !file) {
-              return
-            }
+        fs.readFile(path.join(userscripts.scriptDir, filename), 'utf-8', function (err, file) {
+          if (err || !file) {
+            loaded()
+            return
+          }
 
-            var domain = filename.slice(0, -3)
-            if (domain.startsWith('www.')) {
-              domain = domain.slice(4)
-            }
-            if (!domain) {
-              return
-            }
+          var domain = filename.slice(0, -3)
+          if (domain.startsWith('www.')) {
+            domain = domain.slice(4)
+          }
+          if (!domain) {
+            loaded()
+            return
+          }
 
-            var tampermonkeyFeatures = parseTampermonkeyFeatures(file)
-            if (tampermonkeyFeatures) {
-              var scriptName = tampermonkeyFeatures['name:local'] || tampermonkeyFeatures.name
-              if (scriptName) {
-                scriptName = scriptName[0]
-              } else {
-                scriptName = filename
-              }
-              userscripts.scripts.push({ options: tampermonkeyFeatures, content: file, name: scriptName })
+          var tampermonkeyFeatures = parseTampermonkeyFeatures(file)
+          if (tampermonkeyFeatures) {
+            var scriptName = tampermonkeyFeatures['name:local'] || tampermonkeyFeatures.name
+            if (scriptName) {
+              scriptName = scriptName[0]
             } else {
-              // legacy script
-              if (domain === 'global') {
-                userscripts.scripts.push({
-                  options: {
-                    match: ['*']
-                  },
-                  content: file,
-                  name: filename
-                })
-              } else {
-                userscripts.scripts.push({
-                  options: {
-                    match: ['*://' + domain]
-                  },
-                  content: file,
-                  name: filename
-                })
-              }
+              scriptName = filename
             }
-          })
-        }
+            userscripts.scripts.push({ options: tampermonkeyFeatures, content: runnable(tampermonkeyFeatures, file, scriptName), name: scriptName })
+          } else {
+            // legacy script
+            if (domain === 'global') {
+              userscripts.scripts.push({
+                options: {
+                  match: ['*']
+                },
+                content: file,
+                name: filename
+              })
+            } else {
+              userscripts.scripts.push({
+                options: {
+                  match: ['*://' + domain]
+                },
+                content: file,
+                name: filename
+              })
+            }
+          }
+          loaded()
+        })
       })
     })
   },
@@ -171,7 +236,8 @@ const userscripts = {
         (!script.options.match && !script.options.include) ||
         (script.options.match && script.options.match.some(pattern => urlMatchesPattern(src, pattern))) ||
         (script.options.include && script.options.include.some(pattern => urlMatchesPattern(src, pattern)))) {
-        if (!script.options.exclude || !script.options.exclude.some(pattern => urlMatchesPattern(src, pattern))) {
+        var exclude = (script.options.exclude || []).concat(script.options['exclude-match'] || [])
+        if (!exclude.some(pattern => urlMatchesPattern(src, pattern))) {
           return true
         }
       }
@@ -183,19 +249,19 @@ const userscripts = {
     }
     webviews.callAsync(tabId, 'executeJavaScript', [script.content, false, null])
   },
-  onPageLoad: function (tabId) {
-    if (userscripts.scripts.length === 0) {
+  // those that run at this point in the page's load: 'ready' once it's there, 'idle' once it's loaded
+  runFor: function (tabId, when) {
+    if (userscripts.scripts.length === 0 || !tabs.get(tabId)) {
       return
     }
-
-    var src = tabs.get(tabId).url
-
-    userscripts.getMatchingScripts(src).forEach(function (script) {
-      // TODO run different types of scripts at the correct time
-      if (!script.options['run-at'] || script.options['run-at'].some(i => ['document-start', 'document-body', 'document-end', 'document-idle'].includes(i))) {
+    userscripts.getMatchingScripts(tabs.get(tabId).url).forEach(function (script) {
+      if (runsAt(script) === when) {
         userscripts.runScript(tabId, script)
       }
     })
+  },
+  onPageLoad: function (tabId) {
+    userscripts.runFor(tabId, 'ready')
   },
   initialize: function () {
 
@@ -206,10 +272,12 @@ const userscripts = {
         userscripts.startDirWatcher()
       } else {
         userscripts.scripts = []
+        userscripts.shareEarly()
         userscripts.stopDirWatcher()
       }
     })
     webviews.bindEvent('dom-ready', userscripts.onPageLoad)
+    webviews.bindEvent('did-finish-load', tabId => userscripts.runFor(tabId, 'idle'))
 
     webviews.bindIPC('showUserscriptDirectory', function () {
       userscripts.showDirectory()
