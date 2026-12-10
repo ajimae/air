@@ -16,6 +16,7 @@ const modules = [
   'main/miniInternalProtocol.js',
   'main/youtubeConfig.js',
   'main/filtering.js',
+  'main/userscriptsEarly.js',
   'main/cosmeticFiltering.js',
   'main/viewManager.js',
   'main/download.js',
@@ -28,6 +29,7 @@ const modules = [
   'main/miniPaneLabels.js',
   'main/miniPaneQuestions.js',
   'main/miniFindBar.js',
+  'main/miniLinkStatus.js',
   'main/miniCommand.js',
   'main/remoteMenu.js',
   'main/siteCertificates.js',
@@ -40,7 +42,8 @@ const modules = [
   'main/screenShare.js',
   'main/pageChrome.js',
   'main/extensions.js',
-  'main/miniUpdater.js'
+  'main/miniUpdater.js',
+  'main/miniUpdated.js'
 ]
 
 function buildMain (options = {}) {

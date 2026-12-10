@@ -201,6 +201,16 @@ body.tabs-reordering .tab-item > * {
   height: 16px;
   object-fit: contain;
 }
+/* Mini's own pages' icons, in the tab's own colour (js/navbar/tabBar.js) */
+.tab-mark:has(.tab-page-icon) {
+  color: inherit;
+}
+.tab-page-icon {
+  width: 15px;
+  height: 15px;
+  background: currentColor;
+  -webkit-mask: var(--page-icon) center / contain no-repeat;
+}
 
 .tab-item .title-container {
   flex: 1;

@@ -318,3 +318,108 @@ body.keyboard .button:focus-visible {
     transition: none;
   }
 }
+
+/* ---- a notice (layout: 'notice'), as Search's after an update, measured from it ---- */
+#close {
+  display: none;
+}
+body.notice #card {
+  width: 350px;
+  padding: 0;
+  border-radius: 16px;
+}
+body.notice #head {
+  position: relative;
+  padding: 18px 44px 0 18px;
+}
+body.notice #icon {
+  display: none;
+}
+body.notice #title {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+body.notice #detail {
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+body.notice #close {
+  display: block;
+  position: absolute;
+  top: 15px;
+  right: 14px;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  outline: none;
+  cursor: default;
+}
+body.notice #close::before {
+  content: "";
+  display: block;
+  width: 11px;
+  height: 11px;
+  margin: auto;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M5 5L19 19M19 5L5 19'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+body.notice #close:hover {
+  background: var(--hover);
+  color: var(--ink);
+}
+body.notice #buttons {
+  align-items: center;
+  margin-top: 16px;
+  padding: 11px 16px 0 18px;
+  border-top: 1px solid var(--edge);
+}
+body.notice .button {
+  flex: none;
+  height: 20px;
+  padding: 0 9px;
+  font-size: 12px;
+  font-weight: 600;
+}
+/* the link: words only, at the left */
+body.notice .button.quiet {
+  margin-right: auto;
+  padding: 0;
+  height: auto;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 400;
+}
+body.notice .button.quiet:hover {
+  background: transparent;
+  color: var(--ink);
+}
+body.notice #check {
+  gap: 8px;
+  margin: 13px 18px 15px;
+  color: var(--muted);
+  font-size: 12px;
+}
+body.notice #check-box {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  background: var(--ground);
+  box-shadow: inset 0 0 0 1px rgba(128, 128, 128, 0.55);
+}
+body.notice #check-box::after {
+  width: 8px;
+  height: 8px;
+}
+body.notice #check-box:checked {
+  background: var(--ink);
+  box-shadow: none;
+}

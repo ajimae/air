@@ -543,9 +543,9 @@ splitControlsCheckbox.addEventListener('change', function () {
   settings.set('splitControls', this.checked)
 })
 
-/* address field suggestions (js/searchbar/searchbarPlugins.js): on unless turned off */
+/* address field suggestions (js/searchbar/searchbarPlugins.js), and the card showing a hovered link's address (main/miniLinkStatus.js): on unless turned off */
 
-;[['checkbox-suggestions-on-start', 'suggestionsOnStart'], ['checkbox-suggestions-while-typing', 'suggestionsWhileTyping']].forEach(function ([id, key]) {
+;[['checkbox-suggestions-on-start', 'suggestionsOnStart'], ['checkbox-suggestions-while-typing', 'suggestionsWhileTyping'], ['checkbox-link-status', 'linkStatus']].forEach(function ([id, key]) {
   var checkbox = document.getElementById(id)
   settings.get(key, function (value) {
     checkbox.checked = value !== false

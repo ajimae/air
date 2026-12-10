@@ -2,8 +2,8 @@
 Builds Mini's icons from Hugeicons' free Stroke Rounded set (MIT): js/util/iconDrawings.js, and
 ext/icons/iconfont.css, which draws the old icon font's names (class "i carbon:x") with them.
 
-  npm pack @hugeicons/core-free-icons && tar xzf hugeicons-core-free-icons-*.tgz
-  node scripts/buildIcons.mjs package
+  curl -sL https://registry.npmjs.org/@hugeicons/core-free-icons/-/core-free-icons-VERSION.tgz | tar xz
+  bun scripts/buildIcons.mjs package
 
 To add or change an icon: its Hugeicons name (as on hugeicons.com, without "Icon") in pick below.
 */

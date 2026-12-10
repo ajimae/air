@@ -8,6 +8,54 @@ gets its line when it's merged. When a version ships, the section takes its numb
 Mini is built on [Min](https://github.com/minbrowser/min); much of its design and behaviour follows
 Search's. What Mini had at its first version is listed by area under **Mini 1.0** below.
 
+## Unreleased
+
+### Highlights
+
+- `carbon:link` **Where a link goes**: Rest the pointer on a link and its address shows at the page's lower left.
+- `mini:sparkle` **What's New in Settings**: What a version brings, its new settings to turn on, and every version's notes.
+- `carbon:renew` **A card after updates**: The first time a new Mini opens, it says what changed, in a line or two.
+
+### New Settings
+
+- `carbon:star` showWhatsNewAfterUpdate **What's New after an update**: The card that says what changed, the first time a new Mini opens.
+- `carbon:link` linkStatus **Show link addresses**: The card at the lower left with where a hovered link goes.
+
+### Also New
+
+- A link's address shows at the page's lower left while the pointer is on it.
+- Settings › What's New shows the version's highlights and every version's notes.
+- After an update, a card says what changed; it can be turned off.
+- User scripts made for Tampermonkey or Violentmonkey can run before the page's own scripts.
+
+### Added
+
+- A link's address, as the pointer rests on it: a small card at the page's lower left (at the lower right
+  while the pointer is there), in Split View over the page the pointer is on. It can be turned off in
+  Settings › Browsing › Pages.
+- Settings › What's New, laid out as Search's: the version's highlights, its new and changed settings with
+  their switches, also new, and every version's notes.
+- After an update, the first time the new Mini opens, a card says it's up to date and what changed, with See
+  What Changed (Settings › What's New) and "Don't show this after updates" (also in Settings › About).
+- User scripts: `@run-at document-start` runs before the page's own scripts when the header also has
+  `@inject-into` or `@grant`, as scripts made for a script manager do (uBlock Origin's YouTube script, for
+  one). Without either, scripts still run once the page is there, as Min's always did.
+- User scripts: `@run-at document-idle` runs once the page has finished loading, `@exclude-match` is read as
+  `@exclude`, and `@grant` gives `GM_info`, `GM_addStyle` and `unsafeWindow`.
+
+### Changed
+
+- In dark mode, the tab you're on across the top stands out as Search's does, a raised grey with a lighter
+  edge, a little softer than Search's.
+- Settings › Tabs: Put tabs to sleep, and after how long, are under Advanced.
+
+### Fixed
+
+- YouTube Shorts said "Video unavailable" when opened from YouTube or moved on to: their requests are now left
+  as they are, and regular videos still ask for theirs without ads.
+- The icons of Mini's own pages (Settings, History, Downloads...) in their tabs are drawn in the tab's own
+  colour, as the title is: no longer a dim grey in dark mode, even on the tab you're on.
+
 ## Mini 0.1.0-rc.7 (10 December 2026)
 
 ### Added

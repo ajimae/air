@@ -118,8 +118,24 @@ function youtubeShieldInPage (aside, config) {
     lastAsked = request.videoId
   }
   var lastAsked = null
+  /*
+  A Short's requests are left as they are: their parameters are the Shorts sequence itself, and YouTube
+  answers a Short asked for with anything added to them "Video unavailable". The request says it's for a Short:
+  the player's has the Short's address (playbackContext.contentPlaybackContext.currentUrl), the page's the
+  address it's going to (context.client.mainAppWebInfo.graftUrl); and on a Short's page, every one is.
+  */
+  var shortsPath = /^(https:\/\/www\.youtube\.com)?\/shorts\//
+  function isShort (o) {
+    var request = isObject(o.playerRequest) ? o.playerRequest : o
+    var playback = isObject(request.playbackContext) && request.playbackContext.contentPlaybackContext
+    var web = isObject(o.context.client.mainAppWebInfo) && o.context.client.mainAppWebInfo
+    return shortsPath.test(window.location.pathname) ||
+      (isObject(playback) && typeof playback.currentUrl === 'string' && shortsPath.test(playback.currentUrl)) ||
+      (isObject(web) && typeof web.graftUrl === 'string' && shortsPath.test(web.graftUrl))
+  }
   function askAdFree (o) {
     if (!isObject(o) || !isObject(o.context) || !isObject(o.context.client)) return
+    if (isShort(o)) return
     if (isPlayerRequest(o)) {
       adFreeFor(o)
     } else if (isObject(o.playerRequest) && typeof o.playerRequest.videoId === 'string') {

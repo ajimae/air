@@ -249,6 +249,8 @@
     "ssPagesGroup": "Pages",
     "ssAutoplay": "Autoplay",
     "ssAutoplaySub": "Let video and sound start without a click",
+    "ssLinkStatus": "Show link addresses",
+    "ssLinkStatusSub": "A card at the lower left shows where a link goes as you point at it",
     "ssUserAgent": "Custom user agent",
     "ssUserAgentSub": "What Mini tells sites it is",
     "ssUserscripts": "User scripts",
@@ -299,6 +301,17 @@
     "ssAboutSendFeedback": "Send Feedback",
     "ssAboutWhatsNew": "What’s new",
     "ssAboutWhatsNewSub": "Every version’s notes, newest first",
+    "ssWhatsNew": "What\u2019s New", //Settings section: what the version brings, as Search's
+    "ssWhatsNewSettings": "New and changed settings",
+    "ssWhatsNewAlso": "Also new",
+    "ssWhatsNewEveryVersion": "Every version\u2019s notes\u2026",
+    "ssWhatsNewCountNew": "%n new features and changes",
+    "ssWhatsNewCountFixed": "%n fixes",
+    "ssWhatsNewIn": "in %v.", //after the counts: "5 new features and changes, 3 fixes in 1.0.28."
+    "ssWhatsNewToTry": "What\u2019s new to turn on is below.",
+    "ssWhatsNewNothingToDecide": "What changed, and nothing to decide.",
+    "ssWhatsNewCard": "What\u2019s New after an update",
+    "ssWhatsNewCardSub": "The card that says what changed, the first time a new Mini opens",
     "ssAboutWhatsNewButton": "What’s New…",
     "whatsNewTitle": "What’s New",
     "whatsNewPreRelease": "pre-release",
@@ -527,6 +540,15 @@
     "appMenuPreferences": "Preferences",
     "appMenuInstallCommand": "Install \u201cmini\u201d Command\u2026", //Mini menu, Mac: puts the mini command for Terminal on the PATH
     "commandInstallPrompt": "Mini wants to add the mini command to /usr/local/bin, for Terminal.",
+    "updatedTitle": "Mini is up to date", //after an update, the first time Mini opens: a card saying what changed (%v is the version)
+    "updatedSmall": "A few small improvements and fixes.",
+    "updatedNewAndFixed": "%n new features and changes, %f fixes.", //%n and %f are numbers
+    "updatedNew": "%n new features and changes.",
+    "updatedFixed": "%f fixes.",
+    "updatedNewLine": "New: ", //before the first new feature's line
+    "updatedSeeChanges": "See what changed",
+    "updatedClose": "Close",
+    "updatedDontShow": "Don't show this after updates",
     "commandInstalledTitle": "The mini command is installed",
     "commandInstalledDetail": "In Terminal, **mini** opens Mini: **mini https://example.com** opens an address, **mini -s words** searches, and **mini file.html** opens a file. Open a new Terminal window first if it isn't found.",
     "commandRemove": "Remove It",

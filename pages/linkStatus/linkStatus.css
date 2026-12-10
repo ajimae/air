@@ -1,0 +1,52 @@
+/* a small pill, as the page's own colours would have it, softly shadowed: the room round it is for its shadow */
+html,
+body {
+  margin: 0;
+  background: transparent;
+  overflow: hidden;
+  font: 12px -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  -webkit-user-select: none;
+  user-select: none;
+  pointer-events: none;
+}
+:root {
+  --card: rgba(255, 255, 255, 0.97);
+  --ink: #262626;
+  --edge: rgba(0, 0, 0, 0.12);
+}
+:root.dark {
+  --card: rgba(44, 44, 46, 0.97);
+  --ink: #ececec;
+  --edge: rgba(255, 255, 255, 0.14);
+}
+/* its own width, up to what main/miniLinkStatus.js allows (--max), measured before the view is fitted to it */
+body {
+  display: block;
+  width: max-content;
+  padding: 8px 8px 6px 6px;
+}
+#card {
+  box-sizing: border-box;
+  width: max-content;
+  max-width: var(--max, 480px);
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 13px;
+  background: var(--card);
+  color: var(--ink);
+  line-height: 26px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-shadow: 0 0 0 0.5px var(--edge), 0 2px 10px rgba(0, 0, 0, 0.12);
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+#card.shown {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  #card {
+    transition: none;
+  }
+}

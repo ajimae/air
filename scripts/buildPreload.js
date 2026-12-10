@@ -7,6 +7,7 @@ const outFile = path.resolve(__dirname, '../dist/preload.js')
 const modules = [
   'js/preload/default.js',
   'js/preload/youtubeShield.js',
+  'js/preload/userscripts.js',
   'js/preload/swipe.js',
   'js/preload/pageQuestions.js',
   'js/preload/textExtractor.js',
