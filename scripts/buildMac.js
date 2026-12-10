@@ -82,19 +82,42 @@ function makeZip (packagePath) {
   archive.finalize()
 }
 
+/*
+A disk image to install from, as Mac apps come: Mini and a shortcut to Applications to drag it onto, in a
+window laid out for it (a picture behind them with an arrow from one to the other, no toolbar or sidebar).
+The layout is Finder's, kept in a .DS_Store: made once by scripts/buildDmgLayout.js and kept in the repository
+(resources/dmg/DS_Store), here only copied in, so building opens nothing on screen. The disk is never shown to
+Finder while it's made (-nobrowse); the window appears only when the image is opened.
+*/
 function makeDmg (packagePath) {
-  /*
-  A disk image to install from, as Mac apps come: Mini and a shortcut to Applications to drag it onto.
-  Made with macOS's own hdiutil, compressed.
-  */
   const dmgPath = 'dist/app/mini-v' + version + '-mac-' + platform + '.dmg'
-  const staging = path.resolve('dist/app/dmg-' + platform)
-  fs.rmSync(staging, { recursive: true, force: true })
+  const work = path.resolve('dist/app/dmg-' + platform)
+  const staging = path.join(work, 'Mini')
+  const writable = path.join(work, 'writable.dmg')
+  const mount = path.join(work, 'mount')
+  const q = JSON.stringify
+  fs.rmSync(work, { recursive: true, force: true })
   fs.mkdirSync(staging, { recursive: true })
-  execSync('ditto ' + JSON.stringify(path.resolve(packagePath, 'Mini.app')) + ' ' + JSON.stringify(path.join(staging, 'Mini.app')))
+  execSync('ditto ' + q(path.resolve(packagePath, 'Mini.app')) + ' ' + q(path.join(staging, 'Mini.app')))
   fs.symlinkSync('/Applications', path.join(staging, 'Applications'))
+  require('./buildDmgLayout.js').addLayout(staging)
+  // the disk's own icon, Mini's, as Finder shows it on the desktop and in the sidebar
+  fs.copyFileSync(path.resolve('icons/icon.icns'), path.join(staging, '.VolumeIcon.icns'))
+
+  // named Mini: the layout's background is found by the disk's name
+  execSync('hdiutil create -volname Mini -fs HFS+ -srcfolder ' + q(staging) + ' -format UDRW -ov ' + q(writable), { stdio: 'inherit' })
+  fs.mkdirSync(mount)
+  execSync('hdiutil attach -readwrite -noverify -noautoopen -nobrowse -mountpoint ' + q(mount) + ' ' + q(writable), { stdio: 'ignore' })
+  try {
+    // the disk has a custom icon: the FinderInfo flag (kHasCustomIcon) that has Finder use .VolumeIcon.icns
+    execSync('xattr -wx com.apple.FinderInfo 0000000000000000040000000000000000000000000000000000000000000000 ' + q(mount))
+    execSync('chmod -Rf go-w ' + q(mount))
+  } finally {
+    execSync('hdiutil detach ' + q(mount), { stdio: 'ignore' })
+  }
+
   fs.rmSync(dmgPath, { force: true })
-  execSync('hdiutil create -volname Mini -srcfolder ' + JSON.stringify(staging) + ' -ov -format UDZO ' + JSON.stringify(dmgPath), { stdio: 'inherit' })
-  fs.rmSync(staging, { recursive: true, force: true })
+  execSync('hdiutil convert ' + q(writable) + ' -format UDZO -imagekey zlib-level=9 -o ' + q(dmgPath), { stdio: 'inherit' })
+  fs.rmSync(work, { recursive: true, force: true })
   console.log('made ' + dmgPath)
 }
