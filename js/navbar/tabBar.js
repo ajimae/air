@@ -214,6 +214,21 @@ const tabBar = {
       mark.classList.add('has-favicon')
       mark.textContent = ''
 
+      /*
+      Mini's own pages (Settings, History...) draw their icon as a line drawing in one grey: in the tab it's
+      drawn in the tab's own colour instead, as its title is, so it's as bright in dark mode, and on the tab
+      you're on, as Search's
+      */
+      var url = (tabs.get(tabData.id) || tabData).url || ''
+      if (/^data:image\/svg\+xml,/.test(faviconURL) && /^mini:\/\/app\//.test(url)) {
+        var glyph = document.createElement('span')
+        glyph.className = 'tab-page-icon'
+        glyph.style.setProperty('--page-icon', 'url("' + faviconURL.replace(/"/g, '%22') + '")')
+        mark.appendChild(glyph)
+        mark.classList.toggle('is-empty', false)
+        return
+      }
+
       var img = document.createElement('img')
       img.decoding = 'async'
       img.alt = ''

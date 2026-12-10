@@ -147,12 +147,14 @@ glides between tabs, so it moves with the very edge it lands with.
 }
 body.dark-mode,
 html.dark-mode body {
-  --tab-wash: rgba(255, 255, 255, 0.073);
+  /* the tab you're on as Search's dark one, a raised grey pill with a lighter rim, a little less bright:
+     white at 17% on the strip (Search's is near 27%), its edge at 26% (near 42%) */
+  --tab-wash: rgba(255, 255, 255, 0.17);
   --tab-tile: rgba(255, 255, 255, 0.0402);
   --tab-tile-hover: rgba(255, 255, 255, 0.073);
   --strip-edge: #333333;
-  --tab-edge: var(--strip-edge);
-  --tab-shine: rgba(255, 255, 255, 0.04);
+  --tab-edge: rgba(255, 255, 255, 0.26);
+  --tab-shine: rgba(255, 255, 255, 0.06);
 }
 /* Settings › Appearance › Line under the tab bar, off (as it is unless turned on): the strip's white runs into the page; it keeps its pixel,
    so nothing below moves */
