@@ -8,6 +8,44 @@ gets its line when it's merged. When a version ships, the section takes its numb
 Mini is built on [Min](https://github.com/minbrowser/min); much of its design and behaviour follows
 Search's. What Mini had at its first version is listed by area under **Mini 1.0** below.
 
+## Unreleased
+
+### Highlights
+
+- `carbon:link` **Where a link goes**: Rest the pointer on a link and its address shows at the page's lower left.
+- `mini:sparkle` **What's New in Settings**: What a version brings, its new settings to turn on, and every version's notes.
+- `carbon:renew` **A card after updates**: The first time a new Mini opens, it says what changed, in a line or two.
+
+### New Settings
+
+- `carbon:star` showWhatsNewAfterUpdate **What's New after an update**: The card that says what changed, the first time a new Mini opens.
+
+### Also New
+
+- A link's address shows at the page's lower left while the pointer is on it.
+- Settings › What's New shows the version's highlights and every version's notes.
+- After an update, a card says what changed; it can be turned off.
+
+### Added
+
+- A link's address, as the pointer rests on it: a small card at the page's lower left (at the lower right
+  while the pointer is there), in Split View over the page the pointer is on.
+- Settings › What's New, laid out as Search's: the version's highlights, its new and changed settings with
+  their switches, also new, and every version's notes.
+- After an update, the first time the new Mini opens, a card says it's up to date and what changed, with See
+  What Changed (Settings › What's New) and "Don't show this after updates" (also in Settings › About).
+
+### Changed
+
+- In dark mode, the tab you're on across the top stands out as Search's does, a raised grey with a lighter
+  edge, a little softer than Search's.
+- Settings › Tabs: Put tabs to sleep, and after how long, are under Advanced.
+
+### Fixed
+
+- The icons of Mini's own pages (Settings, History, Downloads...) in their tabs are drawn in the tab's own
+  colour, as the title is: no longer a dim grey in dark mode, even on the tab you're on.
+
 ## Mini 0.1.0-rc.7 (10 December 2026)
 
 ### Added
