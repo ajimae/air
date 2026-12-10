@@ -249,6 +249,8 @@
     "ssPagesGroup": "Pages",
     "ssAutoplay": "Autoplay",
     "ssAutoplaySub": "Let video and sound start without a click",
+    "ssLinkStatus": "Show link addresses",
+    "ssLinkStatusSub": "A card at the lower left shows where a link goes as you point at it",
     "ssUserAgent": "Custom user agent",
     "ssUserAgentSub": "What Mini tells sites it is",
     "ssUserscripts": "User scripts",

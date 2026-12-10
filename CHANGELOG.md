@@ -19,6 +19,7 @@ Search's. What Mini had at its first version is listed by area under **Mini 1.0*
 ### New Settings
 
 - `carbon:star` showWhatsNewAfterUpdate **What's New after an update**: The card that says what changed, the first time a new Mini opens.
+- `carbon:link` linkStatus **Show link addresses**: The card at the lower left with where a hovered link goes.
 
 ### Also New
 
@@ -29,7 +30,8 @@ Search's. What Mini had at its first version is listed by area under **Mini 1.0*
 ### Added
 
 - A link's address, as the pointer rests on it: a small card at the page's lower left (at the lower right
-  while the pointer is there), in Split View over the page the pointer is on.
+  while the pointer is there), in Split View over the page the pointer is on. It can be turned off in
+  Settings › Browsing › Pages.
 - Settings › What's New, laid out as Search's: the version's highlights, its new and changed settings with
   their switches, also new, and every version's notes.
 - After an update, the first time the new Mini opens, a card says it's up to date and what changed, with See

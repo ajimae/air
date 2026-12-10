@@ -30,7 +30,8 @@ const miniLinkStatus = {
   update: async function (page, url) {
     const win = windows.getAll().find(w => !w.isDestroyed() && w.getContentView().children.includes(page))
     if (!win) return
-    if (!url || windows.getState(win).uiRaised) {
+    // off in Settings › Browsing › Pages (linkStatus): on unless turned off
+    if (!url || windows.getState(win).uiRaised || settings.get('linkStatus') === false) {
       miniLinkStatus.hide(win)
       return
     }
