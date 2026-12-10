@@ -114,6 +114,7 @@ const miniDialog = {
       cancelId: typeof o.cancelId === 'number' ? o.cancelId : undefined,
       danger: !!o.danger,
       quietId: typeof o.quietId === 'number' ? o.quietId : undefined,
+      layout: o.layout === 'notice' ? 'notice' : undefined,
       fields: o.fields || [],
       checkbox: o.checkbox && o.checkbox.label ? { label: String(o.checkbox.label), checked: !!o.checkbox.checked } : null
     })

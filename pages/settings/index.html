@@ -38,6 +38,24 @@
         <h1 class="page-title"></h1>
       </header>
 
+      <!-- What's New, as Search's: the version's highlights, its new settings, also new (whatsNewSettings.js) -->
+      <section class="settings-page" data-page="whatsnew" data-icon="mini:sparkle" data-title="ssWhatsNew" data-block="0">
+        <div class="wn-version">
+          <div class="wn-name" id="wn-name"></div>
+          <div class="wn-summary" id="wn-summary"></div>
+        </div>
+        <div class="wn-card wn-highlights" id="wn-highlights" hidden></div>
+        <div class="group" id="wn-settings-group" hidden>
+          <div class="group-title"><span class="i carbon:settings-adjust"></span><span data-string="ssWhatsNewSettings"></span></div>
+          <div class="wn-card" id="wn-settings"></div>
+        </div>
+        <div class="group" id="wn-also-group" hidden>
+          <div class="group-title"><span class="wn-sparkle mini-icon" id="wn-also-icon"></span><span data-string="ssWhatsNewAlso"></span></div>
+          <div class="wn-card wn-also" id="wn-also"></div>
+        </div>
+        <div class="wn-more"><a class="wn-notes" href="mini://app/pages/whatsnew/index.html" target="_blank" rel="noopener" data-string="ssWhatsNewEveryVersion"></a></div>
+      </section>
+
       <!-- General -->
       <section class="settings-page" data-page="general" data-icon="carbon:settings" data-title="ssGeneral" data-block="0">
         <div class="group">
@@ -311,28 +329,6 @@
                 </div>
               </div>
             </div>
-            <div class="row">
-              <span class="row-icon i carbon:power"></span>
-              <div class="row-text">
-                <label class="row-title" for="checkbox-tab-sleep" data-string="ssTabSleep"></label>
-                <div class="row-sub" data-string="ssTabSleepSub"></div>
-              </div>
-              <div class="row-control"><input type="checkbox" class="switch" id="checkbox-tab-sleep" /></div>
-            </div>
-            <div class="row" id="section-tab-sleep-after">
-              <span class="row-icon i carbon:time"></span>
-              <div class="row-text">
-                <label class="row-title" for="tab-sleep-options" data-string="ssTabSleepAfter"></label>
-              </div>
-              <div class="row-control">
-                <select id="tab-sleep-options" name="tabSleepOptions">
-                  <option value="15" data-string="ssTabSleep15"></option>
-                  <option value="30" data-string="ssTabSleep30"></option>
-                  <option value="60" data-string="ssTabSleep60"></option>
-                  <option value="240" data-string="ssTabSleep240"></option>
-                </select>
-              </div>
-            </div>
           </div>
         </div>
 
@@ -358,6 +354,28 @@
         <details class="advanced">
           <summary><span class="i carbon:chevron-right"></span><span data-string="ssAdvanced"></span><span class="advanced-count"></span></summary>
           <div class="card">
+            <div class="row">
+              <span class="row-icon i carbon:power"></span>
+              <div class="row-text">
+                <label class="row-title" for="checkbox-tab-sleep" data-string="ssTabSleep"></label>
+                <div class="row-sub" data-string="ssTabSleepSub"></div>
+              </div>
+              <div class="row-control"><input type="checkbox" class="switch" id="checkbox-tab-sleep" /></div>
+            </div>
+            <div class="row" id="section-tab-sleep-after">
+              <span class="row-icon i carbon:time"></span>
+              <div class="row-text">
+                <label class="row-title" for="tab-sleep-options" data-string="ssTabSleepAfter"></label>
+              </div>
+              <div class="row-control">
+                <select id="tab-sleep-options" name="tabSleepOptions">
+                  <option value="15" data-string="ssTabSleep15"></option>
+                  <option value="30" data-string="ssTabSleep30"></option>
+                  <option value="60" data-string="ssTabSleep60"></option>
+                  <option value="240" data-string="ssTabSleep240"></option>
+                </select>
+              </div>
+            </div>
             <div class="row" id="section-dim-unloaded">
               <span class="row-icon i carbon:contrast"></span>
               <div class="row-text">
@@ -717,6 +735,14 @@
               <div class="row-control"><input type="checkbox" class="switch" id="about-show-update" /></div>
             </div>
             <div class="row">
+              <span class="row-icon i carbon:star"></span>
+              <div class="row-text">
+                <label class="row-title" for="about-whats-new-card" data-string="ssWhatsNewCard"></label>
+                <div class="row-sub" data-string="ssWhatsNewCardSub"></div>
+              </div>
+              <div class="row-control"><input type="checkbox" class="switch" id="about-whats-new-card" /></div>
+            </div>
+            <div class="row">
               <span class="row-icon i carbon:chat"></span>
               <div class="row-text">
                 <div class="row-title" data-string="ssAboutFeedback"></div>
@@ -757,5 +783,6 @@
     <script src="settingsTooltip.js"></script>
     <script src="extensionsSettings.js"></script>
     <script src="aboutSettings.js"></script>
+    <script src="whatsNewSettings.js"></script>
   </body>
 </html>

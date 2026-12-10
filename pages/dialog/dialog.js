@@ -31,6 +31,13 @@ ipcRenderer.on('miniDialogShow', function (e, data) {
   answered = false
   document.body.classList.remove('leaving', 'keyboard')
   document.documentElement.classList.toggle('dark', !!data.dark)
+  /*
+  A notice, as Search's after an update: a close button at the corner, a line under the words, a quiet link
+  at the left and a small default button at the right, and its "Don't show this" under them
+  */
+  const notice = data.layout === 'notice'
+  document.body.classList.toggle('notice', notice)
+  document.getElementById('close').hidden = !notice
 
   const icon = document.getElementById('icon')
   icon.replaceChildren()
@@ -59,6 +66,8 @@ ipcRenderer.on('miniDialogShow', function (e, data) {
   // a choice to go with the answer ("Don't ask me again"), sent back as checked
   const check = document.getElementById('check')
   check.hidden = !data.checkbox
+  if (notice) card.appendChild(check)
+  else card.insertBefore(check, document.getElementById('buttons'))
   document.getElementById('check-label').textContent = data.checkbox ? data.checkbox.label : ''
   document.getElementById('check-box').checked = !!(data.checkbox && data.checkbox.checked)
 
@@ -98,7 +107,7 @@ ipcRenderer.on('miniDialogShow', function (e, data) {
   // (Reset and Restart), as far as the window allows
   card.style.width = ''
   const labels = Array.from(buttons.querySelectorAll('.button'))
-  if (labels.length) {
+  if (labels.length && !notice) {
     const widest = Math.max.apply(null, labels.map(b => b.scrollWidth))
     const pad = card.offsetWidth - buttons.clientWidth
     const gap = parseFloat(getComputedStyle(buttons).columnGap) || 0
@@ -131,6 +140,9 @@ document.addEventListener('keydown', function (e) {
   }
 })
 document.getElementById('card').addEventListener('submit', e => e.preventDefault())
+document.getElementById('close').addEventListener('click', function () {
+  if (current) answer(typeof current.cancelId === 'number' ? current.cancelId : -1)
+})
 // a click on the scrim: as Escape, when there's a way out
 document.getElementById('scrim').addEventListener('mousedown', function () {
   if (current && typeof current.cancelId === 'number') answer(current.cancelId)

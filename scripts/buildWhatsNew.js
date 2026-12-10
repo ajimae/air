@@ -3,6 +3,18 @@ What's New (pages/whatsnew) from CHANGELOG.md, which isn't shipped with Mini (no
 "## version" a release, the paragraph under it its summary, each "### group" a heading over its "- " lines.
 Unreleased is shown as Mini's pre-release, its Added and Changed as Search names them, New and Better. Bold,
 code and links are kept; everything else is plain text. Written to dist/whatsnew.json, with the version.
+
+A version can also say what Settings › What's New and the card after an update show, as Search's do, in three
+groups of its own (not among the notes):
+
+  ### Highlights
+  - `carbon:link` **Where a link goes**: its address at the page's lower left as the pointer rests on it.
+  ### New Settings
+  - `carbon:star` showWhatsNewAfterUpdate **What's New after an update**: Off: no card after Mini updates.
+  ### Also New
+  - A short line of its own.
+
+An icon is the icon font's name (ext/icons/iconfont.css) or mini:sparkle; a setting is a switch, by its key.
 */
 
 const fs = require('fs')
@@ -25,6 +37,16 @@ function inline (text) {
     .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
     .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
 }
+
+// `icon` [key] **Title**: line
+function special (item, withKey) {
+  const m = item.match(withKey
+    ? /^`([\w:-]+)`\s+([A-Za-z]\w*)\s+\*\*([^*]+)\*\*:?\s*(.*)$/
+    : /^`([\w:-]+)`\s+()\*\*([^*]+)\*\*:?\s*(.*)$/)
+  if (!m) throw new Error('CHANGELOG.md: not as its group has them: ' + item)
+  return Object.assign({ icon: m[1], title: escape(m[3]), line: inline(m[4]) }, withKey ? { key: m[2] } : {})
+}
+const specialGroups = { Highlights: 'highlights', 'New Settings': 'settings', 'Also New': 'also' }
 
 function parse (markdown) {
   const releases = []
@@ -64,7 +86,10 @@ function parse (markdown) {
     title: r.title,
     preRelease: r.preRelease,
     summary: inline(r.summary),
-    groups: r.groups.filter(g => g.items.length > 0).map(g => ({ title: g.title, items: g.items.map(inline) }))
+    groups: r.groups.filter(g => g.items.length > 0 && !specialGroups[g.title]).map(g => ({ title: g.title, items: g.items.map(inline) })),
+    highlights: [].concat(...r.groups.filter(g => g.title === 'Highlights').map(g => g.items.map(i => special(i, false)))),
+    settings: [].concat(...r.groups.filter(g => g.title === 'New Settings').map(g => g.items.map(i => special(i, true)))),
+    also: [].concat(...r.groups.filter(g => g.title === 'Also New').map(g => g.items.map(inline)))
   }))
 }
 
