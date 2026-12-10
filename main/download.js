@@ -157,6 +157,12 @@ function listenForDownloadHeaders (ses) {
         (
           (webContentsURL.startsWith('mini://app/pages/pdfViewer') || webContentsURL.startsWith('mini://app/reader/')) &&
           isAccessAllowedFromContentPage(details.url, webContentsURL)
+        ) ||
+        // Translate Page's service (pages/translateService): the translation models, from their server only,
+        // which doesn't say other sites may read them
+        (
+          webContentsURL.startsWith('mini://app/pages/translateService/') &&
+          details.url.startsWith('https://services.minbrowser.org/bergamot-models-v1/')
         )
       )
     ) {

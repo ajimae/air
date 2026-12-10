@@ -1,0 +1,49 @@
+<!doctype html>
+<!--
+The disk image's window behind its two icons (scripts/buildDmgBackground.js draws it, scripts/buildMac.js puts it
+in): Mini on the left, Applications on the right, an arrow from one to the other. 640 x 420, as the window's
+content; the icons sit at (170, 190) and (470, 190), their centres, as buildMac.js places them.
+-->
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; width: 640px; height: 420px; overflow: hidden; }
+  body {
+    background:
+      radial-gradient(ellipse 70% 60% at 50% 42%, #ffffff 0%, rgba(255, 255, 255, 0) 70%),
+      linear-gradient(180deg, #f7f7f9 0%, #eceef2 100%);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    position: relative;
+  }
+  .arrow { position: absolute; left: 270px; top: 166px; }
+  .say {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 330px;
+    text-align: center;
+    color: #3a3d45;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .say small {
+    display: block;
+    margin-top: 6px;
+    color: #8a8e98;
+    font-size: 12px;
+    font-weight: 400;
+    letter-spacing: 0;
+  }
+</style>
+</head>
+<body>
+  <svg class="arrow" width="100" height="48" viewBox="0 0 100 48" fill="none">
+    <path d="M8 24 H84" stroke="#a9adb7" stroke-width="3" stroke-linecap="round" stroke-dasharray="0.1 9"/>
+    <path d="M78 14 L90 24 L78 34" stroke="#8a8e98" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+  <div class="say">Drag Mini to Applications<small>Then open it from your Applications folder.</small></div>
+</body>
+</html>

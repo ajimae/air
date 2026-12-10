@@ -3,6 +3,11 @@ const { pathToFileURL } = require('url')
 // style-src: also the one fixed style block of the extensions' buttons (electron-chrome-extensions' <browser-action-list>)
 const defaultCSP = "script-src 'self'; style-src 'self' 'sha256-EcmZWsVOOb/2FKPnrt1taNtRFqbR3tL7BMlKMu1vsmQ='; object-src 'none'; form-action 'self';"
 
+// Translate Page (pages/translateService) runs its translator as WebAssembly, in a worker
+// (node_modules/@browsermt): those, and only those, may compile it
+const translatorCSP = defaultCSP.replace("script-src 'self';", "script-src 'self' 'wasm-unsafe-eval';")
+const translatorPaths = ['pages/translateService/', 'node_modules/@browsermt/bergamot-translator/']
+
 /*
 Mini's own pages are at mini:// (mini://app/..., and in short mini://settings and the like). The legacy
 min:// scheme they used before still works: any min:// address goes on to the same mini:// one, so tabs,
@@ -66,7 +71,7 @@ function registerBundleProtocol (ses) {
       statusText: response.statusText,
       headers: {
         'content-type': response.headers.get('content-type'),
-        'content-security-policy': defaultCSP
+        'content-security-policy': translatorPaths.some(p => relativePath.split(path.sep).join('/').startsWith(p)) ? translatorCSP : defaultCSP
       }
     })
   })

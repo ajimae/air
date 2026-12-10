@@ -8,6 +8,38 @@ gets its line when it's merged. When a version ships, the section takes its numb
 Mini is built on [Min](https://github.com/minbrowser/min); much of its design and behaviour follows
 Search's. What Mini had at its first version is listed by area under **Mini 1.0** below.
 
+## Unreleased
+
+### Added
+
+- Command line: `mini --help` (or `-h`) prints the full usage, every argument and option with examples.
+- YouTube's ad-free playback can be fixed without a new Mini: the values it depends on, which YouTube changes
+  every so often, are read from minibrowser.app/config/youtube.json (checked within six hours of a change, and
+  kept for the next start), and can turn the ad-free requests off altogether. Only data, each value checked; a
+  file that's wrong or out of reach leaves Mini on what it had.
+- The Mac disk image opens as a designed install window: Mini and Applications side by side with an arrow
+  between them and "Drag Mini to Applications" beneath, no toolbar or sidebar, and Mini's icon on the disk.
+
+### Fixed
+
+- Command line: `mini <url>` and `mini -s words` take you to what they open: Mini comes to the front (shown if
+  hidden, its window back from the Dock) on the new tab, rather than opening it behind the app you're in.
+- Translate Page (right-click › Translate Page) translates again: it couldn't read the translation models
+  from their server, or run the translator, so the page stayed as it was.
+- YouTube plays again, without ads, where it refused videos ("Something went wrong. Please try again
+  later.", 282054944) or stopped them ("Ad blockers are not allowed"). YouTube now puts its ads in the
+  video's stream on its own servers and checks they were played, so taking them out of the player's answer
+  gave Mini away. Each video is now asked for where YouTube serves it with no ads at all: the player's
+  requests carry the parameters YouTube uses for playback without ads, the first page's video is loaded
+  again that way before it plays, and so is a video refused all the same. Taking ads out stays behind it,
+  for when YouTube sends them anyway.
+- YouTube: the next video of a playlist plays without ads and isn't refused: it's asked for ad-free too
+  (the player's request for it, and the answer YouTube sends ahead for it, which is now left for the player
+  to ask for), the playlist's own parameters kept.
+- YouTube no longer starts videos muted, nor keeps them muted: the ad-free answers said to start muted
+  (they're the hover previews'), and that's now taken out of them; an ad that gets through is muted by the
+  player and unmuted by it after, where muting the video itself had YouTube keep it muted as your setting.
+
 ## Mini 0.1.0-rc.6 (9 December 2026)
 
 ### Added

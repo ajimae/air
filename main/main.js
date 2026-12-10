@@ -29,6 +29,39 @@ crashReporter.start({
   compress: true
 })
 
+// mini -h, --help: how it's used, printed, and Mini quits (with --version, before anything opens)
+if (process.argv.some(arg => arg === '-h' || arg === '--help')) {
+  console.log(`Mini ${app.getVersion()}, a fast, minimal browser.
+
+Usage:
+  mini [options] [<url> | <file> ...]
+  mini -s <words>
+
+Opens each address or file in a new tab of the window in front, starting Mini if
+it isn't running. With Mini already open, it's handed what was typed.
+
+Arguments:
+  <url>                 an address with its scheme: https://, http://, file://, mini://
+  <file>                a page on this computer (.html, .htm, .mht, .mhtml, .pdf),
+                        relative to the folder you're in
+
+Options:
+  -s <words>            searches the words with your search engine
+                        (quote several: -s "two words"; give -s again for more)
+  -h, --help            prints this and quits
+  -v, --version         prints Mini's and Chromium's versions and quits
+  --development-mode    Mini with data of its own and the developer menu
+
+Examples:
+  mini https://minibrowser.app
+  mini index.html notes.pdf
+  mini -s "moon landing"
+  mini https://example.com -s "two words"
+
+More: https://minibrowser.app/guide/#command-line`)
+  process.exit()
+}
+
 if (process.argv.some(arg => arg === '-v' || arg === '--version')) {
   console.log('Mini: ' + app.getVersion())
   console.log('Chromium: ' + process.versions.chrome)
@@ -209,6 +242,7 @@ Command line arguments, as Min's (https://github.com/minbrowser/min/wiki#command
   Mini <url>              opens the address in a new tab (any scheme: https://, file://, mini://)
   Mini <file>             a local page (.html, .htm, .mht, .mhtml, .pdf), relative to where it was run
   Mini -s <words>         searches the words with the chosen search engine (quote several: -s "two words")
+  Mini -h, --help         prints how it's used and quits (at the top of this file)
   Mini -v, --version      prints Mini's and Chromium's versions and quits (at the top of this file)
   Mini --development-mode Mini with its own data (Mini-development) and the developer menu
 
@@ -239,6 +273,26 @@ function commandLineItems (argv, workingDir = process.cwd()) {
     }
   })
   return items
+}
+
+/*
+To the window something was just opened in (`mini <url>`, `mini -s words`), from wherever you are: Mini shown
+if it was hidden (⌘H), the window out of the Dock and in front, and Mini the app with the keys. On a Mac,
+focusing a window doesn't make Mini the active app while Terminal is, so it takes the keys from it (steal).
+*/
+function bringForward (win) {
+  if (!win || win.isDestroyed()) return
+  if (process.platform === 'darwin') app.show()
+  if (win.isMinimized()) win.restore()
+  win.show()
+  win.focus()
+  if (process.platform === 'darwin') app.focus({ steal: true })
+  // on Windows, a window may only flash its taskbar button when another app has the keys: up top for a moment
+  else if (process.platform === 'win32' && !win.isFocused()) {
+    win.setAlwaysOnTop(true)
+    win.focus()
+    win.setAlwaysOnTop(false)
+  }
 }
 
 // each in a new tab of the window in front (the "ready" event must occur before this can be used)
@@ -559,6 +613,10 @@ app.whenReady().then(function () {
   getWindowWebContents(newWin).once('did-finish-load', function () {
     // if a URL was passed as a command line argument (probably because Mini is set as the default browser on Linux), open it.
     handleCommandLineArguments(process.argv, process.cwd(), newWin)
+    // started from a terminal (`mini <url>`), away from it: macOS doesn't put Mini in front by itself
+    if (commandLineItems(process.argv).length > 0) {
+      bringForward(newWin)
+    }
 
     // there is a URL from an "open-url" event (on Mac)
     if (global.URLToOpen) {
@@ -602,16 +660,16 @@ app.on('second-instance', function (e, argv, workingDir, additionalData) {
     workingDir = additionalData.cwd || workingDir
   }
   if (windows.getCurrent()) {
-    if (windows.getCurrent().isMinimized()) {
-      windows.getCurrent().restore()
-    }
-    windows.getCurrent().focus()
-    // add a tab with the new URL
+    // add a tab with the new URL, and take you to it
     handleCommandLineArguments(argv, workingDir)
+    bringForward(windows.getCurrent())
   } else if (appIsReady) {
     // every window closed (Mini still running, on macOS): one opened for them
     const win = createWindow({ opening: commandLineItems(argv, workingDir).length > 0 })
-    getWindowWebContents(win).once('did-finish-load', () => handleCommandLineArguments(argv, workingDir, win))
+    getWindowWebContents(win).once('did-finish-load', () => {
+      handleCommandLineArguments(argv, workingDir, win)
+      bringForward(win)
+    })
   }
 })
 

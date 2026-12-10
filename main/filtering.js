@@ -249,13 +249,36 @@ const youtubeAds = /^https?:\/\/(?:(?:[^/]+\.)?youtube\.com\/(?:get_midroll_info
 function isYouTube (host) {
   return !!host && /(^|\.)youtube\.com$/.test(host)
 }
-// whether the page script takes YouTube's ads out, for a page at this address
+// whether the page script takes YouTube's ads out, for a page at this address: if so, what it goes by
+// (main/youtubeConfig.js), and false if not
 ipc.on('youtubeShield', function (e, url) {
   let host = ''
   try {
     host = new URL(url).hostname
   } catch (err) {}
-  e.returnValue = enabledFilteringOptions.blockingLevel > 0 && isYouTube(host) && !requestDomainIsException(host)
+  const on = enabledFilteringOptions.blockingLevel > 0 && isYouTube(host) && !requestDomainIsException(host)
+  e.returnValue = on ? youtubeConfig.get() : false
+})
+
+/*
+YouTube pages loaded with the shield set aside, the video refused with it (js/preload/youtubeShield.js): their
+ad requests let through, until the page goes to another.
+*/
+const youtubeAside = new Set()
+ipc.on('youtubeShieldAside', function (e) {
+  const contents = e.sender
+  const id = contents.id
+  if (youtubeAside.has(id)) return
+  youtubeAside.add(id)
+  const end = function (event) {
+    if (event.isMainFrame && !event.isSameDocument) done()
+  }
+  const done = function () {
+    youtubeAside.delete(id)
+    if (!contents.isDestroyed()) contents.off('did-start-navigation', end)
+  }
+  contents.on('did-start-navigation', end)
+  contents.once('destroyed', done)
 })
 
 function handleRequest (details, callback) {
@@ -294,7 +317,7 @@ function handleRequest (details, callback) {
     }
   }
 
-  if (enabledFilteringOptions.blockingLevel > 0 && !isExceptionDomain && isYouTube(domain) && youtubeAds.test(details.url)) {
+  if (enabledFilteringOptions.blockingLevel > 0 && !isExceptionDomain && isYouTube(domain) && youtubeAds.test(details.url) && !youtubeAside.has(details.webContentsId)) {
     unsavedBlockedRequests++
     callback({ cancel: true, requestHeaders: details.requestHeaders })
     return
