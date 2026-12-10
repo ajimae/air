@@ -56,6 +56,8 @@ const miniPaneControls = {
     miniPaneQuestions.refresh(win)
     // and Find in Page's card, over the page with the keys (main/miniFindBar.js)
     miniFindBar.refresh(win)
+    // and the card of the link under the pointer (main/miniLinkStatus.js)
+    miniLinkStatus.refresh(win)
     const entry = miniPaneControls.views.get(win)
     if (!entry || win.isDestroyed()) return
     const state = windows.getState(win)

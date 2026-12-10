@@ -174,6 +174,10 @@ function createView (existingViewId, id, webPreferences, boundsString, events) {
       }, 120)
     })
   })
+  // the link under the pointer: where it goes, on a card at the page's corner (main/miniLinkStatus.js)
+  view.webContents.on('update-target-url', function (e, url) {
+    miniLinkStatus.update(view, url)
+  })
   // a new document: the card's corners put into it again (main/pageChrome.js)
   view.webContents.on('did-navigate', function () {
     view.cornerCSS = null
