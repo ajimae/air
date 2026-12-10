@@ -14,6 +14,7 @@ const modules = [
   'js/util/settings/settingsMain.js',
   'main/main.js',
   'main/miniInternalProtocol.js',
+  'main/youtubeConfig.js',
   'main/filtering.js',
   'main/cosmeticFiltering.js',
   'main/viewManager.js',

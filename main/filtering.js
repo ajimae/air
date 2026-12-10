@@ -249,13 +249,15 @@ const youtubeAds = /^https?:\/\/(?:(?:[^/]+\.)?youtube\.com\/(?:get_midroll_info
 function isYouTube (host) {
   return !!host && /(^|\.)youtube\.com$/.test(host)
 }
-// whether the page script takes YouTube's ads out, for a page at this address
+// whether the page script takes YouTube's ads out, for a page at this address: if so, what it goes by
+// (main/youtubeConfig.js), and false if not
 ipc.on('youtubeShield', function (e, url) {
   let host = ''
   try {
     host = new URL(url).hostname
   } catch (err) {}
-  e.returnValue = enabledFilteringOptions.blockingLevel > 0 && isYouTube(host) && !requestDomainIsException(host)
+  const on = enabledFilteringOptions.blockingLevel > 0 && isYouTube(host) && !requestDomainIsException(host)
+  e.returnValue = on ? youtubeConfig.get() : false
 })
 
 /*

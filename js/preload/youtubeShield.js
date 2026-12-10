@@ -21,11 +21,12 @@ asked for by a mark in the tab's session storage, which is read here once and ta
 */
 ;(function () {
   if (!/(^|\.)youtube\.com$/.test(window.location.hostname)) return
-  var on = false
+  // false where the shield is off; where it's on, what YouTube's ad-free playback goes by (main/youtubeConfig.js)
+  var config = false
   try {
-    on = ipc.sendSync('youtubeShield', window.location.href)
+    config = ipc.sendSync('youtubeShield', window.location.href)
   } catch (e) {}
-  if (!on) return
+  if (!config) return
   var aside = false
   try {
     aside = window.sessionStorage.getItem('mini-shield-aside') === '1'
@@ -34,12 +35,19 @@ asked for by a mark in the tab's session storage, which is read here once and ta
   // the ad requests let through for this page too (main/filtering.js)
   if (aside) ipc.send('youtubeShieldAside')
   try {
-    electron.contextBridge.executeInMainWorld({ func: youtubeShieldInPage, args: [aside] })
+    electron.contextBridge.executeInMainWorld({
+      func: youtubeShieldInPage,
+      args: [aside, {
+        adFreeParams: String(config.adFreeParams || ''),
+        previewMarker: String(config.previewMarker || ''),
+        askAdFree: config.askAdFree !== false
+      }]
+    })
   } catch (e) {}
 })()
 
 // sent to the page as its source: it can use nothing from here
-function youtubeShieldInPage (aside) {
+function youtubeShieldInPage (aside, config) {
   'use strict'
   // YouTube refused the video with this in place: this once, only an ad that comes muted and skipped
   if (aside) {
@@ -58,20 +66,71 @@ function youtubeShieldInPage (aside) {
 
   /*
   The parameters YouTube's player sends for a playback without ads, put on every request the page makes for
-  a video to play: the player's own (/youtubei/v1/player, which carries attestationRequest), and the one a
+  a video to play: the player's own (/youtubei/v1/player: as it loads one, the next of a playlist, or ahead), and the one a
   watch page makes for its video and the page around it at once (/youtubei/v1/get_watch: playerRequest). Its
   answer then has no ads in it, and its stream none stitched in. Requests go as JSON made by JSON.stringify,
   before they're compressed. Not on YouTube Music, whose player is another.
+
+  The parameters, and how a hover preview's begin (below), are what YouTube changes: they come from
+  main/youtubeConfig.js, which has them from Mini's site as soon as they do, no new Mini needed; and which
+  can turn the asking off (askAdFree), leaving the rest.
   */
-  var adFreeParams = 'eAFgAQ'
-  var asksAdFree = window.location.hostname === 'www.youtube.com'
+  var adFreeParams = config.adFreeParams
+  var previewMarker = config.previewMarker
+  var asksAdFree = window.location.hostname === 'www.youtube.com' && config.askAdFree && !!adFreeParams
+  /*
+  Added to the parameters the request has (a playlist's, the audio language): they're protocol buffers, as
+  base64, and two put one after the other read as one, the later field winning. Whatever can't be read is
+  replaced.
+  */
+  var atob = window.atob
+  var btoa = window.btoa
+  function withAdFree (params) {
+    if (typeof params !== 'string' || !params) return adFreeParams
+    try {
+      var escaped = params.indexOf('%') !== -1
+      var text = escaped ? decodeURIComponent(params) : params
+      var bytes = atob(text.replace(/-/g, '+').replace(/_/g, '/')) + atob(adFreeParams.replace(/-/g, '+').replace(/_/g, '/'))
+      var merged = btoa(bytes)
+      if (/[-_]/.test(text)) merged = merged.replace(/\+/g, '-').replace(/\//g, '_')
+      return escaped ? encodeURIComponent(merged) : merged
+    } catch (e) {
+      return adFreeParams
+    }
+  }
+  // a request for a video to play: the player's (as it loads one, or the next of a playlist, or ahead), which
+  // only it says how it's to play (contentPlaybackContext); not the one for the page around it (/next)
+  function isPlayerRequest (o) {
+    return typeof o.videoId === 'string' && (own(o, 'attestationRequest') || (isObject(o.playbackContext) && isObject(o.playbackContext.contentPlaybackContext)))
+  }
+  /*
+  Those are the parameters of the muted previews a video plays as the pointer rests on it, and its answer
+  says so: playerConfig.audioConfig.muteOnStart. So the videos asked for this way are remembered, and that
+  taken out of their answers (soundOnStart, below), or they, and the next of a playlist, started muted. The
+  previews themselves (their parameters start with previewMarker, YAHIAQ as this is written) are left as they
+  are, muted.
+  */
+  var askedAdFree = Object.create(null)
+  function adFreeFor (request) {
+    if (previewMarker && typeof request.params === 'string' && request.params.indexOf(previewMarker) === 0) return
+    request.params = withAdFree(request.params)
+    askedAdFree[request.videoId] = true
+    lastAsked = request.videoId
+  }
+  var lastAsked = null
   function askAdFree (o) {
     if (!isObject(o) || !isObject(o.context) || !isObject(o.context.client)) return
-    if (own(o, 'attestationRequest') && typeof o.videoId === 'string') {
-      o.params = adFreeParams
+    if (isPlayerRequest(o)) {
+      adFreeFor(o)
     } else if (isObject(o.playerRequest) && typeof o.playerRequest.videoId === 'string') {
-      o.playerRequest.params = adFreeParams
+      adFreeFor(o.playerRequest)
     }
+  }
+  function soundOnStart (o) {
+    var details = isObject(o) && o.videoDetails
+    if (!isObject(details) || !askedAdFree[details.videoId]) return
+    var audio = isObject(o.playerConfig) && o.playerConfig.audioConfig
+    if (isObject(audio) && audio.muteOnStart === true) audio.muteOnStart = false
   }
   if (asksAdFree) {
     try {
@@ -98,6 +157,28 @@ function youtubeShieldInPage (aside) {
     var query = new URLSearchParams(window.location.search)
     return seconds(query.get('t') || query.get('start'))
   }
+  // a playlist's: the page's panel and its next and previous told again, which a video loaded straight
+  // into the player leaves behind
+  function keepPlaylist () {
+    if (!new URLSearchParams(window.location.search).get('list')) return
+    setTimeout(function () {
+      try {
+        var manager = document.querySelector('yt-playlist-manager')
+        var data = manager && typeof manager.getPlaylistData === 'function' ? manager.getPlaylistData() : null
+        if (!data) return
+        if (typeof manager.setPlaylistData === 'function') manager.setPlaylistData(data)
+        if (typeof manager.setPlayerPlaybackControlData === 'function') manager.setPlayerPlaybackControlData({ playlistPanelRenderer: data })
+      } catch (e) {}
+    }, 500)
+  }
+  function maySound () {
+    try {
+      if (typeof navigator.getAutoplayPolicy === 'function') return navigator.getAutoplayPolicy('mediaelement') === 'allowed'
+      return !!(navigator.userActivation && navigator.userActivation.hasBeenActive)
+    } catch (e) {
+      return false
+    }
+  }
   function reloadAdFree (id) {
     if (!asksAdFree || reloaded[id]) return false
     reloaded[id] = true
@@ -109,7 +190,15 @@ function youtubeShieldInPage (aside) {
         var player = document.getElementById('movie_player')
         var data = player && typeof player.getVideoData === 'function' ? player.getVideoData() : null
         if (data && data.video_id === id && typeof player.loadVideoById === 'function') {
-          player.loadVideoById(start ? { videoId: id, startSeconds: start } : { videoId: id })
+          /*
+          Loaded to play only where it may play with its sound (the page clicked, or Settings › Autoplay):
+          told to play where it may only play muted, the player plays it muted, and the next ones after it
+          (the next of a playlist) too. Otherwise put in place to play when asked, as it would have been.
+          */
+          var options = start ? { videoId: id, startSeconds: start } : { videoId: id }
+          if (maySound() || typeof player.cueVideoById !== 'function') player.loadVideoById(options)
+          else player.cueVideoById(options)
+          keepPlaylist()
           return
         }
       } catch (e) {}
@@ -197,16 +286,20 @@ function youtubeShieldInPage (aside) {
   }
 
   /*
-  The video refused, YouTube taking this for a blocker (see the top of the file): a real answer, its status
-  ERROR, with a number for the reason (one for a video gone or private has words instead).
+  The video refused, YouTube taking this for a blocker (see the top of the file): its status ERROR, with a
+  number for the reason (one for a video gone or private has words instead).
   */
-  function isRefused (o) {
+  // the video refused: the answer's, or (a refusal can come without it) the one last asked for, or the page's
+  function refusedVideo (o) {
     var status = isObject(o) && isObject(o.playabilityStatus) && o.playabilityStatus
-    if (!status || status.status !== 'ERROR' || !isReal(o)) return false
+    if (!status || status.status !== 'ERROR') return null
     var message = isObject(status.errorScreen) && status.errorScreen.playerErrorMessageRenderer
     var runs = isObject(message) && isObject(message.subreason) && message.subreason.runs
     var code = isArray(runs) && isObject(runs[0]) && runs[0].text
-    return typeof code === 'string' && /^\d{6,}$/.test(code)
+    if (typeof code !== 'string' || !/^\d{6,}$/.test(code)) return null
+    var id = isObject(o.videoDetails) && o.videoDetails.videoId
+    if (typeof id !== 'string') id = lastAsked || new URLSearchParams(window.location.search).get('v')
+    return typeof id === 'string' && /^[\w-]{11}$/.test(id) ? id : null
   }
   var storage = window.sessionStorage
   var location = window.location
@@ -228,16 +321,43 @@ function youtubeShieldInPage (aside) {
     } catch (e) {}
   }
 
+  /*
+  A video's answer sent ahead with another's (the next in a playlist, what the page may go to): the player
+  would play it as it is, ads and all, never asking for it. Taken away, so it's asked for, ad-free. Looked for
+  only where the text has one (or in the first page's data), and so far down.
+  */
+  var prefetchKey = 'unserializedPrefetchData'
+  function dropPrefetched (root) {
+    var stack = [root]
+    var seen = 0
+    while (stack.length && seen < 200000) {
+      var o = stack.pop()
+      seen++
+      if (o === null || typeof o !== 'object') continue
+      if (!isArray(o) && own(o, prefetchKey) && isObject(o[prefetchKey]) && own(o[prefetchKey], 'playerResponse')) {
+        delete o[prefetchKey].playerResponse
+      }
+      for (var key in o) {
+        if (own(o, key)) {
+          var v = o[key]
+          if (v !== null && typeof v === 'object') stack.push(v)
+        }
+      }
+    }
+  }
+
   // an answer, or the few the page reads at once; whatever happens, the page gets back what it asked for
   function clean (value) {
     try {
       var list = isArray(value) ? value.slice(0, 8) : [value]
       list.forEach(function (o) {
         if (!isObject(o)) return
-        var refused = isRefused(o) ? o : (isRefused(o.playerResponse) ? o.playerResponse : null)
+        soundOnStart(o)
+        if (isObject(o.playerResponse)) soundOnStart(o.playerResponse)
+        var refused = refusedVideo(o) || refusedVideo(o.playerResponse)
         if (refused && window.location.hostname.indexOf('music.') !== 0) {
           // loaded again in the player, asking for it ad-free; then, refused again, its page without all this
-          if (!reloadAdFree(refused.videoDetails.videoId)) stepAside(refused.videoDetails.videoId)
+          if (!reloadAdFree(refused)) stepAside(refused)
           return
         }
         var removed = removeAds(o)
@@ -255,8 +375,15 @@ function youtubeShieldInPage (aside) {
   // the answers come as JSON the page parses, from fetch, and on the first page as variables
   try {
     var parse = JSON.parse
+    var indexOf = String.prototype.indexOf
     define(JSON, 'parse', {
-      value: ({ parse: function (text, reviver) { return clean(call(parse, JSON, arguments)) } }).parse,
+      value: ({ parse: function (text, reviver) {
+        var value = call(parse, JSON, arguments)
+        try {
+          if (asksAdFree && typeof text === 'string' && call(indexOf, text, [prefetchKey]) !== -1) dropPrefetched(value)
+        } catch (e) {}
+        return clean(value)
+      } }).parse,
       writable: true,
       enumerable: false,
       configurable: true
@@ -264,9 +391,15 @@ function youtubeShieldInPage (aside) {
   } catch (e) {}
   try {
     var json = Response.prototype.json
+    var text = Response.prototype.text
     var then = Promise.prototype.then
     define(Response.prototype, 'json', {
-      value: ({ json: function () { return call(then, call(json, this, []), [clean]) } }).json,
+      value: ({ json: function () {
+        // as text, and parsed by JSON.parse above (prefetched answers dropped there); as it was if that can't be
+        var response = this
+        if (typeof response.text !== 'function') return call(then, call(json, response, []), [clean])
+        return call(then, call(text, response, []), [function (t) { return JSON.parse(t) }])
+      } }).json,
       writable: true,
       enumerable: true,
       configurable: true
@@ -281,6 +414,9 @@ function youtubeShieldInPage (aside) {
         get: function () { return value },
         set: function (v) {
           if (name === 'ytInitialPlayerResponse' && isPlayerAnswer(v) && adKeys.some(function (k) { return own(v, k) })) firstHadAds = true
+          if (name === 'ytInitialData' && asksAdFree) {
+            try { dropPrefetched(v) } catch (e) {}
+          }
           value = clean(v)
         },
         enumerable: true,
@@ -513,30 +649,56 @@ function youtubeShieldInPage (aside) {
 
   watchAds()
 
-  // muted while it shows, and skipped as soon as it can be
+  /*
+  Muted while it shows, and skipped as soon as it can be. Muted by the player (its mute and unMute), not by the
+  <video> itself: the player takes a muted <video> for yours, and keeps it as your setting (yt-player-volume),
+  so the next video, the next in a playlist, and the next page all started muted. Unmuted once the ad's gone,
+  only if Mini muted it, and if a page went while it was muted, by the next one (the mark in local storage).
+  */
   function watchAds () {
-  var muted = new WeakMap()
-  function watchAd (event) {
-    var video = event.target
-    if (!(video instanceof HTMLVideoElement)) return
-    var player = video.closest('.html5-video-player')
-    var isAd = !!player && player.classList.contains('ad-showing')
-    try {
-      if (isAd) {
-        if (!muted.has(video)) {
-          muted.set(video, video.muted)
-          video.muted = true
+    var mark = 'mini-shield-muted'
+    var store = window.localStorage
+    var mutedHere = false
+    function playerOf (node) { return node && node.closest ? node.closest('.html5-video-player') : null }
+    function remember (on) { try { if (on) store.setItem(mark, '1'); else store.removeItem(mark) } catch (e) {} }
+    function unmute (player) {
+      try { if (typeof player.isMuted === 'function' && player.isMuted()) player.unMute() } catch (e) {}
+      mutedHere = false
+      remember(false)
+    }
+    function watchAd (event) {
+      var video = event.target
+      if (!(video instanceof HTMLVideoElement)) return
+      var player = playerOf(video)
+      if (!player || typeof player.mute !== 'function') return
+      var isAd = player.classList.contains('ad-showing')
+      try {
+        if (isAd) {
+          if (!mutedHere && !player.isMuted()) {
+            mutedHere = true
+            remember(true)
+            player.mute()
+          }
+          var skip = player.querySelector('.ytp-skip-ad-button, .ytp-ad-skip-button, .ytp-ad-skip-button-modern')
+          if (skip) skip.click()
+        } else if (mutedHere) {
+          unmute(player)
         }
-        var skip = player.querySelector('.ytp-skip-ad-button, .ytp-ad-skip-button, .ytp-ad-skip-button-modern')
-        if (skip) skip.click()
-      } else if (muted.has(video)) {
-        video.muted = muted.get(video)
-        muted.delete(video)
-      }
-    } catch (e) {}
-  }
-  ;['playing', 'timeupdate', 'durationchange', 'emptied'].forEach(function (type) {
-    document.addEventListener(type, watchAd, true)
-  })
+      } catch (e) {}
+    }
+    ;['playing', 'timeupdate', 'durationchange', 'emptied'].forEach(function (type) {
+      document.addEventListener(type, watchAd, true)
+    })
+    // a mute Mini left (the page went during an ad): taken back once there's a player, not showing an ad
+    var left = false
+    try { left = store.getItem(mark) === '1' } catch (e) {}
+    if (left) {
+      var from = Date.now()
+      ;(function look () {
+        var player = document.getElementById('movie_player')
+        if (player && typeof player.isMuted === 'function' && !player.classList.contains('ad-showing')) return unmute(player)
+        if (Date.now() - from < 20000) setTimeout(look, 200)
+      })()
+    }
   }
 }
