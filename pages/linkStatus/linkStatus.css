@@ -1,4 +1,4 @@
-/* a small card, as the page's own colours would have it, softly shadowed: the room round it is for its shadow */
+/* a small pill, as the page's own colours would have it, softly shadowed: the room round it is for its shadow */
 html,
 body {
   margin: 0;
@@ -31,8 +31,7 @@ body {
   max-width: var(--max, 480px);
   height: 26px;
   padding: 0 10px;
-  border-radius: 8px;
-  corner-shape: superellipse(1.4);
+  border-radius: 13px;
   background: var(--card);
   color: var(--ink);
   line-height: 26px;
