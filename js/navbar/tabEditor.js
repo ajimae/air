@@ -17,13 +17,23 @@ is a blank page until it's clicked, or ⌘L.
 function emptyTabSearch () {
   return settings.get('emptyTabSearch') !== false
 }
+// a tab with nothing in it: no address yet, or the new tab page (a private tab opens on it, js/webviews.js)
+function isEmptyTab (tab) {
+  return !!tab && (!tab.url || tab.url === urlParser.parse('mini://newtab') || urlParser.getSourceURL(tab.url) === 'mini://newtab')
+}
+// the field is over an empty tab of its own (not opened for a new tab over a page): it stays, at rest
+function onEmptyTab () {
+  if (!emptyTabSearch() || tabEditor.pendingNewTab) return false
+  var task = tasks.getSelected()
+  return isEmptyTab(task && task.tabs.get(task.tabs.getSelected()))
+}
 function keepOpenOnEmptyTab () {
   if (!emptyTabSearch() || tabEditor.isShown) {
     return
   }
   var task = tasks.getSelected()
   var tab = task && task.tabs.get(task.tabs.getSelected())
-  if (!tab || tab.url) {
+  if (!isEmptyTab(tab)) {
     return
   }
   // just sent somewhere (a suggestion picked, an address entered): not empty, only not loading yet
@@ -43,6 +53,33 @@ const tabEditor = {
   input: document.getElementById('tab-editor-input'),
   star: null,
   isShown: false,
+  /*
+  At rest: on an empty tab, put away (a click outside, Esc) it doesn't go, as Search's field on a blank page
+  doesn't. It stays where it is, muted, without its suggestions or the keyboard, and comes back to life when it's
+  clicked or typed in. Gone and opened again it made the whole window blink (the browser lowered under the empty
+  page and raised over it again); and a private tab's empty page, Mini's new tab page, wasn't seen as empty, so
+  its field went for good.
+  */
+  resting: false,
+  rest: function () {
+    if (!tabEditor.isShown) return
+    if (!onEmptyTab()) {
+      tabEditor.hide()
+      return
+    }
+    if (tabEditor.resting) return
+    tabEditor.resting = true
+    document.body.classList.add('edit-resting')
+    tabEditor.input.blur()
+    searchbar.hide()
+  },
+  wake: function () {
+    if (!tabEditor.resting) return
+    tabEditor.resting = false
+    document.body.classList.remove('edit-resting')
+    searchbar.show(tabEditor.input)
+    searchbar.showResults(tabEditor.input.value, null)
+  },
   // open for a tab that doesn't exist yet (js/browserUI.js, addBlankTab): made once somewhere is chosen
   pendingNewTab: false,
   showForNewTab: function () {
@@ -62,6 +99,8 @@ const tabEditor = {
 
     tabEditor.container.hidden = false
     tabEditor.isShown = true
+    tabEditor.resting = false
+    document.body.classList.remove('edit-resting')
 
     bookmarkStar.update(tabId, tabEditor.star)
     contentBlockingToggle.update(tabId, tabEditor.contentBlockingToggle)
@@ -96,6 +135,8 @@ const tabEditor = {
   hide: function () {
     tabEditor.container.hidden = true
     tabEditor.isShown = false
+    tabEditor.resting = false
+    document.body.classList.remove('edit-resting')
     // a new tab not gone anywhere is no tab at all
     tabEditor.pendingNewTab = false
     document.body.classList.remove('pending-new-tab')
@@ -158,8 +199,26 @@ const tabEditor = {
       }
     })
 
+    // a click outside: at rest on an empty tab, put away anywhere else
     document.getElementById('webviews').addEventListener('click', function () {
-      tabEditor.hide()
+      tabEditor.rest()
+    })
+    // back to life: clicked into, or anywhere on its card, while at rest
+    tabEditor.input.addEventListener('focus', function () {
+      tabEditor.wake()
+    })
+    // or typed into: a letter typed while it rests (the browser has the keys) goes into it
+    document.addEventListener('keydown', function (e) {
+      if (tabEditor.resting && e.key.length === 1 && !e.metaKey && !e.ctrlKey && !e.altKey &&
+          (document.activeElement === document.body || !document.activeElement)) {
+        tabEditor.input.focus()
+      }
+    }, true)
+    document.getElementById('command-panel').addEventListener('mousedown', function (e) {
+      if (tabEditor.resting && e.target !== tabEditor.input) {
+        e.preventDefault()
+        tabEditor.input.focus()
+      }
     })
   }
 }

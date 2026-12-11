@@ -283,6 +283,9 @@
     "ssCustomFiltersEdit": "Edit…",
     "ssCustomFiltersReveal": "Show in Finder",
     "ssCustomFiltersRevealFolder": "Show in folder",
+    "downloadToastDownloading": "Downloading %s", // %s is the file's name
+    "downloadToastSaved": "Saved %s",
+    "downloadToastFailed": "Download failed",
     "ssProxyGroup": "Proxy",
     "ssProxy": "Proxy",
     "ssProxySub": "Send connections through another server",

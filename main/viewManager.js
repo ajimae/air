@@ -394,6 +394,8 @@ function addPageView (win, view) {
   if (windows.getState(win).uiRaised) {
     win.getContentView().addChildView(getWindowUIView(win))
   }
+  // a toast up (main/miniToast.js) stays above it
+  miniToast.raise(win)
 }
 
 function setView (id, senderContents) {
@@ -411,6 +413,8 @@ function setView (id, senderContents) {
     windows.getState(win).selectedView = id
     windows.getState(win).paneViews = null
     miniPaneControls.refresh(win)
+    // every view but the browser's was taken off: a toast up (main/miniToast.js) goes back, on top
+    miniToast.raise(win)
     // the extensions' idea of the active tab follows (main/extensions.js)
     if (viewMap[id]) {
       miniExtensions.selectTab(viewMap[id].webContents)
@@ -581,6 +585,7 @@ ipc.handle('raiseBrowserUI', function (e, reason = 'default') {
     windows.getState(win).uiRaised = true
     // adding a view the window already has moves it to the top
     win.getContentView().addChildView(getWindowUIView(win))
+    miniToast.raise(win)
     miniPaneControls.refresh(win)
   }
 })

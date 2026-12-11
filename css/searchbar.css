@@ -57,7 +57,7 @@
   flex: 0 1 auto;
   border-top: none;
   padding: 6px;
-  border-radius: 16px;
+  border-radius: 14px;
   background: var(--ground);
   box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.08), 0 8px 28px rgba(0, 0, 0, 0.1), 0 1px 3px rgba(0, 0, 0, 0.05);
 }

@@ -12,6 +12,8 @@ Search's. What Mini had at its first version is listed by area under **Mini 1.0*
 
 ### Added
 
+- A download says so at the foot of the page, as Search's does: "Downloading report.pdf", then "Saved report.pdf"
+  with Show in Finder (click it to see the file), or "Download failed". It comes into focus and leaves on its own.
 - New Private Window (File menu, the Dock's menu, ⌥⇧⌘N): a window on a private task of its own, whose tabs are all
   private and share one sign-in, kept only in memory. No history, nothing of it saved, and its cookies and sign-ins
   are erased when it closes.
@@ -20,7 +22,7 @@ Search's. What Mini had at its first version is listed by area under **Mini 1.0*
 - In a private tab or task your history isn't shown: not in the address field (bookmarks still are), not with
   !history, and the History page doesn't open. Nor are other tasks' open tabs offered there.
 - Mini's own pages (Settings, History, Bookmarks, Downloads, What's New, a new tab) are never put to sleep, and their
-  tab menu's Put to Sleep is off.
+  tab menu's Put to Sleep is off. (The first version of this still let them sleep.)
 - Open in Tiny Window, in a tab's menu, as Search's Open in Small Window: the page alone in a window of Mini's
   default size, a thin bar with the site and Open in Mini (⌘O), which puts it back in its tab, where it was. It moves live both ways, nothing
   loaded again. Closing the window closes the tab (Reopen Closed Tab brings it back); quitting puts it back in
@@ -43,6 +45,11 @@ Search's. What Mini had at its first version is listed by area under **Mini 1.0*
 
 ### Fixed
 
+- On an empty tab, a click outside the address field or Esc no longer makes the whole window blink: the field stays,
+  muted, and comes back when it's clicked or typed in. In a private tab or task it no longer goes away for good.
+- The glass tab down the side has one sharp edge, as Search's, not what looked like a double line.
+- The address field and its suggestions have 14pt corners, as Search's. A private task's tile is a soft grey with a
+  fine edge and its icon in full ink, the size of the buttons beside it; its Icon choices are greyed out.
 - JPEG 2000 pictures in PDFs, which some scanned documents are made of, are drawn: they were left blank.
 
 ## Mini 0.1.0-rc.8 (10 December 2026)

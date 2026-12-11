@@ -1,0 +1,80 @@
+/*
+As Search's (ContentView's announcement): 12px, the ink on the ground, 15px either side and 9px above and below,
+a capsule edged by a hairline, softly shadowed. It comes into focus where it stands and goes out of it, blurred and
+a little smaller, never rising from the edge. The room round the card is for its shadow.
+*/
+html,
+body {
+  margin: 0;
+  background: transparent;
+  overflow: hidden;
+  font: 12px -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  -webkit-user-select: none;
+  user-select: none;
+}
+:root {
+  --ground: #ffffff;
+  --ink: #171717;
+  --muted: #737373;
+  --hairline: #e5e5e5;
+  --shadow: rgba(0, 0, 0, 0.1);
+}
+:root.dark {
+  --ground: #1c1c1c;
+  --ink: #ededed;
+  --muted: #949494;
+  --hairline: #2e2e2e;
+  --shadow: rgba(0, 0, 0, 0.45);
+}
+body {
+  display: block;
+  width: max-content;
+  padding: 16px 28px 40px;
+}
+#card {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  max-width: var(--max, 520px);
+  padding: 9px 15px;
+  border: 1px solid var(--hairline);
+  border-radius: 999px;
+  background: var(--ground);
+  color: var(--ink);
+  line-height: 15px;
+  white-space: nowrap;
+  box-shadow: 0 6px 30px var(--shadow);
+  cursor: default;
+  opacity: 0;
+  filter: blur(8px);
+  transform: scale(0.9);
+  transition: opacity 0.24s ease, filter 0.24s ease, transform 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.05);
+}
+#card.shown {
+  opacity: 1;
+  filter: none;
+  transform: none;
+}
+#text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#action {
+  flex: none;
+  color: var(--muted);
+}
+#action:empty {
+  display: none;
+}
+#card.clickable:hover #action {
+  color: var(--ink);
+}
+@media (prefers-reduced-motion: reduce) {
+  #card {
+    filter: none;
+    transform: none;
+    transition: opacity 0.2s ease;
+  }
+}

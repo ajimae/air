@@ -547,6 +547,8 @@ const sidebar = {
         label: icon.name,
         type: 'checkbox',
         checked: icon.id === currentIcon,
+        // a private task keeps its own (the hat and glasses): none of these to choose
+        enabled: !current.private,
         icon: await sidebar.menuIcon(icon.id),
         click: function () {
           tasks.update(current.id, { icon: icon.id })

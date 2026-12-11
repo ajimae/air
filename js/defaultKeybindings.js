@@ -144,7 +144,8 @@ const defaultKeybindings = {
         webviews.callAsync(tabs.getSelected(), 'stop')
       }
 
-      tabEditor.hide()
+      // on an empty tab the field stays, at rest (js/navbar/tabEditor.js); anywhere else it goes
+      tabEditor.rest()
 
       if (modalMode.enabled() && modalMode.onDismiss) {
         modalMode.onDismiss()

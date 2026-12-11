@@ -19,9 +19,18 @@ const perCheck = 4
 let on = true
 let afterMinutes = 60
 
-// one of Mini's own pages, not standing for a website's (the PDF viewer and Reader View show one, and do sleep)
+/*
+One of Mini's own pages (Settings, History, Bookmarks, Downloads, What's New, a new tab): a mini:// page that isn't
+showing a website's address in its url= (the PDF viewer and Reader View do, and they sleep). Not getSourceURL: it
+turns mini://app/pages/settings/index.html into mini://settings, so a test against it never matched.
+*/
 function isOwnPage (url) {
-  return urlParser.isInternalURL(url) && urlParser.getSourceURL(url) === url
+  if (!urlParser.isInternalURL(url || '')) return false
+  try {
+    return !new URL(url).searchParams.get('url')
+  } catch (e) {
+    return true
+  }
 }
 
 function shownTabs () {

@@ -8,11 +8,12 @@ the "squircle" keyword, is far squarer (7.5px off). So each radius below is 1.25
 Browsers without corner-shape keep the round corners.
 */
 @supports (corner-shape: superellipse(1.4)) {
-  /* the address field and its suggestions (mod+L): 18px corners */
+  /* the address field and its suggestions (mod+L): 14px corners, as Search's (Omnibox.swift, cornerRadius 14) */
   #tab-editor,
-  #searchbar {
+  #searchbar,
+  #searchbar:has(.searchbar-item) {
     corner-shape: superellipse(1.4);
-    border-radius: 22.5px;
+    border-radius: 17.5px;
   }
   /* the address, always shown: 9px corners (8px across the top, where it's shorter) */
   .address-bar-field {
