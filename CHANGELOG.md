@@ -17,6 +17,8 @@ Search's. What Mini had at its first version is listed by area under **Mini 1.0*
 - Saved Passwords: on a Mac, showing a password asks for Touch ID or the Mac's password every time, also one
   hidden and shown again, and so does exporting them. A yes used to last a minute, and a Mac with no
   fingerprint set up wasn't asked at all.
+- Tabs take less memory: the rules that hide ads' empty boxes are grouped, the same ones as before. A page's
+  text, for history search, is read once the page is idle rather than while it's drawing.
 
 ### Fixed
 

@@ -65,27 +65,35 @@ function extractPageText (doc, win) {
   return text
 }
 
+// on screen (a page in the background waits until it's seen, as requestAnimationFrame does), then once the page
+// has nothing more pressing: a long page takes a while to read, and read while drawing a frame, it held it up
 function getPageData (cb) {
   requestAnimationFrame(function () {
-    var text = extractPageText(document, window)
+    requestIdleCallback(function () {
+      readPageData(cb)
+    }, { timeout: 1000 })
+  })
+}
 
-    // try to also extract text for same-origin iframes (such as the reader mode frame)
+function readPageData (cb) {
+  var text = extractPageText(document, window)
 
-    var frames = document.querySelectorAll('iframe')
+  // try to also extract text for same-origin iframes (such as the reader mode frame)
 
-    for (var x = 0; x < frames.length; x++) {
-      try {
-        text += '. ' + extractPageText(frames[x].contentDocument, frames[x].contentWindow)
-      } catch (e) {}
-    }
+  var frames = document.querySelectorAll('iframe')
 
-    // limit the amount of text that is collected
+  for (var x = 0; x < frames.length; x++) {
+    try {
+      text += '. ' + extractPageText(frames[x].contentDocument, frames[x].contentWindow)
+    } catch (e) {}
+  }
 
-    text = text.substring(0, 300000)
+  // limit the amount of text that is collected
 
-    cb({
-      extractedText: text
-    })
+  text = text.substring(0, 300000)
+
+  cb({
+    extractedText: text
   })
 }
 
