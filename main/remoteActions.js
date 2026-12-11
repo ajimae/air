@@ -91,7 +91,7 @@ function clearPartition (partition) {
 
 // a signed-out task is gone: nothing it was signed in to is kept
 ipc.handle('clearTaskStorage', function (e, partition) {
-  if (typeof partition !== 'string' || !/^persist:task-[0-9]+$/.test(partition)) {
+  if (typeof partition !== 'string' || !/^(persist:task-|private-task-)[0-9]+$/.test(partition)) {
     return
   }
   return clearPartition(partition)

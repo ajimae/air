@@ -116,6 +116,8 @@
     "newTaskSignedIn": "Signed in",
     "newTaskSignedOut": "Signed out",
     "taskSignedOut": "Signed out", // shown with a task that keeps its own cookies and sign-ins
+    "taskPrivate": "Private", // shown with a private task: nothing of it is kept
+    "privateTaskName": "Private", // a private window's task
     "newTaskDialogCreate": "Create",
     "newTaskDialogCancel": "Cancel",
     "ssSuggestionsOnStart": "Suggestions when the address bar opens",
@@ -396,6 +398,7 @@
     "ssKeysOther": "Other",
     "ssKey_quitMin": "Quit Mini",
     "ssKey_addWindow": "New window",
+    "ssKey_addPrivateWindow": "New private window",
     "ssKey_closeWindow": "Close window",
     "ssKey_toggleSidebar": "Show or hide the tabs",
     "ssKey_showMenu": "Open the menu",
@@ -502,6 +505,8 @@
     "appMenuNewPrivateTab": "New Private Tab",
     "appMenuNewTask": "New Task",
     "appMenuNewWindow": "New Window",
+    "appMenuNewPrivateWindow": "New Private Window",
+    "appMenuNewPrivateTask": "New Private Task",
     "appMenuSavePageAs": "Save Page As",
     "appMenuPrint": "Print",
     "appMenuEdit": "Edit",

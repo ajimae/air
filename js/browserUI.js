@@ -92,9 +92,12 @@ function destroyTask (id) {
     webviews.destroy(tab.id)
   })
 
-  // a signed-out task takes what it was signed in to with it
+  // a signed-out task takes what it was signed in to with it; a private one, what it kept meanwhile
   if (task.signedOut) {
     ipc.invoke('clearTaskStorage', webviews.taskPartition(id))
+  }
+  if (task.private) {
+    ipc.invoke('clearTaskStorage', webviews.privateTaskPartition(id))
   }
 
   tasks.destroy(id)
@@ -551,6 +554,8 @@ function openBookmarks (options = {}) {
 
 // the History page (pages/history)
 function openHistory (options = {}) {
+  // somewhere private: your history isn't shown (js/util/inPrivate.js)
+  if (require('util/inPrivate.js')()) return
   openPageOnce(isHistoryURL, 'mini://app/pages/history/index.html', options)
 }
 

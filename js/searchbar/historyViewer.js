@@ -14,6 +14,11 @@ module.exports = {
       icon: 'carbon:recently-viewed',
       isAction: false,
       showSuggestions: async function (text, input, event) {
+        // somewhere private: none of your history (js/util/inPrivate.js)
+        if (require('util/inPrivate.js')()) {
+          searchbarPlugins.reset('bangs')
+          return
+        }
         const results = await places.searchPlaces(text, { limit: Infinity })
 
         searchbarPlugins.reset('bangs')

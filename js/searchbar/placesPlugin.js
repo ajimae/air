@@ -33,6 +33,11 @@ async function showSearchbarPlaceResults (text, input, inputFlags, pluginName = 
     return
   }
 
+  // somewhere private: bookmarks only, none of your history (js/util/inPrivate.js)
+  if (require('util/inPrivate.js')()) {
+    results = pluginName === 'fullTextPlaces' ? [] : results.filter(result => result.isBookmarked)
+  }
+
   searchbarPlugins.reset(pluginName)
 
   results = results.slice(0, resultCount)

@@ -525,7 +525,7 @@ const sidebar = {
     const items = await Promise.all(tasks.inWindow().map(async function (task, index) {
       return {
         label: tasks.nameOf(task),
-        sublabel: task.signedOut ? l('taskSignedOut') : undefined,
+        sublabel: task.private ? (tasks.nameOf(task) === l('taskPrivate') ? undefined : l('taskPrivate')) : (task.signedOut ? l('taskSignedOut') : undefined),
         type: 'checkbox',
         checked: task.id === tasks.getSelected().id,
         icon: await sidebar.menuIcon(taskIcons.iconOf(task, tasks.getIndex(task.id))),
@@ -560,6 +560,13 @@ const sidebar = {
         click: function () {
           // as the menu bar's New Task does
           ipc.emit('addTask')
+        }
+      },
+      {
+        label: l('appMenuNewPrivateTask'),
+        icon: await sidebar.menuIcon('private'),
+        click: function () {
+          ipc.emit('addPrivateTask')
         }
       },
       {
@@ -606,7 +613,7 @@ const sidebar = {
   },
   // a task icon as a small picture for a native menu (macOS tints it to suit the menu)
   menuIcon: function (id) {
-    const icon = require('util/taskIcons.js').list.find(i => i.id === id)
+    const icon = require('util/taskIcons.js').get(id)
     return require('util/menuIcon.js')(icon.path)
   },
   renderTasks: function () {
@@ -629,9 +636,11 @@ const sidebar = {
     const index = tasks.getIndex(current.id)
     const name = tasks.nameOf(current)
     const tile = document.createElement('button')
-    tile.className = 'sidebar-task active task-menu-button'
+    // a private task's tile, inverted, so you can tell it from the others at a glance (css/tabBar.css)
+    tile.className = 'sidebar-task active task-menu-button' + (current.private ? ' private' : '')
     tile.tabIndex = -1
-    const label = current.signedOut ? name + ' · ' + l('taskSignedOut') : name
+    // "Private" once, not "Private · Private" (a private window's task is named so)
+    const label = current.private ? (name === l('taskPrivate') ? name : name + ' · ' + l('taskPrivate')) : (current.signedOut ? name + ' · ' + l('taskSignedOut') : name)
     tile.title = label
     tile.setAttribute('aria-label', label)
     tile.setAttribute('aria-haspopup', 'menu')

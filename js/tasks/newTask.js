@@ -36,6 +36,10 @@ async function startNewTask () {
 function initialize () {
   keybindings.defineShortcut('addTask', startNewTask)
   ipcRenderer.on('addTask', startNewTask) // the menu bar's New Task, and the task menu's
+  // New Private Task (the menu bar's, the task menu's): one in this window, at once, in front
+  ipcRenderer.on('addPrivateTask', function () {
+    browserUI.addTask({ private: true })
+  })
 
   // shift+mod+E: the task menu
   keybindings.defineShortcut('toggleTasks', function () {

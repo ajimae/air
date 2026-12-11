@@ -242,6 +242,10 @@ const webviews = {
   partitionForTab: function (tabId) {
     var task = tasks.getTaskContainingTab(tabId)
     var tabData = task && task.tabs.get(tabId)
+    // a private task's tabs share one, kept only in memory (no persist: name)
+    if (task && task.private) {
+      return webviews.privateTaskPartition(task.id)
+    }
     if (tabData && tabData.private === true) {
       return tabId.toString() // a number won't do as a partition name
     }
@@ -252,6 +256,9 @@ const webviews = {
   },
   taskPartition: function (taskId) {
     return 'persist:task-' + taskId
+  },
+  privateTaskPartition: function (taskId) {
+    return 'private-task-' + taskId
   },
   // the partition each tab's page was opened with
   viewPartitions: {},

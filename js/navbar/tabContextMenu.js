@@ -57,7 +57,7 @@ async function taskItems (tabId) {
     } catch (e) {}
     return {
       label: tasks.nameOf(task),
-      sublabel: task.signedOut ? l('taskSignedOut') : undefined,
+      sublabel: task.private ? (tasks.nameOf(task) === l('taskPrivate') ? undefined : l('taskPrivate')) : (task.signedOut ? l('taskSignedOut') : undefined),
       type: 'checkbox',
       checked: here && task.id === here.id,
       enabled: !(here && task.id === here.id),
@@ -77,6 +77,10 @@ async function taskItems (tabId) {
 function canSleep (tabId) {
   const tab = tabs.get(tabId)
   if (!tab || !tab.url || !webviews.hasViewForTab(tabId) || tabId === tabs.getSelected()) {
+    return false
+  }
+  // Mini's own pages (Settings, History...): nothing to save by it (js/tabSleep.js)
+  if (require('tabSleep.js').isOwnPage(tab.url)) {
     return false
   }
   const split = require('splitView.js').active()

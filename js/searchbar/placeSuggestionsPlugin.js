@@ -44,7 +44,8 @@ function initialize () {
     suggests: 'start',
     index: 1,
     trigger: function (text) {
-      return !text
+      // the places you go most: your history, so not while private (js/util/inPrivate.js)
+      return !text && !require('util/inPrivate.js')()
     },
     showResults: showPlaceSuggestions
   })

@@ -19,6 +19,7 @@ const modules = [
   'js/preload/passwordFill.js',
   'js/preload/translate.js',
   'js/preload/jsonViewer.js',
+  'js/preload/imageViewer.js',
 ]
 
 function buildPreload() {

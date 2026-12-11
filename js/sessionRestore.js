@@ -25,6 +25,9 @@ const sessionRestore = {
       saveTime: Date.now()
     }
 
+    // private tasks leave nothing behind
+    data.state.tasks = data.state.tasks.filter(task => !task.private)
+
     // save all tabs that aren't private
 
     for (var i = 0; i < data.state.tasks.length; i++) {
@@ -216,6 +219,10 @@ const sessionRestore = {
     } else {
       sessionRestore.syncWithWindow()
     }
+    // New Private Window (main/menu.js): a private task of its own, in front
+    if (Object.hasOwn(window.globalArgs, 'private-window')) {
+      browserUI.addTask({ private: true, name: l('privateTaskName'), icon: 'house' })
+    }
     // (a new window used to open on the list of tasks; there's no such list now)
   },
   initialize: function () {
@@ -239,6 +246,10 @@ const sessionRestore = {
       tasks.forEach(function (task) {
         if (task.owner !== windowId) {
           return
+        }
+        // a private task's cookies and sign-ins go with it
+        if (task.private) {
+          ipc.invoke('clearTaskStorage', require('webviews.js').privateTaskPartition(task.id))
         }
         if (task.home) {
           events.push(['task-updated', task.id, 'owner', null])

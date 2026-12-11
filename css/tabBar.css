@@ -412,6 +412,15 @@ body:not(.tabs-top) #sidebar-tasks {
 .sidebar-task.task-menu-button:active {
   background: var(--wash);
 }
+/* a private task's: its own icon, inverted, so it reads at a glance as not like the others */
+.sidebar-task.task-menu-button.private,
+.sidebar-task.task-menu-button.private:hover {
+  background: var(--ink);
+  color: var(--ground);
+}
+.sidebar-task.task-menu-button.private:hover {
+  opacity: 0.86;
+}
 
 /* the right edge: drag to resize, double-click for the default width */
 

@@ -80,7 +80,9 @@ function showResults (text) {
 
   const selectedId = tabs.getSelected()
   const found = []
-  tasks.inWindow().forEach(function (task) {
+  // somewhere private (js/util/inPrivate.js): this task's tabs only, none of the others'
+  const from = require('util/inPrivate.js')() ? [tasks.getSelected()] : tasks.inWindow()
+  from.forEach(function (task) {
     task.tabs.forEach(function (tab) {
       if (tab.url && tab.id !== selectedId && !urlParser.isInternalURL(tab.url)) {
         const s = score(tab, text)

@@ -432,6 +432,8 @@ function createWindowWithBounds (bounds, customArgs) {
         ...((windows.getAll().length === 0 ? ['--initial-window'] : [])),
         ...(windows.hasEverCreatedWindow ? [] : ['--launch-window']),
         ...(customArgs.initialTask ? ['--initial-task=' + customArgs.initialTask] : []),
+        // New Private Window: it opens on a private task of its own (js/sessionRestore.js)
+        ...(customArgs.privateWindow ? ['--private-window'] : []),
         // opened with something to open (a command line, a link): it goes in the last task, not a new one
         ...(customArgs.opening ? ['--opening'] : [])
       ]

@@ -12,6 +12,15 @@ Search's. What Mini had at its first version is listed by area under **Mini 1.0*
 
 ### Added
 
+- New Private Window (File menu, the Dock's menu, ⌥⇧⌘N): a window on a private task of its own, whose tabs are all
+  private and share one sign-in, kept only in memory. No history, nothing of it saved, and its cookies and sign-ins
+  are erased when it closes.
+- New Private Task (File menu, the task menu): a private task in the window you're in. A private task has its own
+  icon, a hat and glasses, on an inverted tile, so it's told apart at a glance.
+- In a private tab or task your history isn't shown: not in the address field (bookmarks still are), not with
+  !history, and the History page doesn't open. Nor are other tasks' open tabs offered there.
+- Mini's own pages (Settings, History, Bookmarks, Downloads, What's New, a new tab) are never put to sleep, and their
+  tab menu's Put to Sleep is off.
 - Open in Tiny Window, in a tab's menu, as Search's Open in Small Window: the page alone in a window of Mini's
   default size, a thin bar with the site and Open in Mini (⌘O), which puts it back in its tab, where it was. It moves live both ways, nothing
   loaded again. Closing the window closes the tab (Reopen Closed Tab brings it back); quitting puts it back in
@@ -29,6 +38,8 @@ Search's. What Mini had at its first version is listed by area under **Mini 1.0*
 - A new window's task has the house icon, rather than the briefcase.
 - Tasks keep to themselves: Settings, Bookmarks, History, Downloads or What's New asked for in a task opens there,
   not in another task that has it open, and an extension can't bring up another task's tab.
+- An image shown on its own (View Image, Open Image in New Tab) has a round close button at its top right, and
+  Escape: back to the page it came from, or the tab closes when there's nothing to go back to.
 
 ### Fixed
 

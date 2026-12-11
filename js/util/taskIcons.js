@@ -41,6 +41,8 @@ const drawings = require('util/iconDrawings.js')
 list.forEach(icon => { icon.path = drawings['task:' + icon.id] })
 
 const byId = Object.fromEntries(list.map(icon => [icon.id, icon]))
+// a private task's own, never one to choose: it tells private tasks from the rest at a glance
+byId.private = { id: 'private', name: 'Private', path: drawings['task:private'] }
 
 function svg (id) {
   const icon = byId[id] || byId.briefcase
@@ -49,6 +51,9 @@ function svg (id) {
 
 // the icon a task shows: its own, or a house for the first and a briefcase for the rest
 function iconOf (task, index) {
+  if (task && task.private) {
+    return 'private'
+  }
   if (task && byId[task.icon]) {
     return task.icon
   }
@@ -63,4 +68,9 @@ function freeIcon (taskList) {
   return free ? free.id : 'briefcase'
 }
 
-module.exports = { list, svg, iconOf, freeIcon }
+// any icon by its id, the private one included
+function get (id) {
+  return byId[id] || byId.briefcase
+}
+
+module.exports = { list, svg, iconOf, freeIcon, get }

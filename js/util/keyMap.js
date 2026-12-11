@@ -5,6 +5,7 @@ var defaultKeyMap = {
   duplicateTab: 'shift+mod+d',
   addTask: 'mod+n',
   addWindow: 'shift+mod+n',
+  addPrivateWindow: 'alt+shift+mod+n',
   toggleTasks: 'shift+mod+e',
   goBack: 'mod+left',
   goForward: 'mod+right',

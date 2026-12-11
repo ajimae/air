@@ -44,6 +44,9 @@ class TaskList {
       name: task.name || null,
       icon: task.icon || null, // one of js/util/taskIcons.js
       signedOut: task.signedOut || false, // its own cookies and sign-ins, not the ones the other tasks share
+      // a private task (a private window's): its tabs all private, one sign-in among them kept only in memory,
+      // nothing of it saved, its cookies erased as it closes (js/webviews.js, js/sessionRestore.js)
+      private: task.private || false,
       home: task.home || false, // the first task, "Mini", always there (js/browserUI.js, ensureHomeTask)
       tabs: new TabList(task.tabs, this),
       tabHistory: new TabStack(task.tabHistory),
