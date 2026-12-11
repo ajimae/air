@@ -183,13 +183,16 @@ const sessionRestore = {
       return
     }
 
-    // an empty task no window has, or a new one, in this window
+    // an empty task no window has, or a new one, in this window: with the house, unless it has an icon already
     var spare = tasks.spareTask()
     if (spare) {
+      if (!spare.icon) {
+        tasks.update(spare.id, { icon: 'house' })
+      }
       browserUI.switchToTask(spare.id)
       tabEditor.show(tasks.getSelected().tabs.getSelected())
     } else {
-      browserUI.addTask()
+      browserUI.addTask({ icon: 'house' })
     }
   },
   restore: function () {

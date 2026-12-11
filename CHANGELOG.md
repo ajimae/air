@@ -19,6 +19,7 @@ Search's. What Mini had at its first version is listed by area under **Mini 1.0*
   fingerprint set up wasn't asked at all.
 - Tabs take less memory: the rules that hide ads' empty boxes are grouped, the same ones as before. A page's
   text, for history search, is read once the page is idle rather than while it's drawing.
+- A new window's task has the house icon, rather than the briefcase.
 
 ### Fixed
 

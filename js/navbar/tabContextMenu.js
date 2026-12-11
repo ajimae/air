@@ -150,7 +150,7 @@ const tabContextMenu = {
         if (tasks.getSelected()) {
           index = tasks.getIndex(tasks.getSelected().id) + 1
         }
-        const newTask = tasks.get(tasks.add({}, index))
+        const newTask = tasks.get(tasks.add({ icon: 'house' }, index))
         newTask.tabs.add(detach(tabId))
         ipc.send('newWindow', { initialTask: newTask.id })
         browserUI.switchToTask(tasks.getSelected().id)

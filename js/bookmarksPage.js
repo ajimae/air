@@ -41,7 +41,7 @@ function openIn (how, url) {
   } else if (how === 'private') {
     browserUI.addTab(tabs.add({ url, private: true }), { enterEditMode: false })
   } else if (how === 'window') {
-    const task = tasks.get(tasks.add({}, tasks.getIndex(tasks.getSelected().id) + 1))
+    const task = tasks.get(tasks.add({ icon: 'house' }, tasks.getIndex(tasks.getSelected().id) + 1))
     task.tabs.add({ url })
     ipc.send('newWindow', { initialTask: task.id })
   } else if (how === 'split') {
