@@ -10,8 +10,10 @@ Nothing is read because a page with a login form loaded. Reading the file means 
 kept beside it in passwordIndex.json, no passwords in it, as Chrome keeps its sites and usernames: pages are
 offered their logins from that, and the password follows only once one is chosen.
 
-Showing a password, or filling one with Settings › Passwords › Ask before filling on, first asks for Touch
-ID (where the Mac has it): one yes holds a minute for that site, and ends when the Mac sleeps or locks.
+Showing a password, and exporting them, asks on a Mac every time, hidden and shown again included: Touch ID,
+or the Mac's own password (where there's no Touch ID, or none set up, the password alone). Filling one with
+Settings › Passwords › Ask before filling on asks for Touch ID (where the Mac has it): one yes holds a minute
+for that site, and ends when the Mac sleeps or locks.
 */
 const passwordIndexPath = path.join(userDataPath, 'passwordIndex.json')
 
@@ -46,6 +48,19 @@ const passwordProof = {
     for (const event of ['lock-screen', 'suspend', 'user-did-resign-active']) {
       try { electron.powerMonitor.on(event, spend) } catch (e) {}
     }
+  },
+  /*
+  true only once Touch ID or the Mac's password says so, now: no grace, and none given. Not behind
+  canPromptTouchID, which is false without a fingerprint set up (or with the lid shut): promptTouchID asks
+  for the Mac's password then. A second ask while one is up is a no, not a share of its answer. true off
+  the Mac, where there's nothing to ask with.
+  */
+  askAlways: async function (reason) {
+    const sp = electron.systemPreferences
+    if (process.platform !== 'darwin') return true
+    if (passwordProof.asking) return false
+    passwordProof.asking = sp.promptTouchID(reason).then(() => true, () => false).finally(() => { passwordProof.asking = null })
+    return passwordProof.asking
   },
   // true once Touch ID says so, or within a minute of the last yes for this site; true where there's no Touch ID
   ask: async function (site, reason) {
@@ -221,7 +236,8 @@ ipc.handle('credentialStoreHasLogin', function (event, account) {
   })
 })
 
-// Touch ID, for a site (or Saved Passwords), before a password is shown or filled
+// that it's you, before a password is shown or exported (always: asked every time) or filled (for a site)
 ipc.handle('credentialStoreProve', function (event, data) {
+  if (data && data.always) return passwordProof.askAlways(String(data.reason || ''))
   return passwordProof.ask(String(data && data.site || ''), String(data && data.reason || ''))
 })

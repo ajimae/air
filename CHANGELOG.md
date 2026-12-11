@@ -14,6 +14,9 @@ Search's. What Mini had at its first version is listed by area under **Mini 1.0*
 
 - The Mac disk image is about a quarter smaller to download (LZMA), and every package leaves out files Mini
   never used: the bundler's cache, the README's pictures and a second copy of PDF.js's image decoders.
+- Saved Passwords: on a Mac, showing a password asks for Touch ID or the Mac's password every time, also one
+  hidden and shown again, and so does exporting them. A yes used to last a minute, and a Mac with no
+  fingerprint set up wasn't asked at all.
 
 ### Fixed
 
