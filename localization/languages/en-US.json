@@ -564,6 +564,10 @@
     "appMenuBringToFront": "Bring All to Front",
     /* Tab menu */
     "tabMenuNewWindow": "Move to New Window",
+    "tabMenuSmallWindow": "Open in Tiny Window",
+    "smallWindowReturn": "Open in Mini", // a small window's button: the page back to its tab in Mini's window
+    "smallWindowOpenLink": "Open Link in Mini",
+    "smallWindowNotSecure": "Not secure — %s", // %s is the site
     /* the tab's menu, as Search's (js/navbar/tabContextMenu.js) */
     "tabMenuMoveToTask": "Move to Task",
     "siteMenuSecureDetail": "Your information (for example, passwords or credit card numbers) is private when it is sent to this site.",

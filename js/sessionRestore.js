@@ -38,6 +38,7 @@ const sessionRestore = {
       for (var i = 0; i < data.state.tasks.length; i++) {
         if (tasks.get(data.state.tasks[i].id).selectedInWindow) { //need to re-fetch the task because temporary properties have been removed
           data.state.tasks[i].tabs = []
+          data.state.tasks[i].small = []
         }
       }
     }
@@ -106,6 +107,19 @@ const sessionRestore = {
           if (page) restoredPages.add(page)
           return true
         })
+        /*
+        Its tabs that were in small windows (js/smallWindow.js) back in its row, where they were: Mini quit, or
+        stopped, with them open. Not one still open in a small window now (Mini's windows all closed meanwhile,
+        on the Mac, and one opened again).
+        */
+        var stillSmall = task.small && task.small.length ? ipc.sendSync('smallWindowsOpen') || [] : []
+        ;(task.small || []).slice().sort((a, b) => (a.smallIndex || 0) - (b.smallIndex || 0)).forEach(function (kept) {
+          if (stillSmall.includes(kept.id) || task.tabs.some(tab => tab.id === kept.id)) return
+          var back = Object.assign({}, kept, { selected: false })
+          delete back.smallIndex
+          task.tabs.splice(Math.min(Number.isInteger(kept.smallIndex) ? kept.smallIndex : task.tabs.length, task.tabs.length), 0, back)
+        })
+        task.small = (task.small || []).filter(kept => stillSmall.includes(kept.id))
         // the tab it was on, if that was one of them: its last tab instead
         if (task.tabs.length > 0 && !task.tabs.some(tab => tab.selected)) {
           task.tabs[task.tabs.length - 1].selected = true

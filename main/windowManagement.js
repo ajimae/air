@@ -111,7 +111,7 @@ const windows = {
       windows.removeWindow(window)
 
       // Quit on last window closed (ignoring secondary and hidden windows)
-      if (windows.openWindows.length === 0 && process.platform !== 'darwin') {
+      if (windows.openWindows.length === 0 && process.platform !== 'darwin' && miniSmallWindow.open.length === 0) {
         app.quit()
       }
     })

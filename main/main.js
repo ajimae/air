@@ -206,6 +206,10 @@ function sendIPCToWindow (window, action, data) {
     console.warn('ignoring message ' + action + ' sent to destroyed window')
     return
   }
+  // a small window in front (main/miniSmallWindow.js): the page's commands are its page's, the rest Mini's window's
+  if (window && miniSmallWindow.ofWindow(window) && miniSmallWindow.menuAction(window, action)) {
+    return
+  }
 
   if (window && getWindowWebContents(window).isLoadingMainFrame()) {
     // immediately after a did-finish-load event, isLoading can still be true,

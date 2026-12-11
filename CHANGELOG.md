@@ -10,6 +10,13 @@ Search's. What Mini had at its first version is listed by area under **Mini 1.0*
 
 ## Unreleased
 
+### Added
+
+- Open in Tiny Window, in a tab's menu, as Search's Open in Small Window: the page alone in a window of Mini's
+  default size, a thin bar with the site and Open in Mini (⌘O), which puts it back in its tab, where it was. It moves live both ways, nothing
+  loaded again. Closing the window closes the tab (Reopen Closed Tab brings it back); quitting puts it back in
+  its row.
+
 ### Changed
 
 - The Mac disk image is about a quarter smaller to download (LZMA), and every package leaves out files Mini

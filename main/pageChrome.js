@@ -29,7 +29,8 @@ const pageChrome = {
     return nativeTheme.shouldUseDarkColors ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.1)'
   },
   maskCSS: function (view) {
-    if (!pageChrome.cornerRadius) return null
+    // a page in a small window isn't a card (main/miniSmallWindow.js)
+    if (!pageChrome.cornerRadius || view.small) return null
     // in the page's own pixels: its zoom scales them, so they're scaled back
     let zoom = 1
     try { zoom = view.webContents.getZoomFactor() || 1 } catch (e) {}

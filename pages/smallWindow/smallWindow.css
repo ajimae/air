@@ -1,0 +1,89 @@
+/* a small window's bar: the frame's grey, the site in the muted grey, a quiet pill (Mini's neutrals, css/base.css) */
+:root {
+  --frame: #f4f4f4;
+  --ink: #171717;
+  --muted: #737373;
+  --hairline: #e5e5e5;
+  /* Search's pill (Settings.swift, Pill; its Palette in Design.swift): the page's white, a hairline, the hover grey */
+  --pill: #ffffff;
+  --pill-hover: #f6f6f6;
+  --pill-edge: #e8e8e8;
+}
+:root.dark {
+  --frame: #131313;
+  --ink: #ededed;
+  --muted: #949494;
+  --hairline: #2e2e2e;
+  --pill: #1c1c1c;
+  --pill-hover: #262626;
+  --pill-edge: #333333;
+}
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--frame);
+  font-family: -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", sans-serif;
+  -webkit-user-select: none;
+  user-select: none;
+}
+body {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 7px 0 10px;
+  box-sizing: border-box;
+  border-bottom: 1px solid var(--hairline);
+  /* the whole bar moves the window, but its button */
+  -webkit-app-region: drag;
+  cursor: default;
+}
+/* room for the window's own buttons on the Mac, which sit on the bar */
+#lights {
+  flex: none;
+  width: 0;
+}
+body.mac #lights {
+  width: 64px;
+}
+#site {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  /* a long name loses its start, not the site it ends with */
+  direction: rtl;
+  text-overflow: ellipsis;
+}
+#site bdi {
+  direction: ltr;
+}
+/* as Search's Pill: 11.5px, 10px either side and 5px above and below, a capsule outlined by a hairline */
+#keep {
+  flex: none;
+  -webkit-app-region: no-drag;
+  box-sizing: border-box;
+  padding: 5px 10px;
+  border: 1px solid var(--pill-edge);
+  border-radius: 999px;
+  background: var(--pill);
+  color: var(--ink);
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 400;
+  line-height: 14px;
+  cursor: default;
+  transition: background-color 0.15s ease;
+}
+#keep:hover {
+  background: var(--pill-hover);
+}
+#keep:focus-visible {
+  outline: 2px solid var(--muted);
+  outline-offset: 1px;
+}

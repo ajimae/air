@@ -52,7 +52,9 @@ class TaskList {
       selectedInWindow: task.selectedInWindow || null,
       owner: task.owner || windowId,
       // pages shown side by side (js/splitView.js): [{ id, tabs: [tab ids], sizes: [shares], focused }]
-      splits: task.splits || []
+      splits: task.splits || [],
+      // its tabs in small windows (js/smallWindow.js): each one's saved state, and where it was in the row
+      small: task.small || []
     }
 
     if (index) {

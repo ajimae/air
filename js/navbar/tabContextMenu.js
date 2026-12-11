@@ -1,7 +1,7 @@
 /*
 A tab's menu, a right-click on it, as Search's (TabBar.swift):
 
-  Move to Task ›, Open in Split View, Move to New Window
+  Move to Task ›, Open in Split View, Move to New Window, Open in Tiny Window
   Duplicate, Site Information…, Copy Address, Share…, Reader View, Reload, Mute Tab, Put to Sleep
   Close Tab, Close Other Tabs, Close Tabs to the Left, Close Tabs to the Right, Reopen Closed Tab
 
@@ -155,6 +155,12 @@ const tabContextMenu = {
         ipc.send('newWindow', { initialTask: newTask.id })
         browserUI.switchToTask(tasks.getSelected().id)
       }
+    })
+    // the page alone in a small window, back here with Open in Mini (js/smallWindow.js)
+    moving.push({
+      label: l('tabMenuSmallWindow'),
+      enabled: require('smallWindow.js').can(tabId),
+      click: () => require('smallWindow.js').open(tabId)
     })
 
     const page = [
