@@ -8,6 +8,17 @@ gets its line when it's merged. When a version ships, the section takes its numb
 Mini is built on [Min](https://github.com/minbrowser/min); much of its design and behaviour follows
 Search's. What Mini had at its first version is listed by area under **Mini 1.0** below.
 
+## Unreleased
+
+### Changed
+
+- The Mac disk image is about a quarter smaller to download (LZMA), and every package leaves out files Mini
+  never used: the bundler's cache, the README's pictures and a second copy of PDF.js's image decoders.
+
+### Fixed
+
+- JPEG 2000 pictures in PDFs, which some scanned documents are made of, are drawn: they were left blank.
+
 ## Mini 0.1.0-rc.8 (10 December 2026)
 
 ### Highlights

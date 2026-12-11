@@ -117,7 +117,8 @@ function makeDmg (packagePath) {
   }
 
   fs.rmSync(dmgPath, { force: true })
-  execSync('hdiutil convert ' + q(writable) + ' -format UDZO -imagekey zlib-level=9 -o ' + q(dmgPath), { stdio: 'inherit' })
+  // ULMO: LZMA, about a quarter smaller than zlib's UDZO. macOS 10.15 and later open it; Mini needs 13
+  execSync('hdiutil convert ' + q(writable) + ' -format ULMO -o ' + q(dmgPath), { stdio: 'inherit' })
   fs.rmSync(work, { recursive: true, force: true })
   console.log('made ' + dmgPath)
 }

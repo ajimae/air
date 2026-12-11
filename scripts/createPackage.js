@@ -90,6 +90,11 @@ module.exports = function (platform, extraOptions) {
       '!**/._*',
       '!**/icons/source',
       '!dist/app',
+      // the bundler's cache between builds (scripts/browserifyCache.js), and the README's pictures
+      '!dist/.browserify-cache.json',
+      '!screenshots',
+      // this folder's own: settings for its tools, and notes git ignores, which a build made here would carry
+      '!{.claude,.npmrc,.nvmrc,.prettierignore,scratch.txt}',
       // this is copied during the build
       '!**/icons/icon.icns',
       // localization files are compiled and copied to dist
@@ -101,6 +106,8 @@ module.exports = function (platform, extraOptions) {
       '!**/node_modules/@types/',
       '!**/node_modules/pdfjs-dist/legacy',
       '!**/node_modules/pdfjs-dist/lib',
+      // a build of its own, for decoding pictures outside a PDF: pages/pdfViewer uses build and web
+      '!**/node_modules/pdfjs-dist/image_decoders',
       '!**/node_modules/*/{test,__tests__,tests,powered-test,example,examples}'
     ],
     linux: {
@@ -164,6 +171,7 @@ module.exports = function (platform, extraOptions) {
       }
     ],
     asar: false,
+    // Chromium's languages all stay (no electronLanguages): without the system's own, pages are told English
     // castLabs' Electron (Widevine; package.json) comes from their releases, not Electron's
     electronDownload: { mirror: 'https://github.com/castlabs/electron-releases/releases/download/' },
     afterPack: afterPack,
