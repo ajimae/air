@@ -91,10 +91,9 @@ const sessionRestore = {
 
       // add the saved tasks
 
-      // Mini's own pages, one tab each (js/browserUI.js): any second one saved before isn't brought back
-      var restoredPages = new Set()
-
       data.state.tasks.forEach(function (task) {
+        // Mini's own pages, one tab each in a task (js/browserUI.js): any second one saved before isn't brought back
+        var restoredPages = new Set()
         // internal pages saved under the legacy min:// scheme come back under mini://
         task.tabs.forEach(function (tab) {
           if (tab.url && tab.url.startsWith('min://')) {

@@ -466,9 +466,10 @@ function isDownloadsURL (url) {
 }
 
 /*
-Mini's own pages kept to one tab each, in a window: Settings, Bookmarks, History, Downloads, What's New. However
-a tab is asked for one that's open (its button or key, its address typed in, a link, Duplicate Tab, a closed
-tab reopened), the open one is gone to instead (addTab, openPageOnce). Not the new tab page, the error page,
+Mini's own pages kept to one tab each, in a task: Settings, Bookmarks, History, Downloads, What's New. However
+a tab is asked for one that's open in this task (its button or key, its address typed in, a link, Duplicate Tab,
+a closed tab reopened), the open one is gone to instead (addTab, openPageOnce). A task keeps to itself: one
+open in another task stays there, and the page opens in this one. Not the new tab page, the error page,
 the PDF viewer or Reader View: each of those is one per page it shows.
 */
 const singlePages = ['settings', 'bookmarks', 'history', 'downloads', 'whatsnew']
@@ -489,15 +490,10 @@ function isSinglePage (url) {
 }
 
 // exceptId: a tab just made for it, not counted as the open one
+// the page open in this task, if it is (never another task's: they keep to themselves)
 function findPageTab (isPage, exceptId) {
-  var matches = tab => tab.id !== exceptId && isPage(tab.url)
-  // in this task first, then in any other
-  var here = tabs.get().find(matches)
-  if (here) {
-    return { task: tasks.getSelected(), tab: here }
-  }
-  var task = tasks.find(task => task.tabs.get().some(matches))
-  return task ? { task: task, tab: task.tabs.get().find(matches) } : null
+  var here = tabs.get().find(tab => tab.id !== exceptId && isPage(tab.url))
+  return here ? { task: tasks.getSelected(), tab: here } : null
 }
 
 /*
@@ -514,13 +510,6 @@ function openPageOnce (isPage, pageURL, options = {}, goTo = function () {}) {
   var from = options.inTab ? tasks.getTaskContainingTab(options.inTab) : null
   if (existing && existing.tab.id !== options.inTab) {
     var leftBehind = from && from.tabs.get(options.inTab)
-    if (existing.task.id !== tasks.getSelected().id) {
-      // in another task (a blank tab left here is reused by the next new tab)
-      switchToTask(existing.task.id)
-      switchToTab(existing.tab.id)
-      goTo(existing.tab.id)
-      return
-    }
     switchToTab(existing.tab.id)
     goTo(existing.tab.id)
     // the blank tab it was asked from, in this task, isn't needed now

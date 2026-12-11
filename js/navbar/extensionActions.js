@@ -314,14 +314,12 @@ function initialize () {
   ipcRenderer.on('extensionsChanged', (e, list) => update(list))
   ipcRenderer.invoke('miniExtensionsBar', 'list').then(update, () => {})
 
-  // an extension showing one of Mini's tabs (chrome.tabs.update, active)
+  // an extension showing one of Mini's tabs (chrome.tabs.update, active): one in this task only, as tasks keep
+  // to themselves (another task's isn't brought up)
   ipcRenderer.on('extensionSelectTab', function (e, tabId) {
     const task = tasks.getTaskContainingTab(tabId)
     // already the tab on screen: nothing to do (and nothing to set off again)
-    if (!task || (task.id === tasks.getSelected().id && tabs.getSelected() === tabId)) return
-    if (task.id !== tasks.getSelected().id) {
-      browserUI.switchToTask(task.id)
-    }
+    if (!task || task.id !== tasks.getSelected().id || tabs.getSelected() === tabId) return
     browserUI.switchToTab(tabId)
   })
   // and closing one (chrome.tabs.remove)
