@@ -37,6 +37,7 @@ function buildAppMenu (options = {}) {
       }
     },
     {
+      id: 'newTask',
       label: l('appMenuNewTask'),
       accelerator: getFormattedKeyMapEntry('addTask'),
       click: function (item, window, event) {
@@ -584,9 +585,18 @@ function updateMenuItem () {
   }
 }
 
+// File > New Task: greyed out while a private window is in front, whose tasks are all private (New Private Task)
+function updateNewTaskItem (win = windows.getCurrent()) {
+  const item = typeof mainMenu !== 'undefined' && mainMenu && mainMenu.getMenuItemById('newTask')
+  if (!item) return
+  const state = win && !win.isDestroyed() && windows.openWindows.some(w => w.win === win) ? windows.getState(win) : null
+  item.enabled = !(state && state.privateWindow)
+}
+
 // the menu bar again, with the item as it now stands
 function refreshUpdateMenu () {
   if (typeof mainMenu === 'undefined' || !mainMenu || process.platform !== 'darwin') return
   mainMenu = buildAppMenu()
   Menu.setApplicationMenu(mainMenu)
+  updateNewTaskItem()
 }

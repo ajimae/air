@@ -12,7 +12,15 @@ var searchbar = require('searchbar/searchbar.js')
 
 // taskData: what the task starts with (name, icon, signedOut), set before its first tab is opened, so
 // a signed-out task's first page already keeps its own cookies
+// New Private Window's: every task made in it is private, so none of it is kept (js/sessionRestore.js)
+function inPrivateWindow () {
+  return Object.hasOwn(window.globalArgs, 'private-window')
+}
+
 function addTask (taskData = {}) {
+  if (inPrivateWindow()) {
+    taskData = Object.assign({}, taskData, { private: true })
+  }
   // insert after current task
   let index
   if (tasks.getSelected()) {
@@ -110,10 +118,11 @@ function destroyTab (id, remember = true) {
   webviews.destroy(id) // remove the webview
 }
 
-// a task's pages: its tabs with something open in them (a blank tab is nothing to lose)
+// a task's pages: its tabs with something open in them (a blank tab is nothing to lose, nor the new tab page a
+// private tab opens on: closing a private task of only that asked, as if a page would be lost)
 function openPagesIn (taskId) {
   var task = tasks.get(taskId)
-  return task ? task.tabs.get().filter(tab => !!tab.url) : []
+  return task ? task.tabs.get().filter(tab => !!tab.url && urlParser.getSourceURL(tab.url) !== 'mini://newtab' && tab.url !== urlParser.parse('mini://newtab')) : []
 }
 
 // how many pages are open in this window, every task's (main/windowManagement.js asks before closing it)
@@ -134,9 +143,12 @@ function confirmCloseTask (taskId) {
     return Promise.resolve(true)
   }
   var name = tasks.nameOf(task)
-  var detail = task.signedOut
-    ? l(count === 1 ? 'closeTaskDetailSignedOutOne' : 'closeTaskDetailSignedOut')
-    : l(count === 1 ? 'closeTaskDetailOne' : 'closeTaskDetail')
+  // a private task kept no history: what goes is all there was of it
+  var detail = task.private
+    ? l(count === 1 ? 'closeTaskDetailPrivateOne' : 'closeTaskDetailPrivate')
+    : task.signedOut
+      ? l(count === 1 ? 'closeTaskDetailSignedOutOne' : 'closeTaskDetailSignedOut')
+      : l(count === 1 ? 'closeTaskDetailOne' : 'closeTaskDetail')
   return ipc.invoke('miniDialog', {
     title: l('closeTaskConfirm').replace('%s', name),
     detail: detail.replace('%n', count),
@@ -155,11 +167,14 @@ function closeAllTasks () {
   var count = tasks.inWindow().length
   var pages = 0
   var signedOut = false
+  var allPrivate = true
   tasks.inWindow().forEach(function (task) {
     pages += openPagesIn(task.id).length
     signedOut = signedOut || !!task.signedOut
+    allPrivate = allPrivate && !!task.private
   })
-  var detail = l(signedOut ? 'closeAllTasksDetailSignedOut' : 'closeAllTasksDetail')
+  // a private window's: none of them kept any history
+  var detail = l(allPrivate ? 'closeAllTasksDetailPrivate' : signedOut ? 'closeAllTasksDetailSignedOut' : 'closeAllTasksDetail')
   return ipc.invoke('miniDialog', {
     title: l(count === 1 ? 'closeAllTasksConfirmOne' : 'closeAllTasksConfirm').replace('%n', count),
     detail: detail.replace('%n', pages),
@@ -639,6 +654,7 @@ module.exports = {
   openDownloads,
   isDownloadsURL,
   addTask,
+  inPrivateWindow,
   addTab,
   addBlankTab,
   destroyTask,

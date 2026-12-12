@@ -158,7 +158,8 @@ const sessionRestore = {
         if (lastTask && lastTask.tabs.isEmpty() && !lastTask.name) {
           browserUI.switchToTask(lastTask.id)
           tabEditor.show(lastTask.tabs.getSelected())
-        } else {
+        } else if (!browserUI.inPrivateWindow()) {
+          // (the first window a private one: it makes its private task itself, in restore)
           browserUI.addTask()
         }
       }
@@ -229,9 +230,18 @@ const sessionRestore = {
     } else {
       sessionRestore.syncWithWindow()
     }
-    // the first window being a private one (on the Mac, every window closed and New Private Window chosen): the
-    // session comes back in it as ever, and its private task is in front
+    /*
+    The first window being a private one (on the Mac, every window closed and New Private Window chosen): the
+    session is read and kept as ever, but none of it is this window's. It waits, owned by no window, for the next
+    ordinary one (tabState/task.js, inWindow), and the private window has its private task alone: an ordinary
+    task in it, browsed in by mistake, would be kept.
+    */
     if (Object.hasOwn(window.globalArgs, 'initial-window') && Object.hasOwn(window.globalArgs, 'private-window')) {
+      tasks.forEach(function (task) {
+        if (task.owner) {
+          tasks.update(task.id, { owner: null })
+        }
+      })
       sessionRestore.addPrivateWindowTask()
     }
     // (a new window used to open on the list of tasks; there's no such list now)

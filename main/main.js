@@ -529,6 +529,7 @@ function createWindowWithBounds (bounds, customArgs) {
   
   newWin.on('focus', function () {
     sendIPCToWindow(newWin, 'focus')
+    updateNewTaskItem(newWin)
   })
 
   newWin.on('blur', function () {
@@ -594,6 +595,8 @@ function createWindowWithBounds (bounds, customArgs) {
   })
 
   windows.addWindow(newWin)
+  // a private window's tasks are all private: the menu bar's New Task greyed out while it's in front (main/menu.js)
+  windows.getState(newWin).privateWindow = !!customArgs.privateWindow
 
   return newWin
 }
@@ -712,8 +715,11 @@ ipc.on('isSessionSaver', function (e) {
   e.returnValue = windows.isSessionSaver(e.sender)
 })
 
-ipc.on('focusMainWebContents', function () {
-  getWindowWebContents(windows.getCurrent()).focus()
+// the keys to the browser of the window that asked (a new window wasn't always yet the one in front)
+ipc.on('focusMainWebContents', function (e) {
+  const asking = windows.windowFromContents(e.sender)
+  const contents = asking ? getWindowWebContents(asking.win) : getWindowWebContents(windows.getCurrent())
+  if (contents && !contents.isDestroyed()) contents.focus()
 })
 
 ipc.on('showSecondaryMenu', function (event, data) {

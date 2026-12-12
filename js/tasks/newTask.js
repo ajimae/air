@@ -21,6 +21,11 @@ async function startNewTask () {
   if (modalMode.enabled() || newTaskInline.isOpen()) {
     return
   }
+  // in a private window, a private task, at once (File > New Task and the task menu's are greyed out there)
+  if (browserUI.inPrivateWindow()) {
+    browserUI.addTask({ private: true })
+    return
+  }
   tabEditor.hide()
   // folded away: the tabs come out first, to make it in
   const sidebar = require('sidebar.js')

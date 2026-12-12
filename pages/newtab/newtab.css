@@ -1,0 +1,10 @@
+/* the ground of an empty tab (css/base.css, --ground), in light mode and dark */
+html {
+  background: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  html {
+    background: #1c1c1c;
+  }
+}

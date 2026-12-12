@@ -555,6 +555,16 @@ splitControlsCheckbox.addEventListener('change', function () {
   })
 })
 
+/* site icons in private tabs (js/navbar/tabFavicon.js): off unless turned on, the site's letter instead */
+
+var privateFaviconsCheckbox = document.getElementById('checkbox-private-favicons')
+settings.get('privateFavicons', function (value) {
+  privateFaviconsCheckbox.checked = value === true
+})
+privateFaviconsCheckbox.addEventListener('change', function () {
+  settings.set('privateFavicons', this.checked)
+})
+
 /* always show the address bar (js/navbar/addressBar.js): applies at once */
 
 var alwaysShowAddressBarCheckbox = document.getElementById('checkbox-always-show-address-bar')

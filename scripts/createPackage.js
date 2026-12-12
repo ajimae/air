@@ -55,6 +55,12 @@ module.exports = function (platform, extraOptions) {
       `${executableName}${ext}`
     )
 
+    // the package's copies of the built scripts, without comments and whitespace (scripts/stripPackage.js): first,
+    // before anything signs the package
+    require('./stripPackage.js')(context.electronPlatformName === 'darwin'
+      ? path.join(context.appOutDir, context.packager.appInfo.productFilename + '.app', 'Contents', 'Resources', 'app')
+      : path.join(context.appOutDir, 'resources', 'app'))
+
     /*
     Netflix plays only in a Mac or Windows app VMP-signed by castLabs' EVS (free: pip install castlabs-evs, then
     python3 -m castlabs_evs.account signup / reauth). EVS signs only Electron as castLabs built it: with this
@@ -108,6 +114,27 @@ module.exports = function (platform, extraOptions) {
       '!**/node_modules/pdfjs-dist/lib',
       // a build of its own, for decoding pictures outside a PDF: pages/pdfViewer uses build and web
       '!**/node_modules/pdfjs-dist/image_decoders',
+      /*
+      Of pdf.js, pages/pdfViewer loads build/pdf.min.mjs, build/pdf.worker.mjs, web/pdf_viewer.mjs and the character
+      maps (cmaps, cMapUrl), and nothing else: not the other builds of them, not the sandbox (a PDF's own scripts,
+      which the viewer doesn't run), not the standard fonts (only fetched when standardFontDataUrl is given, and it
+      isn't: the system's are used), not the viewer's stylesheet and its pictures (viewer.css is its own) or type
+      declarations
+      */
+      '!**/node_modules/pdfjs-dist/build/pdf.mjs',
+      '!**/node_modules/pdfjs-dist/build/pdf.worker.min.mjs',
+      '!**/node_modules/pdfjs-dist/build/pdf.sandbox*.mjs',
+      '!**/node_modules/pdfjs-dist/standard_fonts',
+      '!**/node_modules/pdfjs-dist/web/{images,pdf_viewer.css,*.d.mts}',
+      '!**/node_modules/pdfjs-dist/webpack.mjs',
+      // read from this folder as the Windows build makes its installer and exe (scripts/buildWindows.js), not by Mini
+      '!icons/windows-installer.gif',
+      '!icons/icon256.ico',
+      // unused: a helper nothing loads, Readability's quick check (reader/ uses Readability.js), the filter list
+      // updater (bun run updateFilters)
+      '!ext/textColor',
+      '!ext/readability-master/Readability-readerable.js',
+      '!ext/filterLists/updateEasylist.js',
       '!**/node_modules/*/{test,__tests__,tests,powered-test,example,examples}'
     ],
     linux: {
