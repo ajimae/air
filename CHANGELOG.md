@@ -30,6 +30,8 @@ Search's. What Mini had at its first version is listed by area under **Mini 1.0*
 
 ### Changed
 
+- Mini has a new icon, light and dark: a fox's head, in place of the horned mark, in the Dock, the
+  installers and About.
 - The Mac disk image is about a quarter smaller to download (LZMA), and every package leaves out files Mini
   never used: the bundler's cache, the README's pictures and a second copy of PDF.js's image decoders.
 - Saved Passwords: on a Mac, showing a password asks for Touch ID or the Mac's password every time, also one
@@ -57,6 +59,11 @@ Search's. What Mini had at its first version is listed by area under **Mini 1.0*
 - Folded tabs down the side come out after the pointer rests at the edge for a quarter of a second, as across the
   top, and not for a pointer only passing over it.
 - JPEG 2000 pictures in PDFs, which some scanned documents are made of, are drawn: they were left blank.
+- A private window holds its private task alone: it also had an ordinary empty task, where you could browse
+  without being private.
+- A download from a Tiny Window says so in that window, not on Mini's main window behind it.
+- A page closed or gone elsewhere while Mini was still at work on it no longer leaves a "Render frame was
+  disposed" warning in the console.
 
 ## Mini 0.1.0-rc.8 (10 December 2026)
 
