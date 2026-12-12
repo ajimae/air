@@ -6,14 +6,12 @@
       "name": "air",
       "dependencies": {
         "@browsermt/bergamot-translator": "^0.4.9",
-        "@electron/fuses": "^2.1.3",
         "chokidar": "^3.6.0",
         "dexie": "^3.0.3",
         "electron-chrome-extensions": "^4.10.0",
         "electron-chrome-web-store": "^0.13.0",
         "electron-squirrel-startup": "^1.0.0",
         "ipaddr.js": "^2.5.0",
-        "node-abi": "^3.8.0",
         "papaparse": "^5.5.1",
         "pdfjs-dist": "4.2.67",
         "punycode": "^2.3.1",
@@ -23,6 +21,7 @@
         "write-file-atomic": "^6.0.0",
       },
       "devDependencies": {
+        "@electron/fuses": "^2.1.3",
         "archiver": "^4.0.1",
         "browserify": "^16.5.1",
         "concurrently": "^5.2.0",
