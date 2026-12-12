@@ -55,6 +55,12 @@ module.exports = function (platform, extraOptions) {
       `${executableName}${ext}`
     )
 
+    // the package's copies of the built scripts, without comments and whitespace (scripts/stripPackage.js): first,
+    // before anything signs the package
+    require('./stripPackage.js')(context.electronPlatformName === 'darwin'
+      ? path.join(context.appOutDir, context.packager.appInfo.productFilename + '.app', 'Contents', 'Resources', 'app')
+      : path.join(context.appOutDir, 'resources', 'app'))
+
     /*
     Netflix plays only in a Mac or Windows app VMP-signed by castLabs' EVS (free: pip install castlabs-evs, then
     python3 -m castlabs_evs.account signup / reauth). EVS signs only Electron as castLabs built it: with this
