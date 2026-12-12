@@ -52,7 +52,7 @@ body.shown #scrim {
   position: relative;
   box-sizing: border-box;
   /* wide enough that what it says takes two lines, three when it's longer, not four or five */
-  width: 380px;
+  width: 340px;
   max-width: calc(100vw - 32px);
   padding: 20px 14px 14px;
   border-radius: 22px;
