@@ -108,7 +108,15 @@ ipcRenderer.on('miniDialogShow', function (e, data) {
   card.style.width = ''
   const labels = Array.from(buttons.querySelectorAll('.button'))
   if (labels.length && !notice) {
-    const widest = Math.max.apply(null, labels.map(b => b.scrollWidth))
+    // each label's own width, measured as text: a label cut short with "…" reports only the room it was given
+    // (scrollWidth), so a long one was never seen as too long
+    const measure = document.createElement('canvas').getContext('2d')
+    const natural = function (b) {
+      const style = getComputedStyle(b)
+      measure.font = style.fontWeight + ' ' + style.fontSize + ' ' + style.fontFamily
+      return Math.ceil(measure.measureText(b.textContent).width + parseFloat(style.paddingLeft) + parseFloat(style.paddingRight) + 16)
+    }
+    const widest = Math.max.apply(null, labels.map(natural))
     const pad = card.offsetWidth - buttons.clientWidth
     const gap = parseFloat(getComputedStyle(buttons).columnGap) || 0
     const wanted = Math.ceil(widest * labels.length + gap * (labels.length - 1) + pad)

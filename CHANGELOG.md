@@ -45,11 +45,17 @@ Search's. What Mini had at its first version is listed by area under **Mini 1.0*
 
 ### Fixed
 
+- A dialog with a long button (Reset and Restart) widens to show its words in full, rather than cutting them short.
 - On an empty tab, a click outside the address field or Esc no longer makes the whole window blink: the field stays,
   muted, and comes back when it's clicked or typed in. In a private tab or task it no longer goes away for good.
 - The glass tab down the side has one sharp edge, as Search's, not what looked like a double line.
 - The address field and its suggestions have 14pt corners, as Search's. A private task's tile is a soft grey with a
-  fine edge and its icon in full ink, the size of the buttons beside it; its Icon choices are greyed out.
+  fine edge and its icon in full ink, the size of the buttons beside it; its task menu's Icon is greyed out.
+- Show in Finder for a download (the downloads list's magnifier and menu, the Downloads page, the download toast)
+  always does something: a file moved or deleted since opens its folder, or the Downloads folder, rather than
+  nothing at all.
+- Folded tabs down the side come out after the pointer rests at the edge for a quarter of a second, as across the
+  top, and not for a pointer only passing over it.
 - JPEG 2000 pictures in PDFs, which some scanned documents are made of, are drawn: they were left blank.
 
 ## Mini 0.1.0-rc.8 (10 December 2026)

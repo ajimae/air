@@ -124,7 +124,7 @@ ipc.on('toastClick', function (e, id) {
   for (const [win, entry] of miniToast.views) {
     if (entry.view.webContents === e.sender) {
       const file = entry.current && entry.current.id === id && entry.current.file
-      if (file) shell.showItemInFolder(file)
+      if (file) revealFile(file)
       miniToast.hide(win)
       return
     }

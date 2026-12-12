@@ -133,9 +133,9 @@ body {
   gap: 12px;
   height: auto;
   min-width: 380px;
-  padding: 14px 12px 12px 16px;
-  border-radius: 18px;
-  corner-shape: superellipse(1.4);
+  padding: 14px 14px 12px 20px;
+  /* fully rounded, as the pill it grew from and every other toast */
+  border-radius: 28px;
 }
 #toast.stacked #toast-actions .toast-button:first-child {
   margin-right: auto;

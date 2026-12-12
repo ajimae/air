@@ -183,9 +183,24 @@ ipc.handle('downloadFilesExist', function (e, paths) {
   return (Array.isArray(paths) ? paths : []).slice(0, 1000).map(p => typeof p === 'string' && fs.existsSync(p))
 })
 
-//workaround for https://github.com/electron/electron/issues/38540
-ipc.handle('showItemInFolder', function (e, path) {
-  shell.showItemInFolder(path)
+/*
+A file shown in the Finder (Explorer, the file manager): the downloads popover's magnifier and its menu, the
+Downloads page, the download toast. macOS does nothing at all for a file that's no longer where it was saved
+(moved, renamed, deleted since), which looked like the button not working: then its folder opens instead, or
+the Downloads folder if that's gone too. (Through the main process: electron/electron#38540.)
+*/
+function revealFile (file) {
+  if (typeof file !== 'string' || !file) return
+  if (fs.existsSync(file)) {
+    shell.showItemInFolder(file)
+    return
+  }
+  const folder = path.dirname(file)
+  shell.openPath(fs.existsSync(folder) ? folder : app.getPath('downloads'))
+}
+
+ipc.handle('showItemInFolder', function (e, file) {
+  revealFile(file)
 })
 
 ipc.on('newWindow', function (e, customArgs) {
