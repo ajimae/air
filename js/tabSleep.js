@@ -6,16 +6,32 @@ at the same address, with its back and forward and where it was scrolled to (js/
 
 Never put to sleep: the tab in front in any task (each window shows one; a window's tab keeps its time
 from when it was last chosen, so that alone wouldn't do), the pages beside it in a Split View, a tab
-playing sound, and a private tab (its page is all there is of it: asleep, it would come back empty).
+playing sound, a private tab (its page is all there is of it: asleep, it would come back empty), and Mini's
+own pages (Settings, History, Bookmarks, Downloads, What's New, a new tab: there's nothing to save by it).
 */
 const webviews = require('webviews.js')
 const splitView = require('splitView.js')
 const settings = require('util/settings/settings.js')
+const urlParser = require('util/urlParser.js')
 
 const checkEvery = 60 * 1000
 const perCheck = 4
 let on = true
 let afterMinutes = 60
+
+/*
+One of Mini's own pages (Settings, History, Bookmarks, Downloads, What's New, a new tab): a mini:// page that isn't
+showing a website's address in its url= (the PDF viewer and Reader View do, and they sleep). Not getSourceURL: it
+turns mini://app/pages/settings/index.html into mini://settings, so a test against it never matched.
+*/
+function isOwnPage (url) {
+  if (!urlParser.isInternalURL(url || '')) return false
+  try {
+    return !new URL(url).searchParams.get('url')
+  } catch (e) {
+    return true
+  }
+}
 
 function shownTabs () {
   const shown = new Set()
@@ -41,7 +57,7 @@ function putToSleep () {
   tasks.inWindow().forEach(function (task) {
     task.tabs.forEach(function (tab) {
       if (shown.has(String(tab.id)) || tab.selected || !tab.hasWebContents || !tab.url) return
-      if (tab.private || tab.hasAudio) return
+      if (tab.private || tab.hasAudio || isOwnPage(tab.url)) return
       if (now - (tab.lastActivity || now) < afterMinutes * 60 * 1000) return
       due.push(tab)
     })
@@ -54,6 +70,7 @@ function putToSleep () {
 }
 
 module.exports = {
+  isOwnPage: isOwnPage,
   initialize: function () {
     settings.listen('tabSleep', function (value) {
       on = value !== false

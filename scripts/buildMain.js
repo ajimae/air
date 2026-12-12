@@ -30,6 +30,7 @@ const modules = [
   'main/miniPaneQuestions.js',
   'main/miniFindBar.js',
   'main/miniLinkStatus.js',
+  'main/miniToast.js',
   'main/miniCommand.js',
   'main/remoteMenu.js',
   'main/siteCertificates.js',
@@ -43,7 +44,8 @@ const modules = [
   'main/pageChrome.js',
   'main/extensions.js',
   'main/miniUpdater.js',
-  'main/miniUpdated.js'
+  'main/miniUpdated.js',
+  'main/miniSmallWindow.js'
 ]
 
 function buildMain (options = {}) {

@@ -116,6 +116,8 @@
     "newTaskSignedIn": "Signed in",
     "newTaskSignedOut": "Signed out",
     "taskSignedOut": "Signed out", // shown with a task that keeps its own cookies and sign-ins
+    "taskPrivate": "Private", // shown with a private task: nothing of it is kept
+    "privateTaskName": "Private", // a private window's task
     "newTaskDialogCreate": "Create",
     "newTaskDialogCancel": "Cancel",
     "ssSuggestionsOnStart": "Suggestions when the address bar opens",
@@ -281,6 +283,9 @@
     "ssCustomFiltersEdit": "Edit…",
     "ssCustomFiltersReveal": "Show in Finder",
     "ssCustomFiltersRevealFolder": "Show in folder",
+    "downloadToastDownloading": "Downloading %s", // %s is the file's name
+    "downloadToastSaved": "Saved %s",
+    "downloadToastFailed": "Download failed",
     "ssProxyGroup": "Proxy",
     "ssProxy": "Proxy",
     "ssProxySub": "Send connections through another server",
@@ -396,6 +401,7 @@
     "ssKeysOther": "Other",
     "ssKey_quitMin": "Quit Mini",
     "ssKey_addWindow": "New window",
+    "ssKey_addPrivateWindow": "New private window",
     "ssKey_closeWindow": "Close window",
     "ssKey_toggleSidebar": "Show or hide the tabs",
     "ssKey_showMenu": "Open the menu",
@@ -502,6 +508,8 @@
     "appMenuNewPrivateTab": "New Private Tab",
     "appMenuNewTask": "New Task",
     "appMenuNewWindow": "New Window",
+    "appMenuNewPrivateWindow": "New Private Window",
+    "appMenuNewPrivateTask": "New Private Task",
     "appMenuSavePageAs": "Save Page As",
     "appMenuPrint": "Print",
     "appMenuEdit": "Edit",
@@ -564,6 +572,10 @@
     "appMenuBringToFront": "Bring All to Front",
     /* Tab menu */
     "tabMenuNewWindow": "Move to New Window",
+    "tabMenuSmallWindow": "Open in Tiny Window",
+    "smallWindowReturn": "Open in Mini", // a small window's button: the page back to its tab in Mini's window
+    "smallWindowOpenLink": "Open Link in Mini",
+    "smallWindowNotSecure": "Not secure — %s", // %s is the site
     /* the tab's menu, as Search's (js/navbar/tabContextMenu.js) */
     "tabMenuMoveToTask": "Move to Task",
     "siteMenuSecureDetail": "Your information (for example, passwords or credit card numbers) is private when it is sent to this site.",

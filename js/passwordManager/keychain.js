@@ -54,9 +54,14 @@ class Keychain {
     return ipcRenderer.invoke('credentialStoreHasLogin', { domain, username, password })
   }
 
-  // Touch ID (where the Mac has it) before a password is shown or filled; a minute's grace per site
+  // Touch ID (where the Mac has it) before a password is filled; a minute's grace per site
   prove (site, reason) {
     return ipcRenderer.invoke('credentialStoreProve', { site, reason })
+  }
+
+  // Touch ID or the Mac's password, every time, before a password is shown or all are exported
+  proveNow (reason) {
+    return ipcRenderer.invoke('credentialStoreProve', { always: true, reason })
   }
 
   // every login for the site, with passwords: reads the file

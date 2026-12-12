@@ -44,6 +44,9 @@ class TaskList {
       name: task.name || null,
       icon: task.icon || null, // one of js/util/taskIcons.js
       signedOut: task.signedOut || false, // its own cookies and sign-ins, not the ones the other tasks share
+      // a private task (a private window's): its tabs all private, one sign-in among them kept only in memory,
+      // nothing of it saved, its cookies erased as it closes (js/webviews.js, js/sessionRestore.js)
+      private: task.private || false,
       home: task.home || false, // the first task, "Mini", always there (js/browserUI.js, ensureHomeTask)
       tabs: new TabList(task.tabs, this),
       tabHistory: new TabStack(task.tabHistory),
@@ -52,7 +55,9 @@ class TaskList {
       selectedInWindow: task.selectedInWindow || null,
       owner: task.owner || windowId,
       // pages shown side by side (js/splitView.js): [{ id, tabs: [tab ids], sizes: [shares], focused }]
-      splits: task.splits || []
+      splits: task.splits || [],
+      // its tabs in small windows (js/smallWindow.js): each one's saved state, and where it was in the row
+      small: task.small || []
     }
 
     if (index) {

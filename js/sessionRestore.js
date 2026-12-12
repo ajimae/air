@@ -25,6 +25,9 @@ const sessionRestore = {
       saveTime: Date.now()
     }
 
+    // private tasks leave nothing behind
+    data.state.tasks = data.state.tasks.filter(task => !task.private)
+
     // save all tabs that aren't private
 
     for (var i = 0; i < data.state.tasks.length; i++) {
@@ -38,6 +41,7 @@ const sessionRestore = {
       for (var i = 0; i < data.state.tasks.length; i++) {
         if (tasks.get(data.state.tasks[i].id).selectedInWindow) { //need to re-fetch the task because temporary properties have been removed
           data.state.tasks[i].tabs = []
+          data.state.tasks[i].small = []
         }
       }
     }
@@ -90,10 +94,9 @@ const sessionRestore = {
 
       // add the saved tasks
 
-      // Mini's own pages, one tab each (js/browserUI.js): any second one saved before isn't brought back
-      var restoredPages = new Set()
-
       data.state.tasks.forEach(function (task) {
+        // Mini's own pages, one tab each in a task (js/browserUI.js): any second one saved before isn't brought back
+        var restoredPages = new Set()
         // internal pages saved under the legacy min:// scheme come back under mini://
         task.tabs.forEach(function (tab) {
           if (tab.url && tab.url.startsWith('min://')) {
@@ -106,6 +109,19 @@ const sessionRestore = {
           if (page) restoredPages.add(page)
           return true
         })
+        /*
+        Its tabs that were in small windows (js/smallWindow.js) back in its row, where they were: Mini quit, or
+        stopped, with them open. Not one still open in a small window now (Mini's windows all closed meanwhile,
+        on the Mac, and one opened again).
+        */
+        var stillSmall = task.small && task.small.length ? ipc.sendSync('smallWindowsOpen') || [] : []
+        ;(task.small || []).slice().sort((a, b) => (a.smallIndex || 0) - (b.smallIndex || 0)).forEach(function (kept) {
+          if (stillSmall.includes(kept.id) || task.tabs.some(tab => tab.id === kept.id)) return
+          var back = Object.assign({}, kept, { selected: false })
+          delete back.smallIndex
+          task.tabs.splice(Math.min(Number.isInteger(kept.smallIndex) ? kept.smallIndex : task.tabs.length, task.tabs.length), 0, back)
+        })
+        task.small = (task.small || []).filter(kept => stillSmall.includes(kept.id))
         // the tab it was on, if that was one of them: its last tab instead
         if (task.tabs.length > 0 && !task.tabs.some(tab => tab.selected)) {
           task.tabs[task.tabs.length - 1].selected = true
@@ -183,14 +199,27 @@ const sessionRestore = {
       return
     }
 
-    // an empty task no window has, or a new one, in this window
+    // New Private Window (main/menu.js): its private task alone, no ordinary one beside it to browse in by mistake
+    if (Object.hasOwn(window.globalArgs, 'private-window')) {
+      sessionRestore.addPrivateWindowTask()
+      return
+    }
+
+    // an empty task no window has, or a new one, in this window: with the house, unless it has an icon already
     var spare = tasks.spareTask()
     if (spare) {
+      if (!spare.icon) {
+        tasks.update(spare.id, { icon: 'house' })
+      }
       browserUI.switchToTask(spare.id)
       tabEditor.show(tasks.getSelected().tabs.getSelected())
     } else {
-      browserUI.addTask()
+      browserUI.addTask({ icon: 'house' })
     }
+  },
+  // a private window's task: private, named so, in front
+  addPrivateWindowTask: function () {
+    browserUI.addTask({ private: true, name: l('privateTaskName'), icon: 'house' })
   },
   restore: function () {
     if (Object.hasOwn(window.globalArgs, 'initial-window')) {
@@ -199,6 +228,11 @@ const sessionRestore = {
       browserUI.ensureHomeTask()
     } else {
       sessionRestore.syncWithWindow()
+    }
+    // the first window being a private one (on the Mac, every window closed and New Private Window chosen): the
+    // session comes back in it as ever, and its private task is in front
+    if (Object.hasOwn(window.globalArgs, 'initial-window') && Object.hasOwn(window.globalArgs, 'private-window')) {
+      sessionRestore.addPrivateWindowTask()
     }
     // (a new window used to open on the list of tasks; there's no such list now)
   },
@@ -223,6 +257,10 @@ const sessionRestore = {
       tasks.forEach(function (task) {
         if (task.owner !== windowId) {
           return
+        }
+        // a private task's cookies and sign-ins go with it
+        if (task.private) {
+          ipc.invoke('clearTaskStorage', require('webviews.js').privateTaskPartition(task.id))
         }
         if (task.home) {
           events.push(['task-updated', task.id, 'owner', null])

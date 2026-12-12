@@ -47,6 +47,9 @@ function downloadHandler (event, item, webContents) {
   }
 
   var savePathFilename
+  // the toast goes where the download came from: a small window's page, else the browser window
+  // (main/miniSmallWindow.js)
+  const toastWindow = (miniSmallWindow.of(webContents) || {}).win || sourceWindow
 
   // send info to download manager
   sendIPCToWindow(sourceWindow, 'download-info', {
@@ -60,6 +63,8 @@ function downloadHandler (event, item, webContents) {
   item.on('updated', function (e, state) {
     if (!savePathFilename) {
       savePathFilename = path.basename(item.getSavePath())
+      // said at the foot of the page, as Search says it (main/miniToast.js)
+      if (savePathFilename) miniToast.show(toastWindow, l('downloadToastDownloading').replace('%s', savePathFilename))
     }
 
     if (item.getSavePath()) {
@@ -78,6 +83,12 @@ function downloadHandler (event, item, webContents) {
 
   item.once('done', function (e, state) {
     delete currrentDownloadItems[item.getSavePath()]
+    // saved, with the file to show; or failed (not when it was cancelled: you know)
+    if (state === 'completed') {
+      miniToast.show(toastWindow, l('downloadToastSaved').replace('%s', savePathFilename || path.basename(item.getSavePath())), item.getSavePath())
+    } else if (state === 'interrupted') {
+      miniToast.show(toastWindow, l('downloadToastFailed'))
+    }
     sendIPCToWindow(sourceWindow, 'download-info', {
       path: item.getSavePath(),
       name: savePathFilename,

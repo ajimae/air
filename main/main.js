@@ -23,6 +23,17 @@ const {
   ClipboardItem
 } = electron
 
+/*
+A page closing or navigating while something was being done to it (a script run in it, CSS put in by an
+extension's tabs.insertCSS, which electron-chrome-extensions doesn't wait on) rejects with "Render frame was
+disposed": nothing is wrong, the page is just gone, so it isn't reported. Every other unhandled rejection is,
+as Node would.
+*/
+process.on('unhandledRejection', function (reason) {
+  if (reason && /Render frame was disposed/.test(reason.message || String(reason))) return
+  console.error('Unhandled promise rejection:', reason)
+})
+
 crashReporter.start({
   submitURL: 'https://github.com/minie-labs/mini',
   uploadToServer: false,
@@ -204,6 +215,10 @@ var saveWindowBounds = function (win = windows.getCurrent()) {
 function sendIPCToWindow (window, action, data) {
   if (window && window.isDestroyed()) {
     console.warn('ignoring message ' + action + ' sent to destroyed window')
+    return
+  }
+  // a small window in front (main/miniSmallWindow.js): the page's commands are its page's, the rest Mini's window's
+  if (window && miniSmallWindow.ofWindow(window) && miniSmallWindow.menuAction(window, action)) {
     return
   }
 
@@ -428,6 +443,8 @@ function createWindowWithBounds (bounds, customArgs) {
         ...((windows.getAll().length === 0 ? ['--initial-window'] : [])),
         ...(windows.hasEverCreatedWindow ? [] : ['--launch-window']),
         ...(customArgs.initialTask ? ['--initial-task=' + customArgs.initialTask] : []),
+        // New Private Window: it opens on a private task of its own (js/sessionRestore.js)
+        ...(customArgs.privateWindow ? ['--private-window'] : []),
         // opened with something to open (a command line, a link): it goes in the last task, not a new one
         ...(customArgs.opening ? ['--opening'] : [])
       ]

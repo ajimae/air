@@ -38,6 +38,24 @@ body.is-edit-mode #command-panel {
   }
 }
 
+/* at rest on an empty tab (js/navbar/tabEditor.js): still there, muted, until it's clicked or typed in */
+#command-panel {
+  transition: opacity 0.18s ease;
+}
+/* the panel itself is a square box round the rounded field (below): only faded, no edge of its own */
+body.edit-resting #command-panel {
+  opacity: 0.55;
+  cursor: text;
+}
+body.edit-resting #command-panel:hover {
+  opacity: 0.75;
+}
+@media (prefers-reduced-motion: reduce) {
+  #command-panel {
+    transition: none;
+  }
+}
+
 #tab-editor {
   flex: none;
   display: flex;
@@ -255,7 +273,7 @@ lines, no tiles. The page behind fades well back.
 #tab-editor {
   height: 52px;
   padding: 0 12px 0 22px;
-  border-radius: 16px;
+  border-radius: 14px;
   background: var(--ground);
   box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.08), 0 8px 28px rgba(0, 0, 0, 0.1), 0 1px 3px rgba(0, 0, 0, 0.05);
 }

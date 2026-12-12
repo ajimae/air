@@ -46,10 +46,23 @@ function buildAppMenu (options = {}) {
       }
     },
     {
+      label: l('appMenuNewPrivateTask'),
+      click: function (item, window) {
+        sendIPCToWindow(window, 'addPrivateTask')
+      }
+    },
+    {
       label: l('appMenuNewWindow'),
       accelerator: getFormattedKeyMapEntry('addWindow'),
       click: function () {
         createWindow()
+      }
+    },
+    {
+      label: l('appMenuNewPrivateWindow'),
+      accelerator: getFormattedKeyMapEntry('addPrivateWindow'),
+      click: function () {
+        createWindow({ privateWindow: true })
       }
     }
   ]
@@ -520,6 +533,12 @@ function createDockMenu () {
         label: l('appMenuNewWindow'),
         click: function () {
           createWindow()
+        }
+      },
+      {
+        label: l('appMenuNewPrivateWindow'),
+        click: function () {
+          createWindow({ privateWindow: true })
         }
       }
     ]

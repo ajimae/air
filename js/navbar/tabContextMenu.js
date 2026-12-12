@@ -1,7 +1,7 @@
 /*
 A tab's menu, a right-click on it, as Search's (TabBar.swift):
 
-  Move to Task ›, Open in Split View, Move to New Window
+  Move to Task ›, Open in Split View, Move to New Window, Open in Tiny Window
   Duplicate, Site Information…, Copy Address, Share…, Reader View, Reload, Mute Tab, Put to Sleep
   Close Tab, Close Other Tabs, Close Tabs to the Left, Close Tabs to the Right, Reopen Closed Tab
 
@@ -57,7 +57,7 @@ async function taskItems (tabId) {
     } catch (e) {}
     return {
       label: tasks.nameOf(task),
-      sublabel: task.signedOut ? l('taskSignedOut') : undefined,
+      sublabel: task.private ? (tasks.nameOf(task) === l('taskPrivate') ? undefined : l('taskPrivate')) : (task.signedOut ? l('taskSignedOut') : undefined),
       type: 'checkbox',
       checked: here && task.id === here.id,
       enabled: !(here && task.id === here.id),
@@ -77,6 +77,10 @@ async function taskItems (tabId) {
 function canSleep (tabId) {
   const tab = tabs.get(tabId)
   if (!tab || !tab.url || !webviews.hasViewForTab(tabId) || tabId === tabs.getSelected()) {
+    return false
+  }
+  // Mini's own pages (Settings, History...): nothing to save by it (js/tabSleep.js)
+  if (require('tabSleep.js').isOwnPage(tab.url)) {
     return false
   }
   const split = require('splitView.js').active()
@@ -150,11 +154,17 @@ const tabContextMenu = {
         if (tasks.getSelected()) {
           index = tasks.getIndex(tasks.getSelected().id) + 1
         }
-        const newTask = tasks.get(tasks.add({}, index))
+        const newTask = tasks.get(tasks.add({ icon: 'house' }, index))
         newTask.tabs.add(detach(tabId))
         ipc.send('newWindow', { initialTask: newTask.id })
         browserUI.switchToTask(tasks.getSelected().id)
       }
+    })
+    // the page alone in a small window, back here with Open in Mini (js/smallWindow.js)
+    moving.push({
+      label: l('tabMenuSmallWindow'),
+      enabled: require('smallWindow.js').can(tabId),
+      click: () => require('smallWindow.js').open(tabId)
     })
 
     const page = [

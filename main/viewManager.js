@@ -72,6 +72,8 @@ function createView (existingViewId, id, webPreferences, boundsString, events) {
 
   events.forEach(function (event) {
     view.webContents.on(event, function (e) {
+      // in a small window, it's no window's tab (main/miniSmallWindow.js hears it)
+      if (view.small) return
       var args = Array.prototype.slice.call(arguments).slice(1)
 
       const eventTarget = getWindowFromViewContents(view.webContents) || windows.getCurrent()
@@ -108,6 +110,11 @@ function createView (existingViewId, id, webPreferences, boundsString, events) {
       when it is clicked.
     */
     if (details.url && details.url !== 'about:blank' && !details.features) {
+      // a small window's link: a tab in Mini's window (main/miniSmallWindow.js)
+      if (view.small) {
+        miniSmallWindow.newTab(miniSmallWindow.of(view), details.url, details.disposition !== 'background-tab')
+        return { action: 'deny' }
+      }
       const eventTarget = getWindowFromViewContents(view.webContents) || windows.getCurrent()
 
       getWindowWebContents(eventTarget).send('view-event', {
@@ -127,6 +134,13 @@ function createView (existingViewId, id, webPreferences, boundsString, events) {
 
         var popupId = Math.random().toString()
         temporaryPopupViews[popupId] = view
+
+        // a small window's pop-up: a small window of its own (main/miniSmallWindow.js)
+        const opener = miniSmallWindow.open.find(e => e.id === id)
+        if (opener) {
+          setImmediate(() => miniSmallWindow.popup(opener, popupId, details.url, { webPreferences, boundsString, events }, { width: options.width, height: options.height }))
+          return view.webContents
+        }
 
         const eventTarget = getWindowFromViewContents(view.webContents) || windows.getCurrent()
 
@@ -195,6 +209,11 @@ function createView (existingViewId, id, webPreferences, boundsString, events) {
   })
 
   view.webContents.on('ipc-message', function (e, channel, data) {
+    // in a small window: what has a meaning there (main/miniSmallWindow.js)
+    if (view.small) {
+      miniSmallWindow.message(miniSmallWindow.of(view), channel, data)
+      return
+    }
     // the swipe disc is the main process's own (main/miniSwipe.js)
     if (channel === 'swipe-pull') {
       return
@@ -295,7 +314,7 @@ function createView (existingViewId, id, webPreferences, boundsString, events) {
   // a PDF file on this computer (a web one is caught by its headers, main/download.js): Mini's viewer,
   // unless Settings > Browsing > PDF viewer is the browser's own
   view.webContents.on('did-start-navigation', function (event) {
-    if (event.isMainFrame && !event.isSameDocument && event.url.startsWith('file://') && /\.pdf$/i.test(event.url.split(/[?#]/)[0]) && settings.get('pdfViewer') !== 'builtin') {
+    if (event.isMainFrame && !event.isSameDocument && !view.small && event.url.startsWith('file://') && /\.pdf$/i.test(event.url.split(/[?#]/)[0]) && settings.get('pdfViewer') !== 'builtin') {
       const win = getWindowFromViewContents(view.webContents)
       if (win) {
         view.webContents.stop()
@@ -310,7 +329,7 @@ function createView (existingViewId, id, webPreferences, boundsString, events) {
   and an external one
   */
   view.webContents.on('did-start-navigation', function (event) {
-    if (event.isMainFrame && !event.isSameDocument) {
+    if (event.isMainFrame && !event.isSameDocument && !view.small) {
       const hasJS = viewStateMap[id].hasJS
       const shouldHaveJS = (!(settings.get('filtering')?.contentTypes?.includes('script'))) || event.url.startsWith('mini://')
       if (hasJS !== shouldHaveJS) {
@@ -375,6 +394,8 @@ function addPageView (win, view) {
   if (windows.getState(win).uiRaised) {
     win.getContentView().addChildView(getWindowUIView(win))
   }
+  // a toast up (main/miniToast.js) stays above it
+  miniToast.raise(win)
 }
 
 function setView (id, senderContents) {
@@ -392,6 +413,8 @@ function setView (id, senderContents) {
     windows.getState(win).selectedView = id
     windows.getState(win).paneViews = null
     miniPaneControls.refresh(win)
+    // every view but the browser's was taken off: a toast up (main/miniToast.js) goes back, on top
+    miniToast.raise(win)
     // the extensions' idea of the active tab follows (main/extensions.js)
     if (viewMap[id]) {
       miniExtensions.selectTab(viewMap[id].webContents)
@@ -562,6 +585,7 @@ ipc.handle('raiseBrowserUI', function (e, reason = 'default') {
     windows.getState(win).uiRaised = true
     // adding a view the window already has moves it to the top
     win.getContentView().addChildView(getWindowUIView(win))
+    miniToast.raise(win)
     miniPaneControls.refresh(win)
   }
 })
@@ -768,7 +792,9 @@ ipc.on('saveViewCapture', function (e, data) {
   }
 
   view.webContents.capturePage().then(function (image) {
-    view.webContents.downloadURL(image.toDataURL())
+    if (!view.webContents.isDestroyed()) view.webContents.downloadURL(image.toDataURL())
+  }).catch(function () {
+    // the page went away meanwhile
   })
 })
 

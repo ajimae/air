@@ -4,9 +4,10 @@ const { pathToFileURL } = require('url')
 const defaultCSP = "script-src 'self'; style-src 'self' 'sha256-EcmZWsVOOb/2FKPnrt1taNtRFqbR3tL7BMlKMu1vsmQ='; object-src 'none'; form-action 'self';"
 
 // Translate Page (pages/translateService) runs its translator as WebAssembly, in a worker
-// (node_modules/@browsermt): those, and only those, may compile it
-const translatorCSP = defaultCSP.replace("script-src 'self';", "script-src 'self' 'wasm-unsafe-eval';")
-const translatorPaths = ['pages/translateService/', 'node_modules/@browsermt/bergamot-translator/']
+// (node_modules/@browsermt), and the PDF viewer's worker decodes JPEG 2000 pictures (scanned PDFs have them)
+// with it: those, and only those, may compile it
+const wasmCSP = defaultCSP.replace("script-src 'self';", "script-src 'self' 'wasm-unsafe-eval';")
+const wasmPaths = ['pages/translateService/', 'node_modules/@browsermt/bergamot-translator/', 'node_modules/pdfjs-dist/build/pdf.worker.mjs']
 
 /*
 Mini's own pages are at mini:// (mini://app/..., and in short mini://settings and the like). The legacy
@@ -71,7 +72,7 @@ function registerBundleProtocol (ses) {
       statusText: response.statusText,
       headers: {
         'content-type': response.headers.get('content-type'),
-        'content-security-policy': translatorPaths.some(p => relativePath.split(path.sep).join('/').startsWith(p)) ? translatorCSP : defaultCSP
+        'content-security-policy': wasmPaths.some(p => relativePath.split(path.sep).join('/').startsWith(p)) ? wasmCSP : defaultCSP
       }
     })
   })

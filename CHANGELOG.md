@@ -8,6 +8,63 @@ gets its line when it's merged. When a version ships, the section takes its numb
 Mini is built on [Min](https://github.com/minbrowser/min); much of its design and behaviour follows
 Search's. What Mini had at its first version is listed by area under **Mini 1.0** below.
 
+## Unreleased
+
+### Added
+
+- A download says so at the foot of the page, as Search's does: "Downloading report.pdf", then "Saved report.pdf"
+  with Show in Finder (click it to see the file), or "Download failed". It comes into focus and leaves on its own.
+- New Private Window (File menu, the Dock's menu, ⌥⇧⌘N): a window on a private task of its own, whose tabs are all
+  private and share one sign-in, kept only in memory. No history, nothing of it saved, and its cookies and sign-ins
+  are erased when it closes.
+- New Private Task (File menu, the task menu): a private task in the window you're in. A private task has its own
+  icon, a hat and glasses, on an inverted tile, so it's told apart at a glance.
+- In a private tab or task your history isn't shown: not in the address field (bookmarks still are), not with
+  !history, and the History page doesn't open. Nor are other tasks' open tabs offered there.
+- Mini's own pages (Settings, History, Bookmarks, Downloads, What's New, a new tab) are never put to sleep, and their
+  tab menu's Put to Sleep is off. (The first version of this still let them sleep.)
+- Open in Tiny Window, in a tab's menu, as Search's Open in Small Window: the page alone in a window of Mini's
+  default size, a thin bar with the site and Open in Mini (⌘O), which puts it back in its tab, where it was. It moves live both ways, nothing
+  loaded again. Closing the window closes the tab (Reopen Closed Tab brings it back); quitting puts it back in
+  its row.
+
+### Changed
+
+- Mini has a new icon, light and dark: a fox's head, in place of the horned mark, in the Dock, the
+  installers and About.
+- The Mac disk image is about a quarter smaller to download (LZMA), and every package leaves out files Mini
+  never used: the bundler's cache, the README's pictures and a second copy of PDF.js's image decoders.
+- Saved Passwords: on a Mac, showing a password asks for Touch ID or the Mac's password every time, also one
+  hidden and shown again, and so does exporting them. A yes used to last a minute, and a Mac with no
+  fingerprint set up wasn't asked at all.
+- Tabs take less memory: the rules that hide ads' empty boxes are grouped, the same ones as before. A page's
+  text, for history search, is read once the page is idle rather than while it's drawing.
+- A new window's task has the house icon, rather than the briefcase.
+- Tasks keep to themselves: Settings, Bookmarks, History, Downloads or What's New asked for in a task opens there,
+  not in another task that has it open, and an extension can't bring up another task's tab.
+- An image shown on its own (View Image, Open Image in New Tab) has a round close button at its top right, and
+  Escape: back to the page it came from, or the tab closes when there's nothing to go back to.
+
+### Fixed
+
+- A dialog with a long button (Reset and Restart) widens to show its words in full, rather than cutting them short.
+- On an empty tab, a click outside the address field or Esc no longer makes the whole window blink: the field stays,
+  muted, and comes back when it's clicked or typed in. In a private tab or task it no longer goes away for good.
+- The glass tab down the side has one sharp edge, as Search's, not what looked like a double line.
+- The address field and its suggestions have 14pt corners, as Search's. A private task's tile is a soft grey with a
+  fine edge and its icon in full ink, the size of the buttons beside it; its task menu's Icon is greyed out.
+- Show in Finder for a download (the downloads list's magnifier and menu, the Downloads page, the download toast)
+  always does something: a file moved or deleted since opens its folder, or the Downloads folder, rather than
+  nothing at all.
+- Folded tabs down the side come out after the pointer rests at the edge for a quarter of a second, as across the
+  top, and not for a pointer only passing over it.
+- JPEG 2000 pictures in PDFs, which some scanned documents are made of, are drawn: they were left blank.
+- A private window holds its private task alone: it also had an ordinary empty task, where you could browse
+  without being private.
+- A download from a Tiny Window says so in that window, not on Mini's main window behind it.
+- A page closed or gone elsewhere while Mini was still at work on it no longer leaves a "Render frame was
+  disposed" warning in the console.
+
 ## Mini 0.1.0-rc.8 (10 December 2026)
 
 ### Highlights

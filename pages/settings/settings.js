@@ -686,7 +686,7 @@ searchEngineInput.addEventListener('input', function (e) {
 
 // which group each command is in; anything not listed goes under Other
 var keyMapGroups = [
-  { title: 'ssKeysWindow', icon: 'carbon:application', actions: ['addWindow', 'closeWindow', 'toggleSidebar', 'extensionsPopover', 'showMenu', 'quitMin'] },
+  { title: 'ssKeysWindow', icon: 'carbon:application', actions: ['addWindow', 'addPrivateWindow', 'closeWindow', 'toggleSidebar', 'extensionsPopover', 'showMenu', 'quitMin'] },
   { title: 'ssKeysTabs', icon: 'carbon:copy', actions: ['addTab', 'addPrivateTab', 'duplicateTab', 'closeTab', 'restoreTab', 'closeAllTabs', 'switchToNextTab', 'switchToPreviousTab', 'gotoFirstTab', 'gotoLastTab', 'moveTabLeft', 'moveTabRight', 'toggleTabAudio', 'splitView', 'focusLeftPane', 'focusRightPane'] },
   { title: 'ssKeysAddress', icon: 'carbon:search', actions: ['enterEditMode', 'completeSearchbar', 'followLink', 'runShortcut', 'copyPageURL'] },
   { title: 'ssKeysPage', icon: 'carbon:document', actions: ['goBack', 'goForward', 'reload', 'reloadIgnoringCache', 'toggleReaderView', 'fillPassword'] },

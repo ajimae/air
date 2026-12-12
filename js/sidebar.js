@@ -23,10 +23,10 @@ With the tabs folded away, the page takes the whole window, edge to edge, as Sea
 The page itself says when the pointer gets to its top or left edge (js/preload/default.js),
 and the tabs come out over it: with them, the traffic lights and the place to drag the window by.
 */
-// how long the pointer rests at the edge before the tabs come: the top edge is crossed on every
-// trip to the menu bar or the tabs of the window behind, so it waits a quarter of a second there, and the
-// pointer must still be at it then (a quick pass over it brings nothing)
-const peekDelay = { side: 60, top: 250 }
+// how long the pointer rests at the edge before the tabs come: a quarter of a second, at every edge, and the
+// pointer must still be at it then (a quick pass over it brings nothing). The top edge is crossed on every trip
+// to the menu bar; the sides on the way to the Dock or the window beside, so they wait as long as the top does.
+const peekDelay = { side: 250, top: 250 }
 // while the tabs are out: how often the pointer is looked at, how far around them still counts
 // as on them (and how far past the window's edge), and how long it must be away before they go
 const pointerCheckInterval = 100
@@ -297,6 +297,14 @@ const sidebar = {
     }
     return p.y <= 8 ? 'top' : (p.x <= 6 ? 'left' : (p.x >= p.width - 7 ? 'right' : null))
   },
+  // whether a point (pointerInWindow) is at this edge: a corner is at both of its edges
+  atEdge: function (p, edge) {
+    if (!p || p.x < 0 || p.x > p.width || p.y > p.height || p.y < -40) return false
+    if (edge === 'top') return p.y <= 8
+    if (edge === 'left') return p.x <= 6
+    if (edge === 'right') return p.x >= p.width - 7
+    return false
+  },
   pointerAt: function (edge) {
     sidebar.pointerEdge = edge
     if (!sidebar.folded || sidebar.peeking || sidebar.animating) {
@@ -313,18 +321,16 @@ const sidebar = {
     }
     const timer = setTimeout(async function () {
       if (sidebar.peekTimer !== timer) return
-      if (sidebar.layout === 'top') {
-        // still resting there? Mini knows where the pointer is even when nothing reported it leaving
-        let p = null
-        try {
-          p = await ipc.invoke('pointerInWindow')
-        } catch (e) {}
-        if (sidebar.peekTimer !== timer) return
-        // (the window not in front: Mini isn't told, and the page's word for it is taken)
-        if (p ? sidebar.edgeAt(p) !== 'top' : sidebar.pointerEdge !== 'top') {
-          sidebar.peekTimer = null
-          return
-        }
+      // still resting there, at whichever edge? Mini knows where the pointer is even when nothing reported it leaving
+      let p = null
+      try {
+        p = await ipc.invoke('pointerInWindow')
+      } catch (e) {}
+      if (sidebar.peekTimer !== timer) return
+      // (the window not in front: Mini isn't told, and the page's word for it is taken)
+      if (p ? !sidebar.atEdge(p, wanted) : sidebar.pointerEdge !== wanted) {
+        sidebar.peekTimer = null
+        return
       }
       sidebar.peekTimer = null
       sidebar.startPeek()
@@ -525,7 +531,7 @@ const sidebar = {
     const items = await Promise.all(tasks.inWindow().map(async function (task, index) {
       return {
         label: tasks.nameOf(task),
-        sublabel: task.signedOut ? l('taskSignedOut') : undefined,
+        sublabel: task.private ? (tasks.nameOf(task) === l('taskPrivate') ? undefined : l('taskPrivate')) : (task.signedOut ? l('taskSignedOut') : undefined),
         type: 'checkbox',
         checked: task.id === tasks.getSelected().id,
         icon: await sidebar.menuIcon(taskIcons.iconOf(task, tasks.getIndex(task.id))),
@@ -563,6 +569,13 @@ const sidebar = {
         }
       },
       {
+        label: l('appMenuNewPrivateTask'),
+        icon: await sidebar.menuIcon('private'),
+        click: function () {
+          ipc.emit('addPrivateTask')
+        }
+      },
+      {
         label: l('taskMenuRename').replace('%s', currentName),
         click: function () {
           require('tasks/newTaskDialog.js').openRename(current.name || currentName, function (name) {
@@ -571,7 +584,8 @@ const sidebar = {
           })
         }
       },
-      { label: l('taskMenuIcon'), submenu: iconItems }
+      // a private task keeps its own (the hat and glasses): Icon itself greyed out
+      { label: l('taskMenuIcon'), submenu: iconItems, enabled: !current.private }
     ]
     if (tasks.inWindow().length > 1) {
       thisTask.push({
@@ -606,7 +620,7 @@ const sidebar = {
   },
   // a task icon as a small picture for a native menu (macOS tints it to suit the menu)
   menuIcon: function (id) {
-    const icon = require('util/taskIcons.js').list.find(i => i.id === id)
+    const icon = require('util/taskIcons.js').get(id)
     return require('util/menuIcon.js')(icon.path)
   },
   renderTasks: function () {
@@ -629,9 +643,11 @@ const sidebar = {
     const index = tasks.getIndex(current.id)
     const name = tasks.nameOf(current)
     const tile = document.createElement('button')
-    tile.className = 'sidebar-task active task-menu-button'
+    // a private task's tile, inverted, so you can tell it from the others at a glance (css/tabBar.css)
+    tile.className = 'sidebar-task active task-menu-button' + (current.private ? ' private' : '')
     tile.tabIndex = -1
-    const label = current.signedOut ? name + ' · ' + l('taskSignedOut') : name
+    // "Private" once, not "Private · Private" (a private window's task is named so)
+    const label = current.private ? (name === l('taskPrivate') ? name : name + ' · ' + l('taskPrivate')) : (current.signedOut ? name + ' · ' + l('taskSignedOut') : name)
     tile.title = label
     tile.setAttribute('aria-label', label)
     tile.setAttribute('aria-haspopup', 'menu')

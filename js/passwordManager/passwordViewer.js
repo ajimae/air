@@ -28,34 +28,33 @@ const passwordViewer = {
 
     var passwordEl = document.createElement('input')
     passwordEl.type = 'password'
-    // listed without it (main/keychainService.js): dots until it's shown
-    var hasPassword = typeof credential.password === 'string'
-    passwordEl.value = hasPassword ? credential.password : '••••••••'
+    // dots until it's shown, and again once it's hidden: the password is here only while it's on screen
+    const dots = '••••••••'
+    passwordEl.value = dots
     passwordEl.disabled = true
     container.appendChild(passwordEl)
 
     var revealButton = document.createElement('button')
     revealButton.className = 'i carbon:view'
     revealButton.addEventListener('click', async function () {
-      if (passwordEl.type === 'password' && !hasPassword) {
-        // read now, and only for you (Touch ID, where the Mac has it)
+      if (passwordEl.type === 'password') {
+        // read now, and only for you, each time it's shown (Touch ID or the Mac's password)
         const manager = await PasswordManagers.getConfiguredPasswordManager()
-        if (manager.prove && !(await manager.prove('saved-passwords', l('passwordsShowReason')))) {
+        if (manager.proveNow && !(await manager.proveNow(l('passwordsShowReason')))) {
           return
         }
         const password = await manager.getPassword(credential.domain, credential.username)
-        if (password == null) {
+        // gone, or the list closed while it was asking
+        if (password == null || !container.isConnected) {
           return
         }
         passwordEl.value = password
-        hasPassword = true
-      }
-      if (passwordEl.type === 'password') {
         passwordEl.type = 'text'
         revealButton.classList.remove('carbon:view')
         revealButton.classList.add('carbon:view-off')
       } else {
         passwordEl.type = 'password'
+        passwordEl.value = dots
         revealButton.classList.add('carbon:view')
         revealButton.classList.remove('carbon:view-off')
       }
@@ -299,8 +298,8 @@ const passwordViewer = {
       })
       if (!securityConsent) return
 
-      // every password, in a file: only for you (Touch ID, where the Mac has it)
-      const proven = manager.prove ? manager.prove('saved-passwords', l('passwordsExportReason')) : Promise.resolve(true)
+      // every password, in a file: only for you (Touch ID or the Mac's password, every time)
+      const proven = manager.proveNow ? manager.proveNow(l('passwordsExportReason')) : Promise.resolve(true)
       proven.then(ok => ok ? manager.getAllCredentials() : []).then(function (credentials) {
         if (credentials.length === 0) return
 
@@ -326,6 +325,8 @@ const passwordViewer = {
     webviews.releaseBackdrop('passwordViewer')
     modalMode.toggle(false)
     passwordViewer.container.hidden = true
+    // and any password shown with it: listed afresh, in dots, the next time
+    empty(passwordViewer.listContainer)
   },
   initialize: function () {
     passwordViewer.exportButton.addEventListener('click', passwordViewer.exportCredentials)

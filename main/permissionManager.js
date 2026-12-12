@@ -240,6 +240,12 @@ function pagePermissionRequestHandler (webContents, permission, callback, detail
       TODO this isn't entirely correct (some requests will be rejected when they should be pending) - correct solution is to show a single button to approve all requests in the UI.
       */
       callback(false)
+    } else if (miniSmallWindow.of(webContents)) {
+      // a page in a small window, which has no tab to show the question on: asked in its window
+      miniSmallWindow.askPermission(miniSmallWindow.of(webContents), requestOrigin, details.kinds || []).then(function (allowed) {
+        if (allowed && details.kinds && details.kinds.length) rememberSiteDecision(requestOrigin, details.kinds, 'allow')
+        callback(allowed)
+      })
     } else if (joinPendingRequest(webContents, permission, details, callback)) {
       // the same page asking again while its first ask is waiting (Google asks for the location each time
       // its page is shown): one request, answered once for all of them, and one icon on the tab

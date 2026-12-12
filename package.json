@@ -66,7 +66,7 @@
     "test": "standard --verbose js/**/*.js main/*.js",
     "watch": "bun ./scripts/watch.js",
     "startElectron": "bun ./scripts/startElectron.js",
-    "start": "bun run build && concurrently \"bun run watch\" \"bun run startElectron\"",
+    "start": "bun run build && concurrently --kill-others --success first \"bun run watch\" \"bun run startElectron\"",
     "buildMain": "bun ./scripts/buildMain.js",
     "buildBrowser": "bun ./scripts/buildBrowser.js",
     "buildBrowserStyles": "bun ./scripts/buildBrowserStyles.js",

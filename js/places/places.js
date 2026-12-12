@@ -50,6 +50,24 @@ const places = {
       }
     }, 500)
   },
+  /*
+  A visit in a small window (js/smallWindow.js), which is no tab's: saved as a tab's would be (the rules
+  below), at once.
+  */
+  recordVisit: function (url, title, extractedText) {
+    if (!url || url.startsWith('data:') || url.length > 5000 || urlParser.isInternalURL(url)) {
+      return
+    }
+    places.sendMessage({
+      action: 'updatePlace',
+      pageData: {
+        url: urlParser.removeTextFragment(url),
+        title: title || url,
+        extractedText: searchEngine.getSearch(url) ? '' : extractedText
+      },
+      flags: { isNewVisit: true }
+    })
+  },
   receiveHistoryData: function (tabId, args) {
     // called when js/preload/textExtractor.js returns the page's text content
 

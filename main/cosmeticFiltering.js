@@ -125,9 +125,18 @@ const cosmeticFilters = {
     cosmeticFilters.load()
   },
 
-  // one rule each, so a selector this Chromium doesn't take can't void its neighbours
+  /*
+  A plain #id or .class, nearly all of them, can't be one this Chromium doesn't take, so they share rules, 500
+  to each: a rule apiece took each page twice the memory (13,000 of them). Any other has a rule to itself, so
+  one Chromium doesn't take can't void its neighbours.
+  */
+  plain: /^[.#]-?[A-Za-z_][\w-]*$/,
   css: function (selectors) {
-    return selectors.map(s => s + '{display:none!important}').join('\n')
+    const plain = []
+    const rules = []
+    for (const s of selectors) (cosmeticFilters.plain.test(s) ? plain : rules).push(s)
+    for (let i = 0; i < plain.length; i += 500) rules.push(plain.slice(i, i + 500).join(','))
+    return rules.map(s => s + '{display:none!important}').join('\n')
   },
 
   // the host and the sites above it: a.b.example.com, b.example.com, example.com
