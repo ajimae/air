@@ -22,6 +22,9 @@ Search's. What Mini had at its first version is listed by area under **Mini 1.0*
 
 ### Fixed
 
+- Closing a private task no longer says your history stays, since a private task never kept any. It says its
+  cookies and sign-ins are erased and your downloads and bookmarks stay. A private task holding only an empty tab
+  closes without asking, as an empty task does.
 - In dark mode, pressing Esc in a new private tab no longer turns the page grey. The page a private tab opens on
   was always white, and showed through as grey once the address field stepped back.
 - A new empty tab or window always has the cursor in the address field. In a new private window or tab, Mini's new
