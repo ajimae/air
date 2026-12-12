@@ -416,7 +416,8 @@ const miniSmallWindow = {
     entry.off = []
     clearTimeout(entry.telling)
     if (entry.fullscreen) {
-      try { view.webContents.executeJavaScript('document.exitFullscreen && document.exitFullscreen()', true) } catch (e) {}
+      // (a promise: a page already gone rejects it, rather than throwing)
+      view.webContents.executeJavaScript('document.exitFullscreen && document.exitFullscreen()', true).catch(() => {})
     }
     try { entry.win.contentView.removeChildView(view) } catch (e) {}
     delete view.small

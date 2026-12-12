@@ -23,6 +23,17 @@ const {
   ClipboardItem
 } = electron
 
+/*
+A page closing or navigating while something was being done to it (a script run in it, CSS put in by an
+extension's tabs.insertCSS, which electron-chrome-extensions doesn't wait on) rejects with "Render frame was
+disposed": nothing is wrong, the page is just gone, so it isn't reported. Every other unhandled rejection is,
+as Node would.
+*/
+process.on('unhandledRejection', function (reason) {
+  if (reason && /Render frame was disposed/.test(reason.message || String(reason))) return
+  console.error('Unhandled promise rejection:', reason)
+})
+
 crashReporter.start({
   submitURL: 'https://github.com/minie-labs/mini',
   uploadToServer: false,

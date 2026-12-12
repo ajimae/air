@@ -792,7 +792,9 @@ ipc.on('saveViewCapture', function (e, data) {
   }
 
   view.webContents.capturePage().then(function (image) {
-    view.webContents.downloadURL(image.toDataURL())
+    if (!view.webContents.isDestroyed()) view.webContents.downloadURL(image.toDataURL())
+  }).catch(function () {
+    // the page went away meanwhile
   })
 })
 
