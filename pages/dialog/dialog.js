@@ -103,9 +103,13 @@ ipcRenderer.on('miniDialogShow', function (e, data) {
   })
 
   card.hidden = false
-  // the buttons stay equal and each wide enough for its words: the card widens past its 300px for a long one
-  // (Reset and Restart), as far as the window allows
+  /*
+  The buttons stay equal and each wide enough for its words. Where equal ones don't fit the card's 340px (three
+  answers, one long: Stop, Skip, Add Extension) but each at its own width does, each takes its own width, and the
+  card stays as the others are. Only past that does it widen, as far as the window allows.
+  */
   card.style.width = ''
+  buttons.classList.remove('fit')
   const labels = Array.from(buttons.querySelectorAll('.button'))
   if (labels.length && !notice) {
     // each label's own width, measured as text: a label cut short with "…" reports only the room it was given
@@ -120,7 +124,15 @@ ipcRenderer.on('miniDialogShow', function (e, data) {
     const pad = card.offsetWidth - buttons.clientWidth
     const gap = parseFloat(getComputedStyle(buttons).columnGap) || 0
     const wanted = Math.ceil(widest * labels.length + gap * (labels.length - 1) + pad)
-    if (wanted > card.offsetWidth) card.style.width = Math.min(wanted, window.innerWidth - 32) + 'px'
+    if (wanted > card.offsetWidth) {
+      const own = Math.ceil(labels.reduce((sum, b) => sum + natural(b), 0) + gap * (labels.length - 1) + pad)
+      if (own <= card.offsetWidth) {
+        buttons.classList.add('fit')
+      } else {
+        buttons.classList.add('fit')
+        card.style.width = Math.min(own, window.innerWidth - 32) + 'px'
+      }
+    }
   }
   // one that still doesn't fit, in a narrow window: the whole of its words in a tooltip
   buttons.querySelectorAll('.button').forEach(function (button) {

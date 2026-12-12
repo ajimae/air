@@ -251,6 +251,10 @@ body.keyboard #check-box:focus-visible {
 .button:hover {
   background: var(--edge);
 }
+/* each at its own width, the room left shared out (pages/dialog/dialog.js, where equal ones don't fit) */
+#buttons.fit .button {
+  flex: 1 1 auto;
+}
 .button.primary {
   background: var(--ink);
   color: var(--ground);
