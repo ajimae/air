@@ -33,6 +33,14 @@ function moveToTask (tabId, taskId) {
 }
 
 function moveToNewTask (tabId) {
+  // in a private window, to a private task of its own, at once
+  if (browserUI.inPrivateWindow()) {
+    const tab = detach(tabId)
+    const taskId = tasks.add({ private: true }, tasks.getIndex(tasks.getSelected().id) + 1)
+    tasks.get(taskId).tabs.add(Object.assign(tab, { selected: true }))
+    browserUI.switchToTask(taskId)
+    return
+  }
   const taskIcons = require('util/taskIcons.js')
   require('tasks/newTaskInline.js').open(taskIcons.freeIcon(tasks), function (name, icon, signedOut) {
     if (!tabs.has(tabId)) {

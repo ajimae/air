@@ -8,6 +8,25 @@ gets its line when it's merged. When a version ships, the section takes its numb
 Mini is built on [Min](https://github.com/minbrowser/min); much of its design and behaviour follows
 Search's. What Mini had at its first version is listed by area under **Mini 1.0** below.
 
+## Unreleased
+
+### Added
+
+- Settings > Privacy > Show site icons in private tabs. Off, as before, a private tab shows the site's letter. On,
+  its icon is fetched through the private tab itself and kept only in memory, never with your ordinary sign-ins.
+
+### Changed
+
+- In a private window every new task is private. New Task is greyed out there, in the File menu and the task menu;
+  ⌘N, and moving a tab to a new task, make a private one.
+
+### Fixed
+
+- In dark mode, pressing Esc in a new private tab no longer turns the page grey. The page a private tab opens on
+  was always white, and showed through as grey once the address field stepped back.
+- A new empty tab or window always has the cursor in the address field. In a new private window or tab, Mini's new
+  tab page took the keyboard as it loaded, so the field was open but what you typed went nowhere.
+
 ## Mini 0.1.0-rc.9 (12 December 2026)
 
 ### Added

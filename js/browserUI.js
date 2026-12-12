@@ -12,7 +12,15 @@ var searchbar = require('searchbar/searchbar.js')
 
 // taskData: what the task starts with (name, icon, signedOut), set before its first tab is opened, so
 // a signed-out task's first page already keeps its own cookies
+// New Private Window's: every task made in it is private, so none of it is kept (js/sessionRestore.js)
+function inPrivateWindow () {
+  return Object.hasOwn(window.globalArgs, 'private-window')
+}
+
 function addTask (taskData = {}) {
+  if (inPrivateWindow()) {
+    taskData = Object.assign({}, taskData, { private: true })
+  }
   // insert after current task
   let index
   if (tasks.getSelected()) {
@@ -639,6 +647,7 @@ module.exports = {
   openDownloads,
   isDownloadsURL,
   addTask,
+  inPrivateWindow,
   addTab,
   addBlankTab,
   destroyTask,

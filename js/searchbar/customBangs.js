@@ -203,7 +203,8 @@ function initialize () {
       let task = searchAndSortTasks(text)[0]?.task
       if (!text || !task) {
         task = tasks.get(tasks.add({
-          name: text
+          name: text,
+          private: browserUI.inPrivateWindow() // a private window's tasks are all private
         }, tasks.getIndex(tasks.getSelected().id) + 1))
       }
 

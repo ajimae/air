@@ -563,6 +563,8 @@ const sidebar = {
     const thisTask = [
       {
         label: l('newTask') + '…',
+        // a private window's tasks are all private: New Private Task, below
+        enabled: !browserUI.inPrivateWindow(),
         click: function () {
           // as the menu bar's New Task does
           ipc.emit('addTask')

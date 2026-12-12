@@ -175,6 +175,17 @@ function createView (existingViewId, id, webPreferences, boundsString, events) {
   arrive in either order).
   */
   view.webContents.on('focus', function () {
+    /*
+    Nor while the address field is open (the browser raised over the pages for it, js/webviews.js
+    requestBackdrop): a page loading under it, Mini's new tab page in a new private window or tab, took the
+    keys as it finished, and what was typed went nowhere. The field keeps them.
+    */
+    const own = getWindowFromViewContents(view.webContents)
+    if (own && raiseReasons(own).has('backdrop') && Date.now() - pressedAt >= 1000) {
+      const ui = getWindowWebContents(own)
+      if (ui && !ui.isDestroyed()) ui.focus()
+      return
+    }
     windows.getAll().forEach(function (win) {
       const state = windows.getState(win)
       if (!state.paneViews || !state.paneViews.includes(String(id)) || state.selectedView === String(id)) return
@@ -799,3 +810,24 @@ ipc.on('saveViewCapture', function (e, data) {
 })
 
 global.getView = getView
+
+/*
+A private tab's site icon (Settings > Privacy > Show site icons in private tabs, js/navbar/tabFavicon.js): fetched
+through the tab's own private session, so the request, its cookies and its cache stay with the private tab and in
+memory, and handed to the browser as a data URL. The browser loading the icon itself would ask the site with your
+ordinary sign-ins and keep it on disk. Only an image, and not a large one.
+*/
+ipc.handle('privateFavicon', async function (e, data) {
+  const view = data && viewMap[data.id]
+  if (!view || view.webContents.isDestroyed() || typeof data.url !== 'string' || !/^https?:\/\//i.test(data.url)) return null
+  try {
+    const response = await view.webContents.session.fetch(data.url, { signal: AbortSignal.timeout(10000) })
+    const type = (response.headers.get('content-type') || '').split(';')[0].trim().toLowerCase()
+    if (!response.ok || !/^image\//.test(type)) return null
+    const bytes = Buffer.from(await response.arrayBuffer())
+    if (bytes.length === 0 || bytes.length > 512 * 1024) return null
+    return 'data:' + type + ';base64,' + bytes.toString('base64')
+  } catch (err) {
+    return null
+  }
+})
