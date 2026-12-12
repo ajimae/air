@@ -17,11 +17,15 @@ Search's. What Mini had at its first version is listed by area under **Mini 1.0*
 
 ### Changed
 
+- Mini's dialogs, and a site's alerts and questions, set what they say a little softer than their heading, in light
+  mode and dark, and the dialogs are wider, so what they say takes two lines, or three, instead of four or five.
 - In a private window every new task is private. New Task is greyed out there, in the File menu and the task menu;
   ⌘N, and moving a tab to a new task, make a private one.
 
 ### Fixed
 
+- A private window opened first (on the Mac, every window closed and New Private Window chosen) no longer shows
+  your ordinary tasks. Your session is still kept, and comes back in the next ordinary window.
 - Closing a private task no longer says your history stays, since a private task never kept any. It says its
   cookies and sign-ins are erased and your downloads and bookmarks stay. A private task holding only an empty tab
   closes without asking, as an empty task does.

@@ -181,8 +181,12 @@ class TaskList {
     return lastActivity
   }
 
-  // this window's own tasks, in their order (see owner, above)
+  // this window's own tasks, in their order (see owner, above). A private window's are only the ones it made
+  // (all private): the ones no window has (Mini, the session restored as it opened first) aren't shown in it
   inWindow () {
+    if (typeof window !== 'undefined' && window.globalArgs && Object.hasOwn(window.globalArgs, 'private-window')) {
+      return this.tasks.filter(task => task.owner === windowId)
+    }
     return this.tasks.filter(task => !task.owner || task.owner === windowId)
   }
 

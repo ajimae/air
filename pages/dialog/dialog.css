@@ -12,6 +12,7 @@ body {
 :root {
   --ground: #ffffff;
   --ink: #171717;
+  --text: #404040; /* the words under the heading: a step quieter than it, a step louder than --muted */
   --muted: #737373;
   --hover: rgba(0, 0, 0, 0.05);
   --field: rgba(0, 0, 0, 0.045);
@@ -23,6 +24,7 @@ body {
 :root.dark {
   --ground: #262626;
   --ink: #ededed;
+  --text: #c2c2c2;
   --muted: #a3a3a3;
   --hover: rgba(255, 255, 255, 0.08);
   --field: rgba(255, 255, 255, 0.07);
@@ -49,7 +51,8 @@ body.shown #scrim {
 #card {
   position: relative;
   box-sizing: border-box;
-  width: 300px;
+  /* wide enough that what it says takes two lines, three when it's longer, not four or five */
+  width: 380px;
   max-width: calc(100vw - 32px);
   padding: 20px 14px 14px;
   border-radius: 22px;
@@ -120,10 +123,10 @@ body.leaving #scrim {
   line-height: 1.35;
   overflow-wrap: anywhere;
 }
-/* as Search's sheets: what happens, in the ink, not greyed */
+/* what happens: a little quieter than the heading, so the question stands out, and still easily read */
 #detail {
   margin-top: 8px;
-  color: var(--ink);
+  color: var(--text);
   font-size: 13px;
   line-height: 1.45;
   white-space: pre-line;
@@ -218,6 +221,7 @@ body.keyboard #check-box:focus-visible {
 }
 #detail b {
   font-weight: 600;
+  color: var(--ink);
 }
 /* the buttons share the card's width, side by side, as Search's */
 #buttons {
