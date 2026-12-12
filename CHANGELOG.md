@@ -24,6 +24,11 @@ Search's. What Mini had at its first version is listed by area under **Mini 1.0*
 
 ### Fixed
 
+- Opening a PDF from this computer (from Finder, or a file:// address) no longer makes Mini quit. It opens in Mini's
+  PDF viewer, which couldn't read files on this computer before. Only PDFs Mini itself opened are handed to the
+  viewer; a site can't ask for one.
+- Chinese, Japanese and Korean text shows in PDFs whose fonts don't come with it, where it was missing.
+- A PDF from this computer is named in its tab as its file is ("Report 2026.pdf", not "Report%202026.pdf").
 - A private window opened first (on the Mac, every window closed and New Private Window chosen) no longer shows
   your ordinary tasks. Your session is still kept, and comes back in the next ordinary window.
 - Closing a private task no longer says your history stays, since a private task never kept any. It says its
