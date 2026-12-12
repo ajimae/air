@@ -14,9 +14,11 @@ const miniToast = {
     return windowOverlay(miniToast.views, win, 'toast', { current: null, timer: null, shown: false, removing: null })
   },
 
-  // where the page is: the one on screen in the window, else the whole of it
+  // where the page is: the one on screen in the window (a small window's own, under its bar), else the whole of it
   pageBounds: function (win) {
-    const state = windows.getState(win)
+    const small = miniSmallWindow.ofWindow(win)
+    if (small && !small.view.webContents.isDestroyed()) return small.view.getBounds()
+    const state = windows.openWindows.some(w => w.win === win) ? windows.getState(win) : null
     const view = state && viewMap[state.selectedView]
     if (view && win.getContentView().children.includes(view)) return view.getBounds()
     const b = win.getContentBounds()

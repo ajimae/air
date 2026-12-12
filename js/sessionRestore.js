@@ -199,6 +199,12 @@ const sessionRestore = {
       return
     }
 
+    // New Private Window (main/menu.js): its private task alone, no ordinary one beside it to browse in by mistake
+    if (Object.hasOwn(window.globalArgs, 'private-window')) {
+      sessionRestore.addPrivateWindowTask()
+      return
+    }
+
     // an empty task no window has, or a new one, in this window: with the house, unless it has an icon already
     var spare = tasks.spareTask()
     if (spare) {
@@ -211,6 +217,10 @@ const sessionRestore = {
       browserUI.addTask({ icon: 'house' })
     }
   },
+  // a private window's task: private, named so, in front
+  addPrivateWindowTask: function () {
+    browserUI.addTask({ private: true, name: l('privateTaskName'), icon: 'house' })
+  },
   restore: function () {
     if (Object.hasOwn(window.globalArgs, 'initial-window')) {
       sessionRestore.restoreFromFile()
@@ -219,9 +229,10 @@ const sessionRestore = {
     } else {
       sessionRestore.syncWithWindow()
     }
-    // New Private Window (main/menu.js): a private task of its own, in front
-    if (Object.hasOwn(window.globalArgs, 'private-window')) {
-      browserUI.addTask({ private: true, name: l('privateTaskName'), icon: 'house' })
+    // the first window being a private one (on the Mac, every window closed and New Private Window chosen): the
+    // session comes back in it as ever, and its private task is in front
+    if (Object.hasOwn(window.globalArgs, 'initial-window') && Object.hasOwn(window.globalArgs, 'private-window')) {
+      sessionRestore.addPrivateWindowTask()
     }
     // (a new window used to open on the list of tasks; there's no such list now)
   },
