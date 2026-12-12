@@ -241,7 +241,16 @@ function setUpPageAnnotationLayer (pageView) {
   }
 }
 
-pdfjsLib.getDocument({ url: url, withCredentials: true }).promise.then(async function (_pdf) {
+// a PDF on this computer: this page may not read file:// itself, so Mini hands it over (main/miniInternalProtocol.js)
+var source = /^file:/i.test(url) ? 'mini://app/local-pdf?url=' + encodeURIComponent(url) + '&seal=' + encodeURIComponent(new URLSearchParams(window.location.search).get('seal') || '') : url
+
+pdfjsLib.getDocument({
+  url: source,
+  withCredentials: true,
+  // the character maps: text in a PDF whose Chinese, Japanese or Korean fonts it doesn't carry, shown rather than lost
+  cMapUrl: new URL('../../node_modules/pdfjs-dist/cmaps/', window.location.href).href,
+  cMapPacked: true
+}).promise.then(async function (_pdf) {
   pdf = _pdf
 
   pageCount = pdf.numPages
@@ -253,7 +262,12 @@ pdfjsLib.getDocument({ url: url, withCredentials: true }).promise.then(async fun
   }
 
   pdf.getMetadata().then(function (metadata) {
-    document.title = metadata.Title || url.split('/').slice(-1)
+    // its own title, or its file's name as it's spelled ("Report 2026.pdf", not "Report%202026.pdf")
+    var fileName = url.split(/[?#]/)[0].split('/').pop()
+    try {
+      fileName = decodeURIComponent(fileName)
+    } catch (e) {}
+    document.title = metadata.Title || fileName
   })
 
   for (var i = 1; i <= pageCount; i++) {

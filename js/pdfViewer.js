@@ -52,6 +52,10 @@ const PDFViewer = {
       return
     }
     var PDFurl = PDFViewer.url.base + PDFViewer.url.queryString.replace('%l', encodeURIComponent(data.url))
+    // one on this computer: Mini's signature for it, without which the viewer isn't given it (main/miniInternalProtocol.js)
+    if (/^file:/i.test(data.url)) {
+      PDFurl += '&seal=' + ipc.sendSync('localPDFSeal', data.url)
+    }
     webviews.update(data.tabId, PDFurl)
   },
   initialize: function () {

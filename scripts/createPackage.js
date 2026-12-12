@@ -109,15 +109,16 @@ module.exports = function (platform, extraOptions) {
       // a build of its own, for decoding pictures outside a PDF: pages/pdfViewer uses build and web
       '!**/node_modules/pdfjs-dist/image_decoders',
       /*
-      Of pdf.js, pages/pdfViewer loads build/pdf.min.mjs, build/pdf.worker.mjs and web/pdf_viewer.mjs, and nothing
-      else: not the other builds of them, not the sandbox (a PDF's own scripts, which the viewer doesn't run), not
-      the character maps or standard fonts (only fetched when cMapUrl or standardFontDataUrl is given, and it gives
-      neither), not the viewer's stylesheet and its pictures (viewer.css is its own) or type declarations
+      Of pdf.js, pages/pdfViewer loads build/pdf.min.mjs, build/pdf.worker.mjs, web/pdf_viewer.mjs and the character
+      maps (cmaps, cMapUrl), and nothing else: not the other builds of them, not the sandbox (a PDF's own scripts,
+      which the viewer doesn't run), not the standard fonts (only fetched when standardFontDataUrl is given, and it
+      isn't: the system's are used), not the viewer's stylesheet and its pictures (viewer.css is its own) or type
+      declarations
       */
       '!**/node_modules/pdfjs-dist/build/pdf.mjs',
       '!**/node_modules/pdfjs-dist/build/pdf.worker.min.mjs',
       '!**/node_modules/pdfjs-dist/build/pdf.sandbox*.mjs',
-      '!**/node_modules/pdfjs-dist/{cmaps,standard_fonts}',
+      '!**/node_modules/pdfjs-dist/standard_fonts',
       '!**/node_modules/pdfjs-dist/web/{images,pdf_viewer.css,*.d.mts}',
       '!**/node_modules/pdfjs-dist/webpack.mjs',
       // read from this folder as the Windows build makes its installer and exe (scripts/buildWindows.js), not by Mini

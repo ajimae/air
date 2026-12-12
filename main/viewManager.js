@@ -326,11 +326,20 @@ function createView (existingViewId, id, webPreferences, boundsString, events) {
   // unless Settings > Browsing > PDF viewer is the browser's own
   view.webContents.on('did-start-navigation', function (event) {
     if (event.isMainFrame && !event.isSameDocument && !view.small && event.url.startsWith('file://') && /\.pdf$/i.test(event.url.split(/[?#]/)[0]) && settings.get('pdfViewer') !== 'builtin') {
-      const win = getWindowFromViewContents(view.webContents)
-      if (win) {
-        view.webContents.stop()
-        sendIPCToWindow(win, 'openPDF', { url: event.url, tabId: id })
-      }
+      /*
+      Stopped a moment later, not here: stopping a navigation from inside its own did-start-navigation took Mini
+      down (a native abort in the main process), every time a PDF on this computer was opened. As the swap below,
+      it waits for the event to be done.
+      */
+      const url = event.url
+      setTimeout(function () {
+        if (view.webContents.isDestroyed()) return
+        const win = getWindowFromViewContents(view.webContents)
+        if (win) {
+          view.webContents.stop()
+          sendIPCToWindow(win, 'openPDF', { url: url, tabId: id })
+        }
+      }, 0)
     }
   })
 
